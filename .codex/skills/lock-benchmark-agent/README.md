@@ -42,7 +42,9 @@ python pipeline/runner.py --workspace <대상 경로> --env KATA_DB_PASSWORD=tes
 python pipeline/report.py --run-id <run-id>
 ```
 
-대상은 읽기만 한다. 사본이 `runs/<run-id>/workspace/` 에 생기고 모든 쓰기는 거기서 일어난다. 사본의 pom 에 `bench-core` 테스트 의존성이 없으면 runner 가 넣는다. `--stage` 로 발견, 픽스처, 격자, 해석 가운데 어디까지 돌릴지 정하고, 같은 `--run-id` 로 다시 돌리면 이미 있는 산출은 다시 부르지 않는다.
+대상은 읽기만 한다. 사본이 `runs/<run-id>/workspace/` 에 생기고 모든 쓰기는 거기서 일어난다. 사본의 pom 에 `bench-core` 테스트 의존성이 없으면 runner 가 넣는다. 같은 자리를 먼저 감싼 픽스처가 대상에 있으면 `--exclude <이름 패턴>` 으로 사본에서 뺀다. 가린 목록은 `blocked-paths.json` 에 남고, 가린다고 한 파일이 남아 있으면 runner 가 멈춘다.
+
+실제 run 셋의 기록이 `runs/alert-kata-01`, `-02`, `-03` 에 있다. 01 은 하네스 결함 둘로 전부 떨어진 run, 02 는 손 픽스처가 사본에 있던 run, 03 은 그것을 가린 run 이다. `--stage` 로 발견, 픽스처, 격자, 해석 가운데 어디까지 돌릴지 정하고, 같은 `--run-id` 로 다시 돌리면 이미 있는 산출은 다시 부르지 않는다.
 
 프로필이 없으면 해석은 전략 하나를 고르지 않고 격자 구역별 조건부 권장을 낸다. 프로필 형식은 설계 문서의 「프로필」절에 있다.
 

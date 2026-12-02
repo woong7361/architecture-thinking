@@ -177,9 +177,16 @@ def sites_block(workspace: Path) -> list[dict]:
 
 def fixture_contract_block() -> dict:
     source_dir = BENCH_CORE_DIR / "src" / "main" / "java" / "com" / "thinking" / "bench"
+    # 변형이 돌려줄 Entry 와 던질 예외의 원문도 함께 준다. 라이브러리는 jar 로만 사본에 들어가므로 모델이 그
+    # 원문을 읽을 수 없고, 세 번째 run 의 생성기는 "무엇을 채워야 하는지 알 수 없다"며 변형 둘을 비웠다.
+    supporting = {
+        name: (source_dir / f"{name}.java").read_text(encoding="utf-8")
+        for name in ("Entry", "VariantInvoker", "InvariantResult", "LockNotAcquiredException", "RetryExhaustedException")
+    }
     return {
         "dependency": f"com.thinking.bench:bench-core:{BENCH_CORE_VERSION} (test scope)",
         "interface": (source_dir / "BenchmarkFixture.java").read_text(encoding="utf-8"),
+        "supporting_types": supporting,
         "entry_point": "com.thinking.bench.BenchHarness.run(fixture, Map<Strategy, LockAdapter> adapters, Map<String,Object> environment)",
         "adapters": {
             "NONE": "new com.thinking.bench.adapter.NoLockAdapter()",
