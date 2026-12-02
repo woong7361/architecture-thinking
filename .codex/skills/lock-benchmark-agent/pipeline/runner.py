@@ -1,0 +1,587 @@
+"""락 벤치마크 자동화 에이전트 runner.
+
+단계 그래프는 설계(phase2/taskG/task4/plan.md)의 다섯 단계다. 이 판본은 1 발견과 2 픽스처의 결정적 게이트까지
+돈다. 픽스처의 반론·채점과 3~5 단계는 다음 조각에서 붙는다.
+
+    workspace ─복사→ run/workspace
+      ─→ discover ×3 (서로 못 봄) ─→ 좌표 게이트 ─→ 병합·일치 수 ─→ candidates.json
+      ─→ 후보마다 fixture_gen ─→ 스키마·좌표·파일 게이트 ─→ mvn 게이트(컴파일·순차·양쪽 빨간불)
+             ├ 통과 → <cand>.fixture.json (status=GATES_PASSED)
+             └ 탈락 → fixture_refine (상한 2) → 넘으면 status=FIXTURE_FAILED
+
+대상 워크스페이스는 읽기만 한다. 모든 쓰기는 run 폴더 아래 사본에서 일어난다. 생성 단계는 그 사본을
+작업 폴더로 받고, 읽기 단계는 읽기 전용 샌드박스로 돈다.
+
+`source-evidence-agent/pipeline/runner.py` 를 복사하지 않았다. 그쪽은 출처 스냅샷과 주장 집합에 묶여 있고
+이 하네스에는 그 대상이 없다. 도메인 중립인 잎 파일(클라이언트, textio, 지점 추출기)만 복사하고
+오케스트레이션은 새로 썼다.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+import yaml
+
+PIPELINE_DIR = Path(__file__).resolve().parent
+SKILL_ROOT = PIPELINE_DIR.parent
+sys.path.insert(0, str(PIPELINE_DIR))
+
+from gates.coordinates import check_evidence, check_location, violation  # noqa: E402
+from gates.discovery import merge_sessions  # noqa: E402
+from gates.sites import extract_sites, load_rules  # noqa: E402
+from stages.scripts import payload as P  # noqa: E402
+from stages.scripts.llm_client import SANDBOX_READ_ONLY, SANDBOX_WORKSPACE_WRITE, create_client  # noqa: E402
+from stages.scripts.textio import harden_stream, run_command  # noqa: E402
+from validate import check_axis_sync, check_scores_in_basis, validate_output  # noqa: E402
+
+for stream in (sys.stdout, sys.stderr):
+    harden_stream(stream)
+
+RUNS_DIR = SKILL_ROOT / "runs"
+RULES_DIR = PIPELINE_DIR / "rules"
+PROMPTS_DIR = PIPELINE_DIR / "prompts"
+SCHEMAS_DIR = PIPELINE_DIR / "schemas"
+BENCH_CORE_DIR = SKILL_ROOT / "bench-core"
+BENCH_CORE_VERSION = "0.1.0"
+
+DISCOVER_SESSIONS = 3
+FIXTURE_REFINE_CAP = 2
+STAGE_ATTEMPTS = 2
+
+RUBRICS_DIR = PIPELINE_DIR / "rubrics"
+
+SCHEMA_BY_STAGE = {
+    "discover": "discover_output.schema.json",
+    "fixture_gen": "fixture_gen_output.schema.json",
+    "fixture_refine": "fixture_gen_output.schema.json",
+    "fixture_critique": "fixture_critique_output.schema.json",
+    "fixture_eval": "fixture_eval_output.schema.json",
+}
+
+COPY_IGNORE = shutil.ignore_patterns("target", ".git", "node_modules", ".idea", "bench-out", "*.class", "*.log")
+
+BENCH_CORE_DEPENDENCY = f"""        <dependency>
+            <groupId>com.thinking.bench</groupId>
+            <artifactId>bench-core</artifactId>
+            <version>{BENCH_CORE_VERSION}</version>
+            <scope>test</scope>
+        </dependency>
+"""
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+
+
+def read_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def write_json(path: Path, data: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+class Ledger:
+    """run 하나의 전체 이력. 재시도와 실패와 재사용까지 한 줄씩 남긴다."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+
+    def append(self, kind: str, **fields) -> None:
+        record = {"at": now(), "kind": kind, **fields}
+        with self.path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
+# ---------------------------------------------------------------- 워크스페이스
+
+def copy_workspace(source: Path, run_dir: Path) -> Path:
+    """대상을 run 폴더 아래로 복사한다. 원본은 읽기만 한다. 이미 복사돼 있으면 그대로 쓴다."""
+    target = run_dir / "workspace"
+    if target.exists():
+        return target
+    shutil.copytree(source, target, ignore=COPY_IGNORE)
+    return target
+
+
+def ensure_bench_dependency(pom: Path) -> bool:
+    """사본의 pom 에 bench-core 테스트 의존성이 없으면 넣는다. 넣었으면 참."""
+    text = pom.read_text(encoding="utf-8")
+    if "<artifactId>bench-core</artifactId>" in text:
+        return False
+    marker = "</dependencies>"
+    index = text.find(marker)
+    if index < 0:
+        raise RuntimeError(f"pom 에 </dependencies> 가 없다: {pom}")
+    pom.write_text(text[:index] + BENCH_CORE_DEPENDENCY + text[index:], encoding="utf-8")
+    return True
+
+
+def relative_files(root: Path, base: Path, suffixes: tuple[str, ...]) -> list[str]:
+    if not base.exists():
+        return []
+    return sorted(
+        p.relative_to(root).as_posix()
+        for p in base.rglob("*")
+        if p.is_file() and p.suffix in suffixes and "target" not in p.parts
+    )
+
+
+def workspace_block(workspace: Path) -> dict:
+    return {
+        "root": str(workspace),
+        "build": "maven" if (workspace / "pom.xml").exists() else "unknown",
+        "main_java": relative_files(workspace, workspace / "src" / "main" / "java", (".java",)),
+        "main_resources": relative_files(workspace, workspace / "src" / "main" / "resources", (".sql", ".properties", ".yml", ".yaml")),
+        "test_files": relative_files(workspace, workspace / "src" / "test", (".java", ".sql", ".properties", ".yml", ".yaml")),
+    }
+
+
+def sites_block(workspace: Path) -> list[dict]:
+    rules = load_rules(RULES_DIR / "concurrency_sites.yaml")
+    roots = [workspace / "src" / "main" / "java", workspace / "src" / "main" / "resources",
+             workspace / "src" / "test" / "resources"]
+    return extract_sites([r for r in roots if r.exists()], rules, workspace)
+
+
+def fixture_contract_block() -> dict:
+    source_dir = BENCH_CORE_DIR / "src" / "main" / "java" / "com" / "thinking" / "bench"
+    return {
+        "dependency": f"com.thinking.bench:bench-core:{BENCH_CORE_VERSION} (test scope)",
+        "interface": (source_dir / "BenchmarkFixture.java").read_text(encoding="utf-8"),
+        "entry_point": "com.thinking.bench.BenchHarness.run(fixture, Map<Strategy, LockAdapter> adapters, Map<String,Object> environment)",
+        "adapters": {
+            "NONE": "new com.thinking.bench.adapter.NoLockAdapter()",
+            "SYNCHRONIZED": "new com.thinking.bench.adapter.SynchronizedAdapter(java.time.Duration.ofMillis(1))",
+            "REENTRANT_LOCK": "new com.thinking.bench.adapter.ReentrantLockAdapter(false)",
+            "REDIS": "new com.thinking.bench.adapter.RedisLockAdapter(redisCommands, lease, retryInterval, acquireWait, keyPrefix)",
+        },
+        "exceptions": ["com.thinking.bench.LockNotAcquiredException", "com.thinking.bench.RetryExhaustedException"],
+        "gates": ["compile", "sequential", "breaks_at_full_conflict", "holds_at_zero_conflict"],
+    }
+
+
+def grid_block(args) -> dict:
+    contentions = [int(x) for x in args.contentions.split(",")]
+    max_contention = max(contentions)
+    return {
+        "contentions": contentions,
+        "conflict_rates": [0.0, 0.1, 0.5, 1.0],
+        "min_requests": args.min_requests,
+        "max_contention": max_contention,
+        # 0% 충돌율에서 경합 수만큼 서로 다른 키가 필요하다. 여유를 둔다.
+        "keys_needed": max_contention + 2,
+    }
+
+
+# ---------------------------------------------------------------- 단계 호출
+
+def call_stage(client, stage: str, blocks: dict, out_path: Path, raw_path: Path, model: str | None,
+               ledger: Ledger, sandbox: str, work_dir: Path) -> dict:
+    """단계 하나를 부른다. 전송 실패는 반복을 태우지 않고 그 자리에서 다시 부른다."""
+    leaked = P.check_blocking(stage, list(blocks))
+    if leaked:
+        raise RuntimeError(f"{stage} payload 에 허용 표 밖의 키가 있다: {leaked}")
+    prompt = P.read_prompt(PROMPTS_DIR / f"{stage}.md")
+    body = P.compose(*(P.block(key, value) for key, value in blocks.items()))
+    schema_path = SCHEMAS_DIR / SCHEMA_BY_STAGE[stage]
+
+    last: Exception | None = None
+    for attempt in range(1, STAGE_ATTEMPTS + 1):
+        try:
+            client.run_prompt(system=prompt, user=body, output_schema=schema_path, output_path=out_path,
+                              model=model, work_dir=work_dir, sandbox=sandbox,
+                              raw_path=raw_path.with_suffix(f".attempt{attempt}.txt"))
+            return read_json(out_path)
+        except (RuntimeError, TimeoutError, ValueError) as exc:
+            last = exc
+            ledger.append("stage_failure", stage=stage, attempt=attempt, detail=str(exc)[:600])
+            print(f"{stage} {attempt}번째 호출이 실패했다. 전송 실패는 반복을 태우지 않는다.", file=sys.stderr)
+    raise SystemExit(f"{stage} 호출이 {STAGE_ATTEMPTS}번 모두 실패했다: {last}")
+
+
+def mvn_env(args) -> dict[str, str]:
+    env = dict(os.environ)
+    if args.java_home:
+        env["JAVA_HOME"] = args.java_home
+        env["PATH"] = str(Path(args.java_home) / "bin") + os.pathsep + env.get("PATH", "")
+    for item in args.env or []:
+        key, _, value = item.partition("=")
+        env[key] = value
+    return env
+
+
+def run_mvn(args, workspace: Path, props: dict[str, str], test_class: str, log_path: Path):
+    mvn = shutil.which(args.mvn) or args.mvn
+    command = [mvn, "-B", "-ntp", "-Dbench=true"]
+    command += [f"-D{key}={value}" for key, value in props.items()]
+    command += [f"-Dtest={test_class}", "-Dsurefire.failIfNoSpecifiedTests=false", "test"]
+    result = run_command(command, cwd=workspace, timeout=args.timeout, env=mvn_env(args))
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    log_path.write_text(f"$ {' '.join(command)}\n\n{result.stdout}\n--- stderr\n{result.stderr}\n",
+                        encoding="utf-8", errors="replace")
+    return result
+
+
+# ---------------------------------------------------------------- 단계 1 발견
+
+def stage_discover(args, client, run_dir: Path, workspace: Path, ledger: Ledger, shared: dict) -> dict:
+    sessions: list[dict] = []
+    for number in range(1, DISCOVER_SESSIONS + 1):
+        out_path = run_dir / f"discover.s{number}.json"
+        raw_path = run_dir / f"discover.s{number}.raw.txt"
+        if out_path.exists():
+            output = read_json(out_path)
+            ledger.append("reuse", stage="discover", session=number, path=str(out_path))
+        else:
+            blocks = {"WORKSPACE_JSON": shared["workspace"], "SITES_JSON": shared["sites"]}
+            output = call_stage(client, "discover", blocks, out_path, raw_path, args.model, ledger,
+                                SANDBOX_READ_ONLY, workspace)
+            ledger.append("stage", stage="discover", session=number, path=str(out_path))
+
+        schema = validate_output(output, SCHEMA_BY_STAGE["discover"])
+        if schema["violations"]:
+            ledger.append("schema", stage="discover", session=number, violations=schema["violations"])
+            print(f"발견 세션 {number}의 산출이 스키마를 지나지 못했다. 그 세션은 비운다.", file=sys.stderr)
+            sessions.append({"candidates": []})
+            continue
+
+        kept = []
+        for index, candidate in enumerate(output.get("candidates", [])):
+            point = f"s{number}[{index}]"
+            violations = check_location(point, "target", candidate, workspace)
+            violations += check_evidence(point, candidate.get("evidence", []), workspace)
+            if violations:
+                ledger.append("gate", stage="discover", session=number, point=point, violations=violations)
+                continue
+            kept.append(candidate)
+        sessions.append({"candidates": kept})
+        print(f"발견 세션 {number}: 후보 {len(output.get('candidates', []))}개 중 {len(kept)}개가 좌표 게이트를 지났다")
+
+    merged = merge_sessions(sessions, args.candidate_cap)
+    write_json(run_dir / "candidates.json", merged)
+    ledger.append("merge", candidates=len(merged["candidates"]), cut=len(merged["cut"]))
+    for candidate in merged["candidates"]:
+        print(f"  {candidate['id']} 일치 {candidate['agreement']}/{merged['sessions']} "
+              f"{candidate['kind']} {candidate['path']}#{candidate['method']}")
+    return merged
+
+
+# ---------------------------------------------------------------- 단계 2 픽스처
+
+def fixture_file_gates(output: dict, workspace: Path, cid: str) -> list[dict]:
+    """스키마를 지난 산출에 대해 좌표·인용·파일 실존을 본다."""
+    spec = output["spec"]
+    violations = check_location(cid, "spec.target", spec["target"], workspace)
+    violations += check_evidence(cid, spec.get("evidence", []), workspace)
+    for index, item in enumerate(spec.get("out_of_scope", [])):
+        violations += check_location(cid, f"spec.out_of_scope[{index}]", item, workspace)
+    for item in output["files"]:
+        if not (workspace / item["path"]).is_file():
+            violations.append(violation("file_missing", cid, item["path"], "files 에 적은 파일이 사본에 없다"))
+    if spec.get("candidate_id") != cid:
+        violations.append(violation("schema_violation", cid, "spec.candidate_id",
+                                    f"후보 id 가 다르다: {spec.get('candidate_id')}"))
+    return violations
+
+
+def mvn_gate_violations(args, workspace: Path, run_dir: Path, cid: str, iteration: int,
+                        test_class: str, grid: dict) -> tuple[list[dict], list[dict], str]:
+    """컴파일과 세 게이트를 mvn 으로 돌린다. 위반 목록, 게이트 결과, 상태(PASS/FAIL/UNMEASURED)를 돌려준다."""
+    out_json = run_dir / f"{cid}.gates.i{iteration}.json"
+    log_path = run_dir / f"{cid}.gates.i{iteration}.log"
+    if out_json.exists():
+        out_json.unlink()
+    props = {
+        "bench.mode": "gates",
+        "bench.out": str(out_json),
+        "bench.contentions": ",".join(str(c) for c in grid["contentions"]),
+        "bench.minRequests": str(grid["min_requests"]),
+    }
+    result = run_mvn(args, workspace, props, test_class, log_path)
+    if not out_json.exists():
+        tail = "\n".join(result.stdout.splitlines()[-40:])
+        rule = "compile" if "COMPILATION ERROR" in result.stdout else "unmeasured"
+        return ([violation(rule, cid, test_class, f"게이트 JSON 이 나오지 않았다. 로그 꼬리:\n{tail}",
+                           verdict="violation" if rule == "compile" else "unmeasured")],
+                [], "UNMEASURED")
+    gates = read_json(out_json).get("gates", [])
+    violations = []
+    status = "PASS"
+    for gate in gates:
+        if gate["status"] == "FAIL":
+            status = "FAIL"
+            violations.append(violation(gate["gate"], cid, test_class, gate["detail"]))
+        elif gate["status"] == "UNMEASURED":
+            status = "UNMEASURED" if status != "FAIL" else status
+            violations.append(violation("unmeasured", cid, gate["gate"], gate["detail"], verdict="unmeasured"))
+    return violations, gates, status
+
+
+def files_block(output: dict, workspace: Path) -> list[dict]:
+    """생성기가 쓴 파일의 경로와 내용. 반론과 채점이 파일을 찾아 읽을 필요 없이 받는다."""
+    items = []
+    for item in output["files"]:
+        path = workspace / item["path"]
+        items.append({"path": item["path"], "role": item["role"],
+                      "content": path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""})
+    return items
+
+
+def access_sites_block(spec: dict, missed_sites: list[dict], extractor_sites: list[dict]) -> list[dict]:
+    """boundary 축의 분모. 반론이 찾은 좌표와, 명세가 가리키는 파일 안의 추출기 지점을 합친다. 좌표만 있다.
+
+    반론의 문장(`why_same_resource`)은 넘기지 않는다. 채점이 반론의 판단을 확인하는 일만 하게 되기 때문이다.
+    """
+    files = {spec["target"]["path"]} | {e["path"] for e in spec.get("evidence", [])}
+    sites: list[dict] = []
+    seen: set[tuple] = set()
+    for item in missed_sites:
+        key = (item["path"], tuple(item["lines"]))
+        if key not in seen:
+            seen.add(key)
+            sites.append({"path": item["path"], "lines": list(item["lines"]), "source": "critique"})
+    for site in extractor_sites:
+        path, _, line = site["site"].rpartition(":")
+        if path in files:
+            key = (path, (int(line), int(line)))
+            if key not in seen:
+                seen.add(key)
+                sites.append({"path": path, "lines": [int(line), int(line)], "source": "extractor",
+                              "api": site.get("api")})
+    return sites
+
+
+def weak_axes(eval_output: dict, rubric: dict) -> list[dict]:
+    """하한에 못 미친 축의 이름과 칸 조건. 점수 원문은 정제에 넘기지 않는다."""
+    axes_by_id = {axis["id"]: axis for axis in rubric["axes"]}
+    weak = []
+    for item in eval_output.get("items", []):
+        for axis_id, box in item.get("axes", {}).items():
+            axis = axes_by_id.get(axis_id)
+            if axis is None:
+                continue
+            if int(box["box"]) < int(axis["floor"]):
+                weak.append({"axis": axis_id, "measures": axis["measures"], "floor": axis["floor"],
+                             "boxes": axis["boxes"]})
+    return weak
+
+
+def stage_fixture_review(args, client, run_dir: Path, workspace: Path, ledger: Ledger, shared: dict,
+                         cid: str, iteration: int, output: dict) -> tuple[list[dict], dict | None, str]:
+    """게이트를 지난 픽스처에 반론과 채점을 돌린다. (하한 미달 축, 채점 산출, 상태)를 돌려준다.
+
+    상태는 READY, WEAK, UNMEASURED 셋이다. 채점이 파일을 못 열었으면 미판정이고 정제를 태우지 않는다.
+    """
+    spec = output["spec"]
+    files = files_block(output, workspace)
+
+    critique_path = run_dir / f"{cid}.fixture_critique.i{iteration}.json"
+    if critique_path.exists():
+        critique = read_json(critique_path)
+        ledger.append("reuse", stage="fixture_critique", candidate=cid, iteration=iteration)
+    else:
+        critique = call_stage(client, "fixture_critique",
+                              {"SPEC_JSON": spec, "FILES_JSON": files, "WORKSPACE_JSON": shared["workspace"]},
+                              critique_path, critique_path.with_suffix(".raw.txt"), args.model, ledger,
+                              SANDBOX_READ_ONLY, workspace)
+        ledger.append("stage", stage="fixture_critique", candidate=cid, iteration=iteration)
+    schema = validate_output(critique, SCHEMA_BY_STAGE["fixture_critique"])["violations"]
+    if schema:
+        ledger.append("schema", stage="fixture_critique", candidate=cid, violations=schema)
+        critique = {"missed_sites": []}
+    missed = []
+    for index, site in enumerate(critique.get("missed_sites", [])):
+        bad = check_location(cid, f"missed_sites[{index}]", site, workspace)
+        if bad:
+            ledger.append("gate", stage="fixture_critique", candidate=cid, violations=bad)
+            continue
+        missed.append(site)
+
+    access_sites = access_sites_block(spec, missed, shared["sites"])
+    eval_path = run_dir / f"{cid}.fixture_eval.i{iteration}.json"
+    if eval_path.exists():
+        evaluation = read_json(eval_path)
+        ledger.append("reuse", stage="fixture_eval", candidate=cid, iteration=iteration)
+    else:
+        evaluation = call_stage(client, "fixture_eval",
+                                {"SPEC_JSON": spec, "FILES_JSON": files, "WORKSPACE_JSON": shared["workspace"],
+                                 "ACCESS_SITES_JSON": access_sites, "RUBRIC_JSON": shared["fixture_rubric"]},
+                                eval_path, eval_path.with_suffix(".raw.txt"), args.model, ledger,
+                                SANDBOX_READ_ONLY, workspace)
+        ledger.append("stage", stage="fixture_eval", candidate=cid, iteration=iteration)
+    problems = validate_output(evaluation, SCHEMA_BY_STAGE["fixture_eval"])["violations"]
+    problems += check_scores_in_basis(evaluation)["violations"]
+    if problems:
+        ledger.append("schema", stage="fixture_eval", candidate=cid, violations=problems)
+        return [], evaluation, "UNMEASURED"
+    unreadable = [p for item in evaluation.get("items", []) for p in item.get("unreadable", [])]
+    if unreadable:
+        ledger.append("unmeasured", stage="fixture_eval", candidate=cid, unreadable=unreadable)
+        return [], evaluation, "UNMEASURED"
+    weak = weak_axes(evaluation, shared["fixture_rubric"])
+    ledger.append("verdict", stage="fixture_eval", candidate=cid, iteration=iteration,
+                  weak=[w["axis"] for w in weak], access_sites=len(access_sites))
+    return weak, evaluation, "WEAK" if weak else "READY"
+
+
+def stage_fixture(args, client, run_dir: Path, workspace: Path, ledger: Ledger, shared: dict,
+                  candidate: dict) -> dict:
+    """후보 하나의 픽스처를 닫는다. 생성 → 게이트 → 반론·채점 → 정제를 상한 안에서 반복한다."""
+    cid = candidate["id"]
+    grid = shared["grid"]
+    previous: dict | None = None
+    violations: list[dict] = []
+    weak: list[dict] = []
+
+    def finish(status: str, iteration: int, output: dict | None, **extra) -> dict:
+        record = {"candidate_id": cid, "status": status, "iteration": iteration,
+                  "spec": output["spec"] if output else None,
+                  "files": output["files"] if output else None,
+                  "test_class": output["test_class"] if output else None, **extra}
+        write_json(run_dir / f"{cid}.fixture.json", record)
+        return record
+
+    for iteration in range(1, FIXTURE_REFINE_CAP + 2):
+        stage = "fixture_gen" if iteration == 1 else "fixture_refine"
+        out_path = run_dir / f"{cid}.{stage}.i{iteration}.json"
+        raw_path = run_dir / f"{cid}.{stage}.i{iteration}.raw.txt"
+        blocks = {
+            "CANDIDATE_JSON": candidate,
+            "WORKSPACE_JSON": shared["workspace"],
+            "GRID_JSON": grid,
+            "FIXTURE_CONTRACT_JSON": shared["contract"],
+        }
+        if stage == "fixture_refine":
+            blocks["SPEC_JSON"] = previous["spec"]
+            blocks["FILES_JSON"] = previous["files"]
+            blocks["VIOLATIONS_JSON"] = violations
+            blocks["WEAK_AXES_JSON"] = weak
+
+        if out_path.exists():
+            output = read_json(out_path)
+            ledger.append("reuse", stage=stage, candidate=cid, iteration=iteration, path=str(out_path))
+        else:
+            output = call_stage(client, stage, blocks, out_path, raw_path, args.model, ledger,
+                                SANDBOX_WORKSPACE_WRITE, workspace)
+            ledger.append("stage", stage=stage, candidate=cid, iteration=iteration, path=str(out_path))
+        previous = output
+
+        violations = validate_output(output, SCHEMA_BY_STAGE[stage])["violations"]
+        if not violations:
+            violations = fixture_file_gates(output, workspace, cid)
+        gates: list[dict] = []
+        status = "FAIL"
+        if not violations:
+            violations, gates, status = mvn_gate_violations(args, workspace, run_dir, cid, iteration,
+                                                            output["test_class"], grid)
+        ledger.append("gate", stage=stage, candidate=cid, iteration=iteration, status=status,
+                      violations=violations)
+
+        if status == "UNMEASURED" and all(v.get("verdict") == "unmeasured" for v in violations):
+            # 게이트 자체가 돌지 못했다. 산출물의 탈락이 아니므로 정제를 태우지 않고 멈춘다.
+            print(f"{cid}: 게이트가 돌지 못했다. 원장을 보라.", file=sys.stderr)
+            return finish("UNMEASURED", iteration, output, violations=violations)
+
+        weak = []
+        if status == "PASS" and not violations:
+            weak, evaluation, review = stage_fixture_review(args, client, run_dir, workspace, ledger, shared,
+                                                            cid, iteration, output)
+            if review == "UNMEASURED":
+                print(f"{cid}: 채점이 돌지 못했다. 원장을 보라.", file=sys.stderr)
+                return finish("UNMEASURED", iteration, output, gates=gates, eval=evaluation)
+            if review == "READY":
+                print(f"{cid}: 게이트 통과, 세 축 모두 하한 이상 (iteration {iteration})")
+                return finish("READY", iteration, output, gates=gates, eval=evaluation)
+            print(f"{cid}: iteration {iteration} 게이트 통과, 하한 미달 축 {[w['axis'] for w in weak]} → "
+                  f"{'정제' if iteration <= FIXTURE_REFINE_CAP else '상한 초과'}")
+        else:
+            print(f"{cid}: iteration {iteration} 위반 {len(violations)}건 → "
+                  f"{'정제' if iteration <= FIXTURE_REFINE_CAP else '상한 초과'}")
+
+    ledger.append("terminal", candidate=cid, status="FIXTURE_FAILED", reason="refine_cap")
+    return finish("FIXTURE_FAILED", FIXTURE_REFINE_CAP + 1, previous, violations=violations,
+                  weak=[w["axis"] for w in weak])
+
+
+# ---------------------------------------------------------------- main
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--workspace", required=True, help="대상 워크스페이스. 읽기만 한다")
+    parser.add_argument("--run-id", help="이어서 돌릴 run 폴더 이름")
+    parser.add_argument("--stage", choices=["discover", "fixture"], help="여기까지만 돌린다")
+    parser.add_argument("--provider", default="claude")
+    parser.add_argument("--model")
+    parser.add_argument("--timeout", type=int, default=1800)
+    parser.add_argument("--candidate-cap", type=int, default=5)
+    parser.add_argument("--contentions", default="2,10,30")
+    parser.add_argument("--min-requests", type=int, default=1000)
+    parser.add_argument("--java-home", default=os.environ.get("JAVA_HOME"))
+    parser.add_argument("--mvn", default="mvn")
+    parser.add_argument("--env", action="append", help="mvn 에 넘길 환경 변수 KEY=VALUE. 반복 가능")
+    parser.add_argument("--dry-run", action="store_true", help="LLM 을 부르지 않고 사본과 payload 만 만들어 본다")
+    args = parser.parse_args()
+
+    source = Path(args.workspace).resolve()
+    if not (source / "pom.xml").exists():
+        print(f"pom.xml 이 없다. 이 판본은 Maven 워크스페이스만 받는다: {source}", file=sys.stderr)
+        return 2
+
+    run_id = args.run_id or datetime.now().strftime("%Y-%m-%d_%H%M%S")
+    run_dir = RUNS_DIR / run_id
+    run_dir.mkdir(parents=True, exist_ok=True)
+    ledger = Ledger(run_dir / "ledger.jsonl")
+
+    fixture_rubric = yaml.safe_load((RUBRICS_DIR / "fixture.rubric.yaml").read_text(encoding="utf-8"))
+    drift = check_axis_sync(fixture_rubric, SCHEMA_BY_STAGE["fixture_eval"])["violations"]
+    if drift:
+        for item in drift:
+            print(f"판정 자산이 갈라졌다: {item['detail']}", file=sys.stderr)
+        return 2
+
+    workspace = copy_workspace(source, run_dir)
+    if ensure_bench_dependency(workspace / "pom.xml"):
+        ledger.append("workspace", action="bench_dependency_added", path=str(workspace / "pom.xml"))
+    shared = {
+        "workspace": workspace_block(workspace),
+        "sites": sites_block(workspace),
+        "contract": fixture_contract_block(),
+        "grid": grid_block(args),
+        "fixture_rubric": fixture_rubric,
+    }
+    write_json(run_dir / "sites.json", {"sites": shared["sites"]})
+    ledger.append("run", source=str(source), workspace=str(workspace), sites=len(shared["sites"]))
+
+    if args.dry_run:
+        print(f"run 폴더 {run_dir}")
+        print(f"사본 {workspace}")
+        print(f"main 자바 파일 {len(shared['workspace']['main_java'])}개, 지점 {len(shared['sites'])}개")
+        for stage, keys in P.ALLOWED.items():
+            if stage in SCHEMA_BY_STAGE:
+                print(f"{stage:16s} 키 {list(keys)} 누출 {P.check_blocking(stage, list(keys)) or '없음'}")
+        print(f"픽스처 루브릭 축 {[a['id'] for a in fixture_rubric['axes']]}")
+        return 0
+
+    client = create_client(args.provider, project_dir=workspace, timeout_seconds=args.timeout)
+
+    merged = stage_discover(args, client, run_dir, workspace, ledger, shared)
+    if args.stage == "discover":
+        return 0
+
+    for candidate in merged["candidates"]:
+        stage_fixture(args, client, run_dir, workspace, ledger, shared, candidate)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

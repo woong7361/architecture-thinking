@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "픽스처 반론 산출 — 픽스처 밖에 남은 접근 지점",
+  "description": "반대 조사자는 좌표 목록만 낸다. 점수·판정·수정 제안 필드는 선언에 없다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["missed_sites"],
+  "properties": {
+    "missed_sites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "lines", "why_same_resource"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "lines": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 } },
+          "why_same_resource": { "type": "string", "minLength": 10 }
+        }
+      }
+    }
+  }
+}

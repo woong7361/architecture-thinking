@@ -3,6 +3,7 @@ package com.thinking.tennis.kata;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.thinking.bench.BenchHarness;
 import com.thinking.bench.CellResult;
 import com.thinking.bench.GridConfig;
 import com.thinking.bench.GridRunner;
@@ -169,26 +170,7 @@ class LockBenchmarkTest {
     }
 
     private static GridConfig configFromSystemProperties() {
-        GridConfig config = GridConfig.defaults();
-        String contentions = System.getProperty("bench.contentions");
-        if (contentions != null) {
-            config = config.withContentions(Arrays.stream(contentions.split(",")).map(String::trim)
-                    .map(Integer::valueOf).toList());
-        }
-        String rates = System.getProperty("bench.rates");
-        if (rates != null) {
-            config = config.withConflictRates(Arrays.stream(rates.split(",")).map(String::trim)
-                    .map(Double::valueOf).toList());
-        }
-        String minRequests = System.getProperty("bench.minRequests");
-        if (minRequests != null) {
-            config = config.withMinRequests(Integer.parseInt(minRequests));
-        }
-        String runs = System.getProperty("bench.runs");
-        if (runs != null) {
-            config = config.withRuns(Integer.parseInt(runs));
-        }
-        return config;
+        return BenchHarness.configFromSystemProperties();
     }
 
     private Map<String, Object> environment() {

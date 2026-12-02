@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "병합된 후보 목록",
+  "description": "세션 셋을 좌표 단위로 합친 것. agreement 는 같은 좌표를 낸 세션 수다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sessions", "candidates", "cut"],
+  "properties": {
+    "sessions": { "type": "integer", "minimum": 1 },
+    "candidates": { "type": "array", "items": { "$ref": "#/$defs/candidate" } },
+    "cut": { "type": "array", "items": { "$ref": "#/$defs/candidate" } }
+  },
+  "$defs": {
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "agreement", "sessions", "path", "method", "lines", "kind", "resource", "evidence", "why"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^cand-[0-9]{2}$" },
+        "agreement": { "type": "integer", "minimum": 1 },
+        "sessions": { "type": "array", "items": { "type": "integer", "minimum": 1 } },
+        "path": { "type": "string" },
+        "method": { "type": "string" },
+        "lines": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 } },
+        "kind": { "enum": ["existing_lock", "read_modify_write"] },
+        "resource": { "type": "string" },
+        "evidence": { "type": "array", "items": { "$ref": "discover_output.schema.json#/$defs/evidence" } },
+        "why": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

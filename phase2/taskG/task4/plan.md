@@ -197,7 +197,7 @@ public interface BenchmarkFixture<C> {
 | `boundary` | 셈 | 같은 자원에 닿는 접근 지점 가운데 설명되지 않은 것이 몇 개인가 | runner가 넘기는 접근 지점 목록. 좌표만 | 4 |
 | `key_scope` | 조건 쌓기 | 락 키의 범위가 불변식의 범위와 같은가. 넓으면 그 사실이 적혀 있는가 | 락 키 정의, 불변식의 식별 열, `request`와 `key` 코드 | 3 |
 
-칸 조건은 [rubrics/fixture.rubric.yaml](rubrics/fixture.rubric.yaml)에 있다. 축별 칸을 내고 합산하지 않는다. 합산하면 한 축의 결함을 다른 축의 점수로 덮을 수 있다.
+칸 조건은 [fixture.rubric.yaml](../../../.codex/skills/lock-benchmark-agent/pipeline/rubrics/fixture.rubric.yaml)에 있다. 축별 칸을 내고 합산하지 않는다. 합산하면 한 축의 결함을 다른 축의 점수로 덮을 수 있다.
 
 반론 단계는 같은 자원에 닿는데 픽스처 밖에 남은 경로를 찾는다. Station 2-2에서 반대 조사자가 제한 조항을 찾았듯, 여기서는 다른 메서드와 다른 쿼리의 좌표를 낸다. 반론의 산출은 좌표 목록이고 점수나 판정이 아니다. 채점자는 그 좌표를 추출기 결과와 합친 목록으로만 받고 반론의 문장은 받지 않는다. 문장을 받으면 채점이 반론의 판단을 확인하는 일만 하게 된다.
 
@@ -326,7 +326,7 @@ public interface BenchmarkFixture<C> {
 | `scope` | 셈 | 결론에 한정 조건이 몇 개 붙었는가. 경합 수, 충돌율, 인스턴스 수, 환경 종속 | 권장 문장 | 3 |
 | `divergence` | 조건 쌓기 | 어긋난 칸을 이 조건에서 왜 그런지로 설명했는가. 설명이 측정된 값과 연결됐는가 | 어긋남 항목 하나 | 3 |
 
-칸 조건은 [rubrics/interpretation.rubric.yaml](rubrics/interpretation.rubric.yaml)에 있다. 트레이드오프 축은 두지 않았다. Station 2-2의 루브릭에는 있었지만 그쪽은 선택의 근거가 문장이었고, 여기서는 근거가 표의 칸이라 `inference`가 그 자리를 덮는다. 기록이 쌓여 빈자리가 보이면 그때 더한다.
+칸 조건은 [interpretation.rubric.yaml](../../../.codex/skills/lock-benchmark-agent/pipeline/rubrics/interpretation.rubric.yaml)에 있다. 트레이드오프 축은 두지 않았다. Station 2-2의 루브릭에는 있었지만 그쪽은 선택의 근거가 문장이었고, 여기서는 근거가 표의 칸이라 `inference`가 그 자리를 덮는다. 기록이 쌓여 빈자리가 보이면 그때 더한다.
 
 프로필이 있으면 그 지점의 칸을 읽어 전략 하나를 고른다. 없으면 하나를 고르지 않고 격자 구역별로 조건부 권장을 낸다. "충돌율 10% 이하면 A, 50% 이상이면 B"가 그 형식이다. 코드에서 트래픽 특성을 추측하지 않는다. 근거 없는 수치가 결론에 들어간다.
 

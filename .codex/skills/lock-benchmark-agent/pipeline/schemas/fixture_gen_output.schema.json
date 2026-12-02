@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "픽스처 생성 산출",
+  "description": "생성기는 파일을 워크스페이스 사본에 직접 쓰고, 여기에는 명세와 쓴 파일 목록만 낸다. 통과 여부·자기 평가는 선언에 없다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["spec", "files", "test_class"],
+  "properties": {
+    "spec": { "$ref": "fixture_spec.schema.json" },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "role"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1, "description": "워크스페이스 루트 기준 상대 경로" },
+          "role": { "enum": ["fixture", "test", "support"] }
+        }
+      }
+    },
+    "test_class": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$", "description": "-Dtest= 에 넣을 테스트 클래스의 단순 이름" }
+  }
+}
