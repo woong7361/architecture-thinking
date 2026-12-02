@@ -115,10 +115,17 @@ def section_summary(run_dir: Path, ledger: list[dict], candidates: dict | None, 
     lines.append("- 픽스처 상태: " + (", ".join(f"{k} {v}" for k, v in sorted(status.items())) or "없음"))
     empty = sum(len(s.get("empty", [])) for s in scorecards.values())
     lines.append(f"- 스코어카드 {len(scorecards)}개, 빈 칸 {empty}개")
-    terminals = [r for r in ledger if r["kind"] == "terminal"]
+    terminals = []
+    for r in ledger:
+        if r["kind"] == "terminal":
+            entry = f"{r.get('candidate', '?')} {r.get('status')} ({r.get('reason')})"
+            if entry not in terminals:
+                terminals.append(entry)
     if terminals:
-        lines.append("- 상한에 걸린 자리: " + ", ".join(f"{t.get('candidate', '?')} {t.get('status')} ({t.get('reason')})"
-                                                 for t in terminals))
+        lines.append("- 상한에 걸린 자리: " + ", ".join(terminals))
+    aborts = [r for r in ledger if r["kind"] == "abort"]
+    for r in aborts:
+        lines.append(f"- 중단: {r.get('error')} — {str(r.get('detail', ''))[:200]}")
     fired = {v["rule"] for r in ledger if r["kind"] in ("gate", "schema") for v in r.get("violations", [])}
     hollow = [rule for rule in KNOWN_RULES if rule not in fired]
     lines.append(f"- 이 run 에서 탈락시킨 규칙: {sorted(fired) or '없음'}")

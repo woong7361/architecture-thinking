@@ -35,7 +35,9 @@ sys.path.insert(0, str(PIPELINE_DIR))
 
 from gates.coordinates import check_evidence, check_location, violation  # noqa: E402
 from gates.discovery import merge_sessions  # noqa: E402
-from gates.interpretation import check_all as check_interpretation, compact_scorecard, index_cells  # noqa: E402
+from gates.interpretation import (  # noqa: E402
+    METRICS, check_all as check_interpretation, compact_scorecard, index_cells, metric_value,
+)
 from gates.sites import extract_sites, load_rules  # noqa: E402
 from stages.scripts import payload as P  # noqa: E402
 from stages.scripts.llm_client import SANDBOX_READ_ONLY, SANDBOX_WORKSPACE_WRITE, create_client  # noqa: E402
@@ -617,7 +619,12 @@ def stage_grid(args, run_dir: Path, workspace: Path, ledger: Ledger, cid: str, t
 # ---------------------------------------------------------------- 단계 5 해석
 
 def counter_cells_block(critique: dict, scorecard: dict) -> list[dict]:
-    """반론이 낸 반대 칸의 좌표만. `why` 는 넘기지 않고, 없는 칸은 버린다."""
+    """반론이 낸 반대 칸의 좌표만. `why` 는 넘기지 않고, 없는 칸과 그 칸에 값이 없는 지표는 버린다.
+
+    값이 없는 지표를 넘기면 채점자가 그것을 미판정 사유로 적어 판정 전체가 미판정이 된다. 실제로 비관적 락의
+    wait_share 가 그렇게 들어와 READY 가 될 판정이 UNMEASURED 로 끝났다. 좌표의 실존은 판단이 아니라 사실이므로
+    여기서 거른다.
+    """
     cells = index_cells(scorecard)
     out = []
     for item in critique.get("counter", []):
@@ -627,9 +634,14 @@ def counter_cells_block(critique: dict, scorecard: dict) -> list[dict]:
                 key = (str(ref["strategy"]), int(ref["contention"]), float(ref["conflict_rate"]))
             except (KeyError, TypeError, ValueError):
                 continue
-            if key in cells:
-                kept.append({"strategy": ref["strategy"], "contention": ref["contention"],
-                             "conflict_rate": ref["conflict_rate"], "metric": ref.get("metric")})
+            cell = cells.get(key)
+            metric = ref.get("metric")
+            if cell is None or metric not in METRICS or metric_value(cell, metric) is None:
+                continue
+            if metric in cell.get("latency_ms", {}).get("insufficient", []):
+                continue
+            kept.append({"strategy": ref["strategy"], "contention": ref["contention"],
+                         "conflict_rate": ref["conflict_rate"], "metric": metric})
         if kept:
             out.append({"claim_id": item["claim_id"], "cells": kept})
     return out

@@ -16,6 +16,7 @@
 - `spread_unflagged`: 산포가 큰 통계를 인용했는데 `caveats`에 `spread`가 없다.
 - `disqualified_recommended`, `jvm_local_recommended`: 실격된 전략이나 무대 밖 전략을 권장했다. 후보를 다시 고른다.
 - `conditional_required`: 프로필이 없는데 전략 하나를 골랐다. 구역별 조건부로 바꾼다.
+- `single_required`: 프로필이 있는데 조건부로 냈다. 프로필 지점에 가장 가까운 칸을 읽어 하나를 고르고, 다른 구역에서 순위가 바뀌는 것은 주장과 `limits`에 적는다.
 - `divergence_absent`: 어긋난 칸 항목이 비어 있다. 표에서 일반론과 반대인 칸을 찾는다. 없으면 가장 작게 어긋난 칸을 적고 `mechanism`에 그 사실을 적는다.
 
 루브릭 축이 약하면 그 축의 더 높은 칸 조건을 읽는다. `inference`가 약하면 이웃 칸을 함께 인용하고 결론이 뒤집히는 조건을 적는다. `scope`가 약하면 한정 조건을 권장 문장에 실제로 반영한다. `divergence`가 약하면 메커니즘을 측정된 값에 연결하고 `holds_when`을 적는다.

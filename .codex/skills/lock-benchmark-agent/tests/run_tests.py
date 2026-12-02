@@ -261,6 +261,16 @@ def main() -> int:
               rules_of(check_interpretation(single, scorecard, None)) == ["conditional_required"])
         check("interpretation: single pick with a profile passes",
               check_interpretation(single, scorecard, {"contention": 3, "conflict_rate": 1.0, "instances": 1})["violations"] == [])
+        check("interpretation: conditional with a profile fails as single_required",
+              rules_of(check_interpretation(analysis, scorecard, {"instances": 1})) == ["single_required"])
+        counter = R.counter_cells_block({"counter": [{"claim_id": "claim-01", "why": "x", "cells": [
+            {"strategy": "PESSIMISTIC", "contention": 2, "conflict_rate": 1.0, "metric": "wait_share"},
+            {"strategy": "PESSIMISTIC", "contention": 2, "conflict_rate": 1.0, "metric": "p99"},
+            {"strategy": "PESSIMISTIC", "contention": 2, "conflict_rate": 1.0, "metric": "p50"},
+            {"strategy": "REDIS", "contention": 10, "conflict_rate": 1.0, "metric": "p50"}]}]}, scorecard)
+        check("interpretation: counter cells drop missing metrics, withheld percentiles and absent cells",
+              counter == [{"claim_id": "claim-01", "cells": [
+                  {"strategy": "PESSIMISTIC", "contention": 2, "conflict_rate": 1.0, "metric": "p50"}]}], str(counter))
         jvm = copy.deepcopy(single)
         jvm["recommendation"]["strategy"] = "SYNCHRONIZED"
         check("interpretation: JVM-local pick with two instances fails as jvm_local_recommended",

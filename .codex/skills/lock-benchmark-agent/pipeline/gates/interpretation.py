@@ -121,6 +121,9 @@ def check_recommendation(analysis: dict, scorecard: dict, profile: dict | None) 
     if profile is None and kind != "conditional":
         out.append(violation("conditional_required", "recommendation", "kind",
                              "프로필이 없으면 권장은 구역별 조건부여야 한다"))
+    if profile is not None and kind != "single":
+        out.append(violation("single_required", "recommendation", "kind",
+                             "프로필이 있으면 그 지점의 칸을 읽어 전략 하나를 골라야 한다. 조건은 conditions 에 적는다"))
     strategies = []
     if kind == "single":
         strategies.append(("strategy", rec.get("strategy")))
