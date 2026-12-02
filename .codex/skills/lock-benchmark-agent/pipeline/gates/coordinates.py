@@ -34,8 +34,14 @@ def _read_lines(target: Path) -> list[str]:
     return normalize(target.read_text(encoding="utf-8", errors="replace")).split("\n")
 
 
-def check_location(point: str, where: str, location: dict, workspace: Path) -> list[dict]:
-    """`{path, lines:[start, end]}` 가 실재하는지 본다. 인용은 보지 않는다."""
+def check_location(point: str, where: str, location: dict, workspace: Path,
+                   max_lines: int | None = None) -> list[dict]:
+    """`{path, lines:[start, end]}` 가 실재하는지 본다. 인용은 보지 않는다.
+
+    구간 길이 상한은 인용에만 건다. 범위 밖 자리나 대상 메서드는 인용이 아니라 위치라서 수백 줄짜리 테스트
+    메서드 하나를 가리킬 수 있다. 세 번째 실제 run 에서 멀쩡한 범위 밖 좌표 여섯 개가 40줄 상한에 걸려
+    픽스처가 상한에서 떨어졌다. 게이트가 틀렸던 것이고 산출물이 틀린 것이 아니었다.
+    """
     rel = str(location.get("path", "")).strip()
     target = _resolve(workspace, rel)
     if target is None:
@@ -50,9 +56,9 @@ def check_location(point: str, where: str, location: dict, workspace: Path) -> l
     if start < 1 or end > total or end < start:
         return [violation("coordinate_absent", point, where,
                           f"줄 번호가 파일 범위를 넘거나 거꾸로다. 파일은 {total}줄이다: {start}-{end}")]
-    if end - start + 1 > MAX_QUOTE_LINES:
+    if max_lines is not None and end - start + 1 > max_lines:
         return [violation("coordinate_absent", point, where,
-                          f"구간이 {MAX_QUOTE_LINES}줄을 넘는다: {start}-{end}")]
+                          f"구간이 {max_lines}줄을 넘는다: {start}-{end}")]
     return []
 
 
@@ -61,7 +67,7 @@ def check_evidence(point: str, evidence: list[dict], workspace: Path) -> list[di
     violations: list[dict] = []
     for index, item in enumerate(evidence or []):
         where = f"evidence[{index}]"
-        located = check_location(point, where, item, workspace)
+        located = check_location(point, where, item, workspace, max_lines=MAX_QUOTE_LINES)
         if located:
             violations.extend(located)
             continue

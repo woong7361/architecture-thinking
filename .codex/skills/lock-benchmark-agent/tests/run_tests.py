@@ -104,6 +104,13 @@ def main() -> int:
         out_of_range = {"path": "src/main/java/demo/Counter.java", "lines": [5, 99]}
         check("coordinates: line range beyond file fails",
               rules_of(check_location("c", "t", out_of_range, ws)) == ["coordinate_absent"])
+        long_file = ws / "src/main/java/demo/Long.java"
+        long_file.write_text("\n".join(f"// line {i}" for i in range(1, 301)) + "\n", encoding="utf-8")
+        check("coordinates: a wide out_of_scope range is a location, not a quote, and passes",
+              check_location("c", "spec.out_of_scope[0]", {"path": "src/main/java/demo/Long.java", "lines": [10, 250]}, ws) == [])
+        wide_quote = [{"path": "src/main/java/demo/Long.java", "lines": [10, 250], "quote": "// line 10"}]
+        check("coordinates: a quote over 40 lines still fails",
+              rules_of(check_evidence("c", wide_quote, ws)) == ["coordinate_absent"])
         crlf = ws / "src/main/java/demo/Crlf.java"
         crlf.write_bytes(JAVA.replace("\n", "\r\n").encode("utf-8"))
         crlf_ev = [{"path": "src/main/java/demo/Crlf.java", "lines": [7, 8], "quote": "int current = value;\n        value = current + 1;"}]
