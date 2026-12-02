@@ -508,6 +508,8 @@ def stage_fixture_review(args, client, run_dir: Path, workspace: Path, ledger: L
     weak = weak_axes(evaluation, shared["fixture_rubric"])
     ledger.append("verdict", stage="fixture_eval", candidate=cid, iteration=iteration,
                   weak=[w["axis"] for w in weak], access_sites=len(access_sites))
+    # 정제가 같은 분모를 보고 닫을 수 있게 좌표 목록을 돌려준다. 판단이 아니라 좌표다.
+    shared["last_access_sites"] = access_sites
     return weak, evaluation, "WEAK" if weak else "READY"
 
 
@@ -543,6 +545,7 @@ def stage_fixture(args, client, run_dir: Path, workspace: Path, ledger: Ledger, 
             blocks["FILES_JSON"] = previous["files"]
             blocks["VIOLATIONS_JSON"] = violations
             blocks["WEAK_AXES_JSON"] = weak
+            blocks["ACCESS_SITES_JSON"] = shared.get("last_access_sites", [])
 
         if out_path.exists():
             output = read_json(out_path)

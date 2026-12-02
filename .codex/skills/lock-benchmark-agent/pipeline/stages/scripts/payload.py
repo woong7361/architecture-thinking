@@ -37,8 +37,10 @@ def compose(*blocks: str) -> str:
 ALLOWED = {
     "discover": ("WORKSPACE_JSON", "SITES_JSON"),
     "fixture_gen": ("CANDIDATE_JSON", "WORKSPACE_JSON", "GRID_JSON", "FIXTURE_CONTRACT_JSON"),
+    # ACCESS_SITES_JSON 은 boundary 축의 분모다. 좌표만 있고 판단이 없으므로 정제에 넘겨도 된다. 넘기지 않으면
+    # 정제는 어느 좌표를 설명해야 하는지 모른 채 부르는 쪽 메서드만 적어 세 번 다 같은 축에서 떨어진다.
     "fixture_refine": ("CANDIDATE_JSON", "WORKSPACE_JSON", "GRID_JSON", "FIXTURE_CONTRACT_JSON",
-                       "SPEC_JSON", "FILES_JSON", "VIOLATIONS_JSON", "WEAK_AXES_JSON"),
+                       "SPEC_JSON", "FILES_JSON", "VIOLATIONS_JSON", "WEAK_AXES_JSON", "ACCESS_SITES_JSON"),
     "fixture_critique": ("SPEC_JSON", "FILES_JSON", "WORKSPACE_JSON"),
     "fixture_eval": ("SPEC_JSON", "FILES_JSON", "WORKSPACE_JSON", "ACCESS_SITES_JSON", "RUBRIC_JSON"),
     "analyze": ("SCORECARD_JSON", "SPEC_JSON", "PROFILE_JSON"),
