@@ -1,0 +1,86 @@
+$ C:\apache-maven-3.9.12\bin\mvn.CMD -B -ntp -Dbench=true -Dbench.mode=gates -Dbench.out=C:\Users\PC-220627-03\Desktop\project\task\architecture-thinking\.codex\skills\lock-benchmark-agent\runs\alert-kata-03\cand-01.gates.i2.json -Dbench.contentions=2,10 -Dbench.minRequests=300 -Dtest=AlertDispatchBenchTest -Dsurefire.failIfNoSpecifiedTests=false test
+
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------------< com.thinking:alert-kata >-----------------------
+[INFO] Building alert-kata 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ alert-kata ---
+[INFO] skip non existing resourceDirectory C:\Users\PC-220627-03\Desktop\project\task\architecture-thinking\.codex\skills\lock-benchmark-agent\runs\alert-kata-03\workspace\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\PC-220627-03\Desktop\project\task\architecture-thinking\.codex\skills\lock-benchmark-agent\runs\alert-kata-03\workspace\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ alert-kata ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ alert-kata ---
+[INFO] Copying 2 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ alert-kata ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 17 source files with javac [debug parameters release 25] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ alert-kata ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.thinking.tennis.kata.AlertDispatchBenchTest
+15:35:57.586 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.thinking.tennis.kata.AlertDispatchBenchTest]: AlertDispatchBenchTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+15:35:57.837 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.thinking.tennis.kata.KataApplication for test class com.thinking.tennis.kata.AlertDispatchBenchTest
+15:35:57.921 [main] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+15:35:57.924 [main] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+15:35:57.953 [main] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 2.0.5
+15:35:58.136 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.NpipeSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+15:35:58.397 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Npipe socket (npipe:////./pipe/docker_engine)
+15:35:58.398 [main] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+15:35:58.413 [main] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.6.2
+  API Version: 1.55
+  Operating System: Docker Desktop
+  Total Memory: 32001 MB
+  Labels: 
+    com.docker.desktop.address=npipe://\\.\pipe\docker_cli
+15:35:58.527 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Creating container for image: testcontainers/ryuk:0.14.0
+15:35:58.592 [main] INFO org.testcontainers.utility.RegistryAuthLocator -- Credential helper/store (docker-credential-desktop) does not have credentials for https://index.docker.io/v1/
+15:35:58.687 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Container testcontainers/ryuk:0.14.0 is starting: 60b4cca738c2ece8bee9af501750fd821611d8ab9c6424672a7b969282af2d51
+15:35:58.951 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Container testcontainers/ryuk:0.14.0 started in PT0.4234401S
+15:35:58.955 [main] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+15:35:58.955 [main] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+15:35:58.955 [main] INFO org.testcontainers.DockerClientFactory -- ?? Docker server version should be at least 1.6.0
+15:35:58.956 [main] INFO tc.mysql:8.4.8 -- Creating container for image: mysql:8.4.8
+15:35:59.007 [main] INFO tc.mysql:8.4.8 -- Container mysql:8.4.8 is starting: 52068758f6e81a7e8ab953ce820e4fc6eaeeb5734ce58356d986817681b1212e
+15:35:59.189 [main] INFO tc.mysql:8.4.8 -- Waiting for database connection to become available at jdbc:mysql://localhost:61930/alert_lock_kata using query 'SELECT 1'
+15:36:07.605 [main] INFO tc.mysql:8.4.8 -- Container mysql:8.4.8 started in PT8.6492078S
+15:36:07.605 [main] INFO tc.mysql:8.4.8 -- Container is started (JDBC URL: jdbc:mysql://localhost:61930/alert_lock_kata)
+15:36:07.605 [main] INFO tc.redis:7.4-alpine -- Creating container for image: redis:7.4-alpine
+15:36:07.664 [main] INFO tc.redis:7.4-alpine -- Container redis:7.4-alpine is starting: f395c166fec492eb3a704c20d9c181da5bf12d9ba46040d5e18dcaaeb185852f
+15:36:07.925 [main] INFO tc.redis:7.4-alpine -- Container redis:7.4-alpine started in PT0.3200676S
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::allocateMemory has been called by io.netty.util.internal.PlatformDependent0$2 (file:/C:/Users/PC-220627-03/.m2/repository/io/netty/netty-common/4.1.135.Final/netty-common-4.1.135.Final.jar)
+WARNING: Please consider reporting this to the maintainers of class io.netty.util.internal.PlatformDependent0$2
+WARNING: sun.misc.Unsafe::allocateMemory will be removed in a future release
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (C:\Users\PC-220627-03\.m2\repository\net\bytebuddy\byte-buddy-agent\1.17.8\byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+BENCH_GATE gate=sequential status=PASS detail="10 keys invoked in sequence"
+BENCH_GATE gate=breaks_at_full_conflict status=PASS detail="90 violations in 30 rounds"
+BENCH_GATE gate=holds_at_zero_conflict status=PASS detail="no violation in 30 rounds"
+BENCH_OUT path=C:\Users\PC-220627-03\Desktop\project\task\architecture-thinking\.codex\skills\lock-benchmark-agent\runs\alert-kata-03\cand-01.gates.i2.json
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 40.79 s -- in com.thinking.tennis.kata.AlertDispatchBenchTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  43.787 s
+[INFO] Finished at: 2026-12-02T15:36:38+09:00
+[INFO] ------------------------------------------------------------------------

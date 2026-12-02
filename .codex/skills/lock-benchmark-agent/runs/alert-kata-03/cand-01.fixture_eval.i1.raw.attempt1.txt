@@ -1,0 +1,24 @@
+```json
+{
+  "items": [
+    {
+      "id": "cand-01",
+      "axes": {
+        "invariant_meaning": {
+          "box": 3,
+          "basis": "불변식은 한 사용자의 같은 코트·날짜·시간대 WATCHING 신청이 한 건을 넘지 않는다고 말하고, 같은 자리에 여분 행이 남으면 그 사용자에게 알림이 중복 발송되므로 운영자가 장애로 보고할 상태다. 행 수가 N이라는 구현 세부가 아니다. 그 규칙을 적은 좌표가 evidence에 있다: AlertRepository.java 19-21 의 'where a.userId = :userId and a.courtId = :courtId and a.playDate = :playDate and a.timeSlot = :timeSlot and a.status = :status' 가 불변식의 식별 열과 status 조건을 그대로 쓰고, AlertService.subscribe 의 findActive().orElseGet(save) 가 이 조회로 중복을 막는다. 범위도 같다. invariant_check 의 묶음 열 user_id, court_id, play_date, time_slot 과 status = WATCHING 조건이 그 조회와 일치하고 schema.sql 15행 idx_active_lookup 의 열 구성도 같다. 4칸에서 멈춘 조건은 예외다. 규칙이 허용하는 예외가 불변식 조건에 반영돼 있지 않고, 예외를 말하는 좌표도 evidence에 없다. status = WATCHING 은 규칙 문장 자체의 범위 한정이지 규칙이 따로 허용하는 예외가 아니다."
+        },
+        "boundary": {
+          "box": 1,
+          "basis": "좌표 7개 가운데 invoke 경로 안에 있는 것이 없고 out_of_scope 에 적힌 것도 없다. invoke 는 dispatch.dispatch(command) 만 부르고, 두 락 구간의 업무는 픽스처의 sendOnce 가 JdbcTemplate 으로 직접 SELECT COUNT(*)/INSERT 하므로 AlertRepository 를 지나지 않는다. 그래서 AlertRepository.java 16-31, 34, 38, 56-59, 57 다섯 좌표가 경로 밖이고, out_of_scope 의 네 항목은 AvailabilityRefreshService, AlertService, PessimisticAlertService, OptimisticAlertService 로 AlertRepository.java 를 가리키지 않는다. DistributedAlertService.java 23-41 은 AlertLockKey.of 로 같은 신청락 키를 잡고 inner.subscribe 로 같은 신청 행을 만드는데 out_of_scope 에 없다. OptimisticSubscriptionAttempt.java 21-23 은 repository.findActive().orElseGet(save) 로 같은 행을 쓰는데 out_of_scope 에는 OptimisticAlertService.java 37-63 만 적혀 있어 이 좌표를 덮지 않는다. 설명되지 않은 지점이 3개 이상이라 첫 칸에서 멈췄다."
+        },
+        "key_scope": {
+          "box": 2,
+          "basis": "경로가 쥐는 신청락 키에 user_id 가 없다. AlertDispatchService 16행이 LockRequest.alert(subscription) 을 만들고, LockRequest 16행이 AlertLockKey.of(command) 를 쓰며, AlertLockKey 8행은 'lock:alert:court' + courtId + ':' + playDate + ':' + timeSlot 이다. 두 번째 락인 availability 키는 courtId + playDate 로 더 넓다. 불변식의 식별 열은 user_id, court_id, play_date, time_slot 이므로 락 한 건이 같은 코트·날짜·시간대의 모든 사용자를 덮는다. 같은 불변식 범위의 요청은 항상 같은 키로 모이므로 위반을 놓치지는 않고, 대신 서로 무관한 다른 사용자의 요청까지 직렬화된다. 그 사실이 명세에 없다. 명세의 lock_key 는 'user_id, court_id, play_date, time_slot' 이라고 적어 코드와 다르고, 넓은 이유나 직렬화되는 무관 요청의 종류도 적혀 있지 않다. 3칸 조건에서 멈췄다. 픽스처의 key 는 'bench:dispatch:' + userId + ':' + courtId + ':' + playDate + ':' + timeSlot 으로 격자 키일 뿐 경로가 잡는 락 키가 아니고, key_index_changes 의 user_id 와 court_id 는 request 의 FIRST_USER_ID + keyIndex, FIRST_COURT_ID + keyIndex 와 일치한다."
+        }
+      },
+      "unreadable": []
+    }
+  ]
+}
+```

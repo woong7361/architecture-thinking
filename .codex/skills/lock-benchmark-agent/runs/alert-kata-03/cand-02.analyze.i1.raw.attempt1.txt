@@ -1,0 +1,276 @@
+```json
+{
+  "claims": [
+    {
+      "id": "claim-01",
+      "sentence": "NONE은 충돌율 0.5 이상에서 불변식을 어긴다. 경합 10 충돌율 0.5에서 위반 240건, 경합 10 충돌율 1.0에서 540건, 경합 2 충돌율 1.0에서 300건이다.",
+      "cells": [
+        {
+          "strategy": "NONE",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "violations",
+          "value": 240
+        },
+        {
+          "strategy": "NONE",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "violations",
+          "value": 540
+        },
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "violations",
+          "value": 300
+        }
+      ]
+    },
+    {
+      "id": "claim-02",
+      "sentence": "경합 2 충돌율 0.1에서 REENTRANT_LOCK의 예산 초과율은 0.0033이고 최대 지연은 610.2631ms인데, 같은 칸 REDIS의 예산 초과율은 0.0이고 최대 지연은 42.2018ms다.",
+      "cells": [
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "over_budget_rate",
+          "value": 0.0033
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "max",
+          "value": 610.2631
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "over_budget_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "max",
+          "value": 42.2018
+        }
+      ],
+      "caveats": [
+        "spread"
+      ]
+    },
+    {
+      "id": "claim-03",
+      "sentence": "경합 10 충돌율 0.1에서 p95는 SYNCHRONIZED 27.5699ms, REDIS 28.3771ms, REENTRANT_LOCK 32.9204ms 순이다.",
+      "cells": [
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 27.5699
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 28.3771
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 32.9204
+        }
+      ],
+      "caveats": [
+        "spread"
+      ]
+    },
+    {
+      "id": "claim-04",
+      "sentence": "경합 10 충돌율 1.0에서 REDIS의 p95는 107.4363ms로 같은 칸 SYNCHRONIZED의 27.2625ms와 REENTRANT_LOCK의 29.9418ms보다 크다.",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 107.4363
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 27.2625
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 29.9418
+        }
+      ]
+    },
+    {
+      "id": "claim-05",
+      "sentence": "REDIS의 지연 가운데 대기가 차지하는 지분은 경합 10 충돌율 0.1에서 0.034이고 충돌율 1.0에서 0.9404이며, 그 칸의 대기 p95는 103.8983ms다.",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "wait_share",
+          "value": 0.034
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "wait_share",
+          "value": 0.9404
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "wait_p95",
+          "value": 103.8983
+        }
+      ]
+    },
+    {
+      "id": "claim-06",
+      "sentence": "충돌율 0.1에서 REDIS의 예산 초과율은 경합 2와 경합 10 모두 0.0이고 p95는 21.0675ms와 28.3771ms로 지연 예산 200ms 아래다.",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "over_budget_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 21.0675
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "over_budget_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 28.3771
+        }
+      ]
+    }
+  ],
+  "recommendation": {
+    "kind": "single",
+    "strategy": "REDIS",
+    "conditions": [
+      "contention",
+      "conflict_rate",
+      "instances",
+      "environment"
+    ],
+    "based_on": [
+      "claim-01",
+      "claim-02",
+      "claim-06"
+    ],
+    "gives_up": "충돌율이 1.0으로 올라가는 구간에서 REDIS는 같은 JVM 락 대비 p95가 107.4363ms 대 27.2625ms로 커지고, 충돌이 거의 없는 평시에도 대기 p95 1.1142ms의 프로세스 밖 왕복을 고정으로 치른다."
+  },
+  "divergence": {
+    "general_claim": "같은 키의 충돌율이 올라가면 락을 쓰는 전략의 지연은 커진다.",
+    "cells": [
+      {
+        "strategy": "SYNCHRONIZED",
+        "contention": 2,
+        "conflict_rate": 0.0,
+        "metric": "p50",
+        "value": 13.2115
+      },
+      {
+        "strategy": "SYNCHRONIZED",
+        "contention": 2,
+        "conflict_rate": 0.0,
+        "metric": "p95",
+        "value": 17.9474
+      },
+      {
+        "strategy": "SYNCHRONIZED",
+        "contention": 2,
+        "conflict_rate": 1.0,
+        "metric": "p50",
+        "value": 11.4367
+      },
+      {
+        "strategy": "SYNCHRONIZED",
+        "contention": 2,
+        "conflict_rate": 1.0,
+        "metric": "p95",
+        "value": 14.9479
+      },
+      {
+        "strategy": "SYNCHRONIZED",
+        "contention": 2,
+        "conflict_rate": 1.0,
+        "metric": "wait_p50",
+        "value": 0.0098
+      },
+      {
+        "strategy": "SYNCHRONIZED",
+        "contention": 2,
+        "conflict_rate": 1.0,
+        "metric": "wait_p95",
+        "value": 12.4633
+      },
+      {
+        "strategy": "SYNCHRONIZED",
+        "contention": 2,
+        "conflict_rate": 1.0,
+        "metric": "wait_share",
+        "value": 0.4507
+      },
+      {
+        "strategy": "SYNCHRONIZED",
+        "contention": 2,
+        "conflict_rate": 1.0,
+        "metric": "observed_conflict",
+        "value": 0.5
+      }
+    ],
+    "mechanism": "경합 2에서 충돌율이 1.0이 되면 실제로 관측된 충돌은 0.5라서 두 요청 중 한 건만 기다리고, 그 대기는 꼬리에만 몰린다. 대기 p50은 0.0098ms이고 대기 p95는 12.4633ms이며 대기 지분은 0.4507이다. 중앙값 요청은 대기를 거의 치르지 않는 쪽이고 기다리지 않는 동안 같은 키 작업이 겹치지 않으므로, p50은 13.2115ms에서 11.4367ms로 내려가고 p95도 17.9474ms에서 14.9479ms로 내려간다. 직렬화가 더한 대기가 꼬리 한 쪽에만 들어가고 남은 쪽의 서비스 구간을 줄인 결과다.",
+    "holds_when": "락 획득이 프로세스 밖 왕복을 거치고 경합이 커질 때 일반론이 참이 된다. REDIS 경합 10에서 p95는 충돌율 0.0의 27.2808ms에서 충돌율 1.0의 107.4363ms로 오르고 그 칸의 대기 지분은 0.9404다. 같은 경합 10에서 SYNCHRONIZED도 대기 p50이 충돌율 1.0에서 17.2675ms로 올라 대기 지분 0.8602가 된다."
+  },
+  "limits": [
+    "표의 모든 칸은 단일 JVM 한 대에서 측정했다. 인스턴스가 둘 이상일 때 SYNCHRONIZED와 REENTRANT_LOCK이 불변식을 지키지 못하는 사실은 이 표에서 나오지 않고, REDIS가 여러 인스턴스 사이에서 치르는 락 경쟁도 측정되지 않았다.",
+    "지연의 절대값은 이 하드웨어와 컨테이너, MySQL 8.4.8, REPEATABLE_READ, 커넥션 풀 40의 값이다. 다른 환경으로 절대값을 옮길 수 없고 전략 사이의 순서만 이 조건에서 읽을 수 있다.",
+    "불변식은 SPEC_JSON이 적은 판정 규칙에 따른 추정이다. 회차마다 테이블을 비우고 WATCHING 행을 네 열로 묶어 초과분을 세는 방식이며, 그 규칙이 실제 업무 규칙과 같은지는 표가 말하지 않는다.",
+    "PESSIMISTIC과 OPTIMISTIC은 16칸이 모두 비어 있다. 픽스처가 두 전략의 변형을 제공하지 않아 어떤 좌표에서도 비교 대상이 아니고, 권장에서 빠진 것은 측정값이 나빠서가 아니라 값이 없어서다.",
+    "측정된 32칸 전부에서 p99와 tail_ratio가 표본 부족으로 비어 있다. 순위를 예산 초과율과 p95, p50까지만 말할 수 있고 그보다 먼 꼬리는 비교할 수 없다.",
+    "프로필 지점인 경합 3과 인스턴스 2는 격자에 없다. 경합은 2와 10 사이의 보간이고 인스턴스 축은 측정되지 않았다.",
+    "회차는 2회라 산포 추정의 표본이 둘이다. 여러 칸의 max가 산포 문턱 10%를 넘었고 REENTRANT_LOCK 경합 2 충돌율 0.1과 경합 10 충돌율 0.0 및 0.1에서는 p95의 산포도 문턱을 넘었다."
+  ]
+}
+```

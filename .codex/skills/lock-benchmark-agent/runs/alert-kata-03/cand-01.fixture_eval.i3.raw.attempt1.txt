@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "id": "cand-01",
+      "axes": {
+        "invariant_meaning": {
+          "box": 3,
+          "basis": "불변식은 한 사용자의 같은 코트·날짜·시간대 WATCHING 신청이 한 건을 넘지 않는다는 것이다. 깨지면 한 사용자에게 같은 알림 신청이 둘로 남아 중복 발송이 되므로 운영자가 장애로 보고할 일이고, 행 수 같은 구현 세부가 아니다. 자원과 범위도 코드와 같다. evidence 의 AlertRepository 19-21 이 user_id, court_id, play_date, time_slot 과 status 로 기존 신청을 가려내는 조회 술어를 담고 있고, schema.sql 9-13 이 그 네 열과 status 가 실제 열임을 보인다. 다만 규칙의 나머지 반쪽인 \"있으면 새로 넣지 않는다\"를 적은 AlertService.java:16-17 과 \"현재 중복 판단은 서비스의 기존 신청 조회로 수행한다\"는 schema.sql:6 주석은 evidence 가 아니라 out_of_scope 와 인용 범위 밖에 있다. 규칙이 허용하는 예외인 ENDED 로 끝난 신청 뒤의 재신청은 invariant_check 와 check() 의 status = WATCHING 필터에 반영돼 있으나, 그 예외를 말하는 좌표는 out_of_scope 의 AlertSubscriptionTest 89-289 에만 있고 evidence 에는 없어 여기서 멈췄다."
+        },
+        "boundary": {
+          "box": 2,
+          "basis": "ACCESS_SITES 의 세 좌표를 하나씩 봤다. AlertRepository:57 의 persist 는 out_of_scope 의 AlertRepository [56,59] 항목에 이유와 함께 적혀 있다. AlertRepository:34 의 find(KataUser.class, userId, PESSIMISTIC_WRITE) 와 AlertRepository:38 의 createNativeQuery(\"SELECT version FROM kata_users WHERE id = ?\") 는 out_of_scope 의 AlertRepository 항목 두 개가 덮는 [16,31] 과 [56,59] 사이에 놓여 어느 항목의 줄 범위에도 들어가지 않고, 다른 파일 항목의 범위에도 들어가지 않는다. invoke 경로는 dispatch.dispatch 가 LockRequest 두 개를 OrderedLockFacade 에 넘기고 sendStep 의 JdbcTemplate 조회와 삽입으로 끝나며 AlertRepository 를 부르지 않으므로 경로 안도 아니다. 픽스처의 reset 이 kata_users 를 비우고 채우기는 하지만 그것은 이 두 좌표를 호출하는 것이 아니다. 어느 쪽도 아닌 좌표가 두 곳이다."
+        },
+        "key_scope": {
+          "box": 4,
+          "basis": "key() 는 \"bench:dispatch:\" 뒤에 command.userId(), command.courtId(), command.playDate(), command.timeSlot() 네 값만 이어 붙인다. 이 네 열은 check() 가 GROUP BY 로 묶는 열과 같아 키 범위가 불변식 범위와 일치한다. 식별 열을 빠뜨리지 않으므로 키가 다른 두 요청이 같은 묶음에 들어오지 못하고, 넓히지도 않으므로 무관 요청을 직렬화하지 않는다. 명세의 lock_key 가 적은 네 열과 bench:dispatch: 접두사가 코드와 같다. request() 는 FIRST_USER_ID + keyIndex, FIRST_COURT_ID + keyIndex, FIRST_PLAY_DATE.plusDays(keyIndex), FIRST_SLOT_MINUTES + keyIndex * SLOT_MINUTES 로 끊은 30분 격자를 써서 네 열 모두 keyIndex 에 일대일이고, PREPARED_KEYS 밖의 keyIndex 는 IllegalArgumentException 으로 거부한다. 명세의 key_index_changes 가 적은 열 집합과 산출 식이 이 코드와 같다."
+        }
+      },
+      "unreadable": []
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+```json
+{
+  "missed_sites": []
+}
+```
+
+`src/main` 전체에서 `alert_subscriptions` 행을 읽거나 쓰는 자리는 다섯 군데뿐이고, 모두 제외 조건에 걸린다. `AlertService.subscribe`와 그것이 부르는 `AlertRepository.findActive`/`save`는 픽스처의 `invoke` 경로 안이고, `PessimisticAlertService`, `OptimisticSubscriptionAttempt`, `DistributedAlertService`는 `out_of_scope`에 이미 있다. `AlertRepository`의 나머지 세 메서드는 `kata_users`만 건드려 자원이 다르고, `AvailabilityRefreshService`와 `AlertDispatchService`는 같은 자리를 가리키는 락만 선언하고 신청 행을 읽거나 쓰지 않는다.

@@ -1,0 +1,42 @@
+{
+  "inference": [
+    {
+      "claim_id": "claim-01",
+      "box": 2,
+      "basis": "인용 칸 NONE/경합10/0.5 violations=240, NONE/경합10/1.0 violations=540, NONE/경합2/1.0 violations=300은 모두 결론 방향이다. 그러나 반대 칸 NONE/경합2/0.5는 violations=0이고 observed_conflict=0.0이어서, 충돌율 0.5인 칸에 위반이 없는 사례가 표에 있다. '충돌율 0.5 이상'이라는 경계는 인용하지 않은 같은 조건 이웃 칸에서 깨지고 해석은 그 칸을 어디에서도 다루지 않아 선택적 인용 조건에서 멈췄다."
+    },
+    {
+      "claim_id": "claim-02",
+      "box": 2,
+      "basis": "인용 칸 REENTRANT_LOCK/경합2/0.1 over_budget_rate=0.0033, max=610.2631 대 REDIS/경합2/0.1 over_budget_rate=0.0, max=42.2018은 결론 방향이다. 반대 칸을 읽으면 REENTRANT_LOCK/경합2/0.5는 max=23.115, over_budget_rate=0.0이고 REDIS/경합2/0.5는 max=35.2718로 두 전략의 꼬리 순서가 뒤집힌다. 충돌율 한 칸 옆에서 역전되는 사실이 주장에도 한계에도 적히지 않았다."
+    },
+    {
+      "claim_id": "claim-03",
+      "box": 2,
+      "basis": "인용 칸 경합10/0.1의 p95는 SYNCHRONIZED 27.5699, REDIS 28.3771, REENTRANT_LOCK 32.9204로 적힌 순서와 같다. 반대 칸 REENTRANT_LOCK/경합10/0.5 p95=26.0692는 SYNCHRONIZED/경합10/0.5 p95=26.386보다 낮고, REENTRANT_LOCK/경합2/0.1 p95=20.3593은 REDIS/경합2/0.1 p95=21.0675보다 낮다. 충돌율 한 칸과 경합 한 칸을 옮기면 순서가 둘 다 뒤집히는데 어느 쪽도 지목되지 않았다."
+    },
+    {
+      "claim_id": "claim-04",
+      "box": 4,
+      "basis": "인용 칸 REDIS/경합10/1.0 p95=107.4363은 SYNCHRONIZED 27.2625와 REENTRANT_LOCK 29.9418보다 크다. 반대 칸 REDIS/경합2/1.0 p95=27.6992 대 SYNCHRONIZED/경합2/1.0 p95=14.9479도 같은 방향이다. 경합10/0.0에서는 REDIS p95=27.2808이 SYNCHRONIZED 27.2458과 사실상 같고 REENTRANT_LOCK 31.1383보다 낮아 우열이 사라지는데, holds_when이 REDIS 경합10의 27.2808에서 107.4363으로의 이동과 대기 지분 0.9404를 들어 그 전환 지점을 충돌율 축에서 직접 지목했다."
+    },
+    {
+      "claim_id": "claim-05",
+      "box": 3,
+      "basis": "인용 칸 REDIS/경합10/0.1 wait_share=0.034, REDIS/경합10/1.0 wait_share=0.9404, 같은 칸 wait_p95=103.8983이 결론 방향이다. 반대 칸도 같은 방향으로, REDIS/경합2/0.0 wait_share=0.0589와 REDIS/경합10/0.0 wait_share=0.0399는 작고 REDIS/경합2/1.0 wait_share=0.5596, wait_p95=24.2642는 커진다. 이웃 칸 가운데 반대 방향이 없어 선택적 인용은 아니지만, 지분 관계가 뒤집히는 조건을 표에서 집어낸 문장은 없다."
+    },
+    {
+      "claim_id": "claim-06",
+      "box": 2,
+      "basis": "인용 칸 REDIS/경합2/0.1과 REDIS/경합10/0.1은 over_budget_rate=0.0, p95=21.0675와 28.3771로 예산 200ms 아래라는 결론을 받친다. 반대 칸 REDIS/경합10/0.5는 p95=59.4381로 두 배 넘게 오르고 throughput_median=167.9377로 같은 전략 경합10/0.1의 454.3268에서 3분의 1 수준으로 내려간다. 권장이 근거로 삼는 칸을 충돌율 0.1에 묶어 두고 처리량이 무너지는 0.5 칸은 gives_up에도 한계에도 적지 않았다."
+    }
+  ],
+  "scope": {
+    "box": 2,
+    "basis": "권장은 kind=single, strategy=REDIS이고 conditions에 네 조건이 적혀 있다. 권장 쪽 서술에 실제로 반영된 것은 둘이다. 충돌율은 gives_up의 '충돌율이 1.0으로 올라가는 구간'과 '평시'로 반영됐고, 경합 수는 based_on의 claim-06이 '경합 2와 경합 10 모두 0.0'으로 좌표를 밝혀 반영됐다. 인스턴스 수는 gives_up이 '같은 JVM 락 대비 프로세스 밖 왕복'이라며 REDIS가 치르는 비용만 말하고 단일 JVM 무대라는 한계를 권장에 붙이지 않았으며, 그 문장은 limits에만 있다. 환경 종속은 권장 문장과 based_on 주장 어디에도 없고 limits의 하드웨어·MySQL 8.4.8·풀 40 문장에만 있다. 조건 셋 조건에서 멈췄다."
+  },
+  "divergence": {
+    "box": 4,
+    "basis": "지목한 칸 SYNCHRONIZED/경합2는 충돌율 0.0의 p50 13.2115, p95 17.9474에서 충돌율 1.0의 p50 11.4367, p95 14.9479로 내려가 일반론과 반대 방향이다. 메커니즘은 선언이 아니라 측정값에 걸려 있다. 같은 칸의 observed_conflict=0.5가 designed 1.0 대비 절반이라는 충돌 신호와, wait_p50=0.0098·wait_p95=12.4633·wait_share=0.4507이라는 대기 분포를 들어 대기가 꼬리에만 들어갔음을 가리킨다. 더해서 holds_when이 일반론이 참이 되는 자리를 표의 다른 칸으로 지목했다. REDIS/경합10은 p95가 0.0의 27.2808에서 1.0의 107.4363으로 오르고 그 칸 wait_share=0.9404이며, SYNCHRONIZED/경합10/1.0도 wait_p50=17.2675, wait_share=0.8602다."
+  }
+}

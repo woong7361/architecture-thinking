@@ -1,0 +1,26 @@
+```json
+{
+  "missed_sites": [
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+      "lines": [23, 41],
+      "why_same_resource": "신청락 키 하나만 잡은 구간에서 inner.subscribe 를 불러 같은 user_id·court_id·play_date·time_slot 의 WATCHING 신청 행을 읽고 없으면 삽입한다."
+    },
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+      "lines": [21, 23],
+      "why_same_resource": "별도 트랜잭션에서 같은 네 키의 WATCHING 신청 행을 조회하고 그 결과가 비면 같은 행 집합에 한 건을 삽입한다."
+    },
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+      "lines": [16, 31],
+      "why_same_resource": "user_id·court_id·play_date·time_slot 과 status=WATCHING 으로 신청 행을 조회하는 자리이고, 그 결과가 호출자의 삽입 여부를 결정한다."
+    },
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+      "lines": [56, 59],
+      "why_same_resource": "alert_subscriptions 에 status 가 WATCHING 인 신청 행을 영속화하는 유일한 쓰기 지점이며 여러 경로가 이 자리를 공유한다."
+    }
+  ]
+}
+```

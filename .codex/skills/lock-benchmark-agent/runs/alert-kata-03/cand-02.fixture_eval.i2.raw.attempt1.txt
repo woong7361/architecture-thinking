@@ -1,0 +1,23 @@
+```json
+{
+  "items": [
+    {
+      "id": "cand-02",
+      "axes": {
+        "invariant_meaning": {
+          "box": 3,
+          "basis": "불변식 \"한 사용자가 한 코트의 한 날짜 한 시간대에 가지는 WATCHING 상태의 알림 신청은 최대 한 건\"은 행 수나 인덱스 같은 구현 세부가 아니라 중복 알림 신청이라는 업무 상태를 금지한다. 같은 자리에 WATCHING 신청이 두 건 남으면 운영자는 중복 알림 발송으로 보고할 사안이다. 범위도 코드와 같다. evidence의 AlertService.java 16-18 `repository.findActive(command).orElseGet(() -> repository.save(new AlertSubscription(command)))`이 네 열과 status로 기존 신청을 찾고 없을 때만 저장하므로, 그 규칙을 적은 좌표가 evidence에 있다. schema.sql 15의 idx_active_lookup도 같은 네 열과 status를 식별 단위로 둔다. 다음 칸의 조건인 \"규칙이 허용하는 예외\"에서 멈춘다. AlertSubscription.java 14의 WATCHING이 코드에서 쓰이는 유일한 status 값이고 다른 상태로 바뀌는 자리가 없어, 불변식 조건에 반영할 예외도 그 좌표도 없다."
+        },
+        "boundary": {
+          "box": 2,
+          "basis": "좌표 여섯 개를 하나씩 본다. AlertService.java 14와 AlertRepository.java 57은 invoke가 부르는 `service.subscribe` → `findActive`/`save` 경로 안에 있다. AlertRepository.java 34 `lockUserForUpdate`와 38 `currentUserVersion`은 invoke가 지나지 않고, 각각 유일한 호출자가 PessimisticAlertService.java 16과 OptimisticSubscriptionAttempt.java 17이며 두 호출자 모두 out_of_scope에 \"사용자 행을 먼저 잠그는 별도 빈\", \"사용자 판본을 올려 충돌을 가리는 별도 빈\"이라는 이유로 그 접근을 가리켜 적혀 있다. 남는 두 좌표가 어느 쪽도 아니다. OptimisticAlertService.java 37-63은 @Service 빈의 재시도 본문으로 OptimisticSubscriptionAttempt.subscribe를 반복 호출하지만 out_of_scope 다섯 항목에 이 파일이 없다. AvailabilityRefreshService.java 16-27은 `LockRequest.alert(new SubscribeCommand(0L, courtId, playDate, foundTimeSlot))`로 같은 신청 자원의 락을 작업 도중 승급하는 갱신 경로인데 명세 어디에도 언급이 없다. 설명되지 않은 지점이 둘이므로 \"1개\" 칸의 조건에서 멈춘다."
+        },
+        "key_scope": {
+          "box": 4,
+          "basis": "명세의 lock_key가 user_id, court_id, play_date, time_slot이고 불변식이 한 자리로 묶는 열도 그 네 개로 같다. 픽스처 `key`는 `\"bench:subscribe:\" + command.userId() + \":\" + command.courtId() + \":\" + command.playDate() + \":\" + command.timeSlot()`이므로 넓지도 좁지도 않고, 주석대로 세 열만 쓰는 AlertLockKey를 가져다 쓰지 않는다. key_index_changes가 \"네 식별 열을 모두 가른다. 열마다 keyIndex에 대해 일대일인 값을 준다\"고 적고 `request`가 그대로 한다. userId는 FIRST_USER_ID + keyIndex, courtId는 FIRST_COURT_ID + keyIndex, playDate는 FIRST_PLAY_DATE.plusDays(keyIndex), timeSlot은 360 + keyIndex*15분부터의 15분 구간을 HH:mm으로 찍어 PREPARED_KEYS 64 범위 안에서 겹치지 않는다. keyIndex가 바꾸는 열과 키의 식별 열이 일치하고 코드에서 확인된다."
+        }
+      }
+    }
+  ]
+}
+```

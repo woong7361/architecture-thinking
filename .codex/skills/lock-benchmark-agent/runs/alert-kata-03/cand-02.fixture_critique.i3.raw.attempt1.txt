@@ -1,0 +1,13 @@
+```json
+{
+  "missed_sites": []
+}
+```
+
+`src/main` 전체에서 `alert_subscriptions` 행에 닿는 자리는 세 묶음뿐이고, 전부 이미 덮여 있다.
+
+- 픽스처 `invoke`가 지나는 자리: `AlertRepository.findActive` (16-31), `AlertRepository.save` (56-59), `AlertSubscription` 생성자 (30-36).
+- `out_of_scope`에 적힌 자리: `PessimisticAlertService` 14-20, `OptimisticSubscriptionAttempt` 15-24, `OptimisticAlertService` 37-63, `DistributedAlertService` 22-54, `AlertDispatchService` 15-21, `AvailabilityRefreshService` 16-27.
+- 신청 행이 아닌 자리: `AlertRepository` 33-35, 37-42, 44-54는 `kata_users`만 읽고 쓴다. `OptimisticAlertService` 65-100은 재시도 계측과 대기만 다룬다.
+
+`OrderedLockFacade`, `LockSession`, `RedisSpinLock`, `AlertLockKey` 계열에는 영속 컨텍스트나 JDBC 접근 자체가 없어 행에 닿는 자리가 없다. 그래서 빈 배열을 낸다.

@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "id": "cand-02",
+      "axes": {
+        "invariant_meaning": {
+          "box": 3,
+          "basis": "불변식은 \"한 사용자가 한 코트의 한 날짜 한 시간대에 가지는 WATCHING 상태의 알림 신청은 최대 한 건\"이다. 같은 자리에 WATCHING 행이 둘 생기면 한 사용자가 같은 시간대 알림을 중복으로 받으므로 운영자로서 장애로 보고할 상태이고, 행 수가 N이라는 식의 구현 세부가 아니다. evidence 좌표가 그 규칙을 실제로 말한다: AlertService.java:16-18 의 `repository.findActive(command).orElseGet(() -> repository.save(new AlertSubscription(command)))` 가 \"있으면 재사용하고 없을 때만 새로 넣는다\"로 최대 한 건을 적고, AlertRepository.java:16 의 findActive 가 그 조회 창구이며 열어 보면 17-30 행이 user_id·court_id·play_date·time_slot 과 status = WATCHING 으로 묶는 자리다. schema.sql:15 의 idx_active_lookup 도 같은 네 열과 status 를 묶음으로 가리킨다. 다만 4번 칸 조건인 \"규칙이 허용하는 예외와 그 좌표\"에서 멈춘다. 불변식이 WATCHING 으로만 좁혀져 있어 다른 status 행은 같은 자리에 여럿 있어도 위반이 아닌데, 그 허용을 적은 좌표(AlertSubscription.java:14 의 WATCHING 선언이나 AlertRepository.java:28 의 status 파라미터)가 evidence 에 없고 명세도 예외로 적지 않았다."
+        },
+        "boundary": {
+          "box": 2,
+          "basis": "넘어온 좌표 네 개를 하나씩 본다. AlertService.java:14 의 @Transactional 은 픽스처가 감싸는 대상 그 자리이고, AlertRepository.java:57 의 persist 는 subscribe 가 부르는 save() 본문이므로 invoke(service.subscribe(request.command())) 경로 안이다. 남은 둘은 어느 쪽도 아니다. AlertRepository.java:34 는 lockUserForUpdate 의 `entityManager.find(KataUser.class, userId, LockModeType.PESSIMISTIC_WRITE)` 이고 AlertRepository.java:38 은 currentUserVersion 의 네이티브 조회인데, AlertService.subscribe(14-19)는 findActive 와 save 만 부르므로 두 메서드를 지나지 않는다. out_of_scope 에는 이 두 좌표를 적은 항목이 없다. 열거된 경로는 PessimisticAlertService.java:14-20, OptimisticSubscriptionAttempt.java:15-24 처럼 그 두 메서드를 부르는 쪽뿐이고 AlertRepository.java 를 경로로 든 항목은 하나도 없다. 그래서 invoke 경로 안도 아니고 이유와 함께 적히지도 않은 좌표가 둘 남아 3번 칸 조건에서 멈춘다."
+        },
+        "key_scope": {
+          "box": 4,
+          "basis": "명세의 lock_key 는 user_id, court_id, play_date, time_slot 이고 불변식이 한 자리로 묶는 식별 열도 같은 네 개다. 픽스처의 key(Subscribe) 는 \"bench:subscribe:\" 에 command.userId(), courtId(), playDate(), timeSlot() 을 이어 붙여 그 네 열만 쓰므로 넓지도 좁지도 않다. 주석이 대상 코드의 AlertLockKey 는 사용자를 뺀 세 열만 써서 가져다 쓰지 않는다고 적어 좁힘/넓힘이 없는 이유까지 밝힌다. 4번 칸 조건도 선다. key_index_changes 가 \"네 식별 열을 모두 가르고 열마다 keyIndex 에 대해 일대일인 값을 준다\"고 적고, request(keyIndex, seq) 코드가 그대로다: userId = FIRST_USER_ID + keyIndex, courtId = FIRST_COURT_ID + keyIndex, playDate = FIRST_PLAY_DATE.plusDays(keyIndex), timeSlot = timeSlot(keyIndex) 가 360 + keyIndex*15 분을 15분 격자로 끊어 준다. PREPARED_KEYS 가 64 이고 request 가 그 범위를 벗어난 keyIndex 를 거부하므로 시간대 값이 하루를 넘어 겹치는 경우도 없다."
+        }
+      },
+      "unreadable": []
+    }
+  ]
+}

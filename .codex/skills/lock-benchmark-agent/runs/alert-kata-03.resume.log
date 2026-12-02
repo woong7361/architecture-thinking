@@ -1,0 +1,85 @@
+PASS  schema: valid discover output passes
+PASS  schema: confidence field is a role breach
+PASS  schema: missing evidence is a schema violation
+PASS  coordinates: real quote passes
+PASS  coordinates: target location passes
+PASS  coordinates: quote outside its lines fails as quote_mismatch
+PASS  coordinates: altered quote fails
+PASS  coordinates: missing file fails as coordinate_absent
+PASS  coordinates: path outside workspace fails
+PASS  coordinates: line range beyond file fails
+PASS  coordinates: a wide out_of_scope range is a location, not a quote, and passes
+PASS  coordinates: a quote over 40 lines still fails
+PASS  coordinates: CRLF file still matches an LF quote
+PASS  merge: agreement counts and order
+PASS  merge: cap cuts the rest and keeps them
+PASS  merge: ids are sequential
+PASS  merge: lines widen to the union
+PASS  merge: output validates against candidates schema
+PASS  blocking: allowed keys leak nothing
+PASS  blocking: rubric leaks into discover
+PASS  blocking: eval never receives critique prose
+PASS  blocking: refine never receives the judge's scores
+PASS  pom: dependency inserted once
+PASS  pom: dependency present
+PASS  sites: extractor finds a lock_mode site with a workspace-relative path
+PASS  schema: fixture gen output passes
+PASS  schema: self_assessment in spec is a role breach
+PASS  judge: fixture rubric axes match the eval schema
+PASS  judge: an extra rubric axis is reported as drift
+PASS  judge: valid eval output passes
+PASS  judge: clean basis has no score
+PASS  judge: score inside basis is a role breach
+PASS  judge: total field is a role breach
+PASS  judge: weak axes lists only the axes below floor
+PASS  judge: weak axes carry conditions, not scores
+PASS  access sites: critique coordinates plus extractor sites in spec files
+PASS  access sites: no critique prose leaks
+PASS  interpretation: schema accepts a valid analysis
+PASS  interpretation: valid analysis passes the gates
+PASS  interpretation: rounded or wrong value fails as value_mismatch
+PASS  interpretation: unmeasured cell fails as cell_absent
+PASS  interpretation: withheld p99 fails as sample_insufficient
+PASS  interpretation: recommending NONE fails as disqualified_recommended
+PASS  interpretation: single pick without a profile fails as conditional_required
+PASS  interpretation: single pick with a profile passes
+PASS  interpretation: conditional with a profile fails as single_required
+PASS  interpretation: counter cells drop missing metrics, withheld percentiles and absent cells
+PASS  interpretation: JVM-local pick with two instances fails as jvm_local_recommended
+PASS  interpretation: empty divergence fails as divergence_absent
+PASS  interpretation: compact scorecard drops histograms and lists disqualified
+PASS  judge: interpretation rubric axes match the eval schema
+PASS  judge: valid interpretation eval passes
+PASS  judge: inference below floor on one claim is reported with the claim id
+PASS  judge: score in a flat basis is a role breach
+PASS  schema: inlined fixture_gen schema has no cross-file $ref
+PASS  schema: inlined schema carries the spec's required fields
+PASS  schema: inlined schema still accepts the valid gen output
+PASS  schema: inlined candidates schema resolves evidence
+PASS  report: warning line is at the top
+PASS  report: has section ## run 요약
+PASS  report: has section ### cand-01
+PASS  report: has section #### 발견
+PASS  report: has section #### 픽스처
+PASS  report: has section #### 스코어카드
+PASS  report: has section #### 해석
+PASS  report: has section ## 판정 시트
+PASS  report: scorecard table lists every strategy
+PASS  report: histogram sparkline present
+PASS  report: ranking marks NONE as disqualified
+PASS  report: verdict sheet separates measured from inferred
+
+리허설 전부 통과
+발견 세션 1: 후보 6개 중 6개가 좌표 게이트를 지났다
+발견 세션 2: 후보 8개 중 8개가 좌표 게이트를 지났다
+발견 세션 3: 후보 8개 중 8개가 좌표 게이트를 지났다
+  cand-01 일치 3/3 existing_lock src/main/java/com/thinking/tennis/kata/AlertDispatchService.java#dispatch
+  cand-02 일치 3/3 read_modify_write src/main/java/com/thinking/tennis/kata/AlertService.java#subscribe
+cand-01: iteration 1 게이트 통과, 하한 미달 축 ['boundary', 'key_scope'] → 정제
+cand-01: iteration 2 게이트 통과, 하한 미달 축 ['boundary'] → 정제
+cand-01: iteration 3 게이트 통과, 하한 미달 축 ['boundary'] → 상한 초과
+cand-02: iteration 1 게이트 통과, 하한 미달 축 ['boundary'] → 정제
+cand-02: iteration 2 게이트 통과, 하한 미달 축 ['boundary'] → 정제
+cand-02: iteration 3 게이트 통과, 하한 미달 축 ['boundary'] → 상한 초과
+리포트 C:\Users\PC-220627-03\Desktop\project\task\architecture-thinking\.codex\skills\lock-benchmark-agent\runs\alert-kata-03\report.md
+EXIT=0

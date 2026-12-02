@@ -1,0 +1,24 @@
+```json
+{
+  "items": [
+    {
+      "id": "cand-02",
+      "axes": {
+        "invariant_meaning": {
+          "box": 3,
+          "basis": "불변식은 \"한 사용자가 한 코트의 한 날짜 한 시간대에 가지는 WATCHING 신청은 최대 한 건\"이다. 중복 신청이 남으면 같은 자리에 알림 신청이 둘 생기므로 운영자는 장애로 보고하며, 행 수 같은 구현 세부가 아니다. 규칙을 적은 좌표가 evidence에 있다. AlertService.java:16-18 \"return repository.findActive(command).orElseGet(() -> repository.save(new AlertSubscription(command)))\"가 이 command의 활성 신청이 있으면 새로 만들지 않는다는 규칙 자체이고, schema.sql:15 \"INDEX idx_active_lookup (user_id, court_id, play_date, time_slot, status)\"가 그 자리를 가리키는 다섯 열을 적는다. 4칸은 멈췄다. 명세가 규칙의 예외를 적지 않고, status = 'WATCHING' 제한을 예외로 세운 좌표도 evidence에 없다. AlertSubscription.java:14,35는 생성 시 WATCHING만 쓰고 다른 상태로 가는 자리가 없으며 그 좌표도 인용되지 않았다."
+        },
+        "boundary": {
+          "box": 1,
+          "basis": "좌표 5개 가운데 AlertRepository.java:57(persist, save 56-59를 거쳐 들어옴)과 AlertService.java:14(@Transactional, 대상 자체)만 invoke 경로 안이다. 설명되지 않은 좌표가 3개다. (1) OptimisticAlertService.java:37-63 — @Service 빈의 subscribe가 attempt.subscribe(command)로 같은 네 열의 WATCHING 행을 만드는데, out_of_scope에 적힌 경로는 OptimisticSubscriptionAttempt.java뿐이고 이 파일은 없다. (2) AlertRepository.java:34 — entityManager.find(KataUser.class, ..., PESSIMISTIC_WRITE)이고 호출자는 PessimisticAlertService.java:16뿐이어서 invoke 경로 밖인데, out_of_scope에 AlertRepository 좌표가 없다. (3) AlertRepository.java:38 — currentUserVersion의 네이티브 조회이고 호출자는 OptimisticSubscriptionAttempt.java:17뿐이어서 역시 invoke 경로 밖인데 out_of_scope에 적혀 있지 않다. invoke가 쓰는 조회는 createQuery(16-31)이므로 34·38은 경로에 들지 않는다."
+        },
+        "key_scope": {
+          "box": 4,
+          "basis": "명세의 lock_key \"user_id, court_id, play_date, time_slot\"이 불변식이 한 자리로 묶는 식별 열과 같고, 픽스처 key()도 \"bench:subscribe:\" + userId + courtId + playDate + timeSlot으로 그 네 열만 쓴다. 넓히지도 좁히지도 않았고, 주석이 대상 코드의 AlertLockKey는 사용자를 뺀 세 열이라 쓰지 않는다고 적어 둔다. 4칸 조건도 선다. key_index_changes가 네 열을 모두 가르고 열마다 keyIndex에 대해 일대일이라고 적고, request(int keyIndex, int seq)가 FIRST_USER_ID + keyIndex, FIRST_COURT_ID + keyIndex, FIRST_PLAY_DATE.plusDays(keyIndex), timeSlot(keyIndex)로 네 열을 모두 바꾼다. timeSlot은 360 + keyIndex * 15분 격자이고 PREPARED_KEYS = 64 범위에서 구간이 겹치지 않아 일대일이 코드에서 확인된다."
+        }
+      },
+      "unreadable": []
+    }
+  ]
+}
+```

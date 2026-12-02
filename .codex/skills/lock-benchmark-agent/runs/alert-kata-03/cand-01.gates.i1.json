@@ -1,0 +1,45 @@
+{
+  "mode": "gates",
+  "config": {
+    "strategies": [
+      "NONE",
+      "SYNCHRONIZED",
+      "REENTRANT_LOCK",
+      "REDIS",
+      "PESSIMISTIC",
+      "OPTIMISTIC"
+    ],
+    "contentions": [
+      2,
+      10
+    ],
+    "conflict_rates": [
+      0.0,
+      0.1,
+      0.5,
+      1.0
+    ],
+    "min_requests": 300,
+    "runs": 3,
+    "latency_budget_ms": 200,
+    "immediate_threshold_ms": 1.0,
+    "spread_threshold_pct": 10.0
+  },
+  "gates": [
+    {
+      "gate": "sequential",
+      "status": "PASS",
+      "detail": "10 keys invoked in sequence"
+    },
+    {
+      "gate": "breaks_at_full_conflict",
+      "status": "PASS",
+      "detail": "90 violations in 30 rounds"
+    },
+    {
+      "gate": "holds_at_zero_conflict",
+      "status": "PASS",
+      "detail": "no violation in 30 rounds"
+    }
+  ]
+}

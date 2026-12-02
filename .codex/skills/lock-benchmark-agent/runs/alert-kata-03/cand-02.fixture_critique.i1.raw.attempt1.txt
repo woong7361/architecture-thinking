@@ -1,0 +1,11 @@
+```json
+{
+  "missed_sites": [
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/OptimisticAlertService.java",
+      "lines": [37, 63],
+      "why_same_resource": "이 메서드는 받은 command 로 OptimisticSubscriptionAttempt.subscribe 를 재시도 루프 안에서 거듭 불러, user_id·court_id·play_date·time_slot 네 열이 같은 WATCHING 신청 행을 조회하고 없으면 삽입한다."
+    }
+  ]
+}
+```

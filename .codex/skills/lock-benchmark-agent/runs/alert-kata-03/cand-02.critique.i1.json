@@ -1,0 +1,229 @@
+{
+  "counter": [
+    {
+      "claim_id": "claim-01",
+      "cells": [
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "violations",
+          "value": 0
+        },
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "observed_conflict",
+          "value": 0.0
+        },
+        {
+          "strategy": "NONE",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "observed_conflict",
+          "value": 0.0
+        }
+      ],
+      "why": "경합 2 충돌율 0.5 칸은 위반 0건이라 \"충돌율 0.5 이상\"이라는 경계가 경합 2에서는 성립하지 않고, 위반이 센 칸들도 관측 충돌이 0.0이라 위반 수가 충돌 조건이 아니라 회차 구성의 산물일 수 있다."
+    },
+    {
+      "claim_id": "claim-02",
+      "cells": [
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "max",
+          "value": 23.115
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "over_budget_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "max",
+          "value": 35.2718
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "spread_pct.max",
+          "value": 192.0042
+        }
+      ],
+      "why": "충돌율을 한 단계 올린 같은 경합 칸에서는 REENTRANT_LOCK의 max가 REDIS보다 작고 예산 초과율도 같이 0.0이 되어 순위가 뒤집히며, 인용된 칸의 max 산포가 192%라 610ms는 두 회차 중 한쪽의 값이다."
+    },
+    {
+      "claim_id": "claim-03",
+      "cells": [
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 26.0692
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 26.386
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 20.3593
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 21.0675
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "spread_pct.p95",
+          "value": 35.3173
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "spread_pct.p95",
+          "value": 9.2017
+        }
+      ],
+      "why": "충돌율을 한 단계 올리면 REENTRANT_LOCK이 SYNCHRONIZED를 앞서고 경합을 한 단계 내리면 REENTRANT_LOCK이 REDIS를 앞서 세 전략의 순서가 바뀌며, 인용 칸의 p95 산포가 35%와 9%라 3% 안쪽의 간격은 회차 산포에 덮인다."
+    },
+    {
+      "claim_id": "claim-04",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 27.2808
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 27.2458
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 31.1383
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 27.6992
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 14.9479
+        }
+      ],
+      "why": "경합 10에서 충돌을 뺀 이웃 칸에서는 REDIS와 SYNCHRONIZED의 p95 차이가 0.035ms로 사라지고 REDIS가 REENTRANT_LOCK보다 오히려 작으며, 경합을 한 단계 내리면 같은 충돌율에서도 격차가 80ms에서 13ms로 줄어 네 배 차이는 전략이 아니라 경합과 충돌율이 만든 값이다."
+    },
+    {
+      "claim_id": "claim-05",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "wait_share",
+          "value": 0.5596
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "wait_p95",
+          "value": 24.2642
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "wait_share",
+          "value": 0.0589
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "wait_share",
+          "value": 0.0399
+        }
+      ],
+      "why": "경합을 한 단계 내린 같은 충돌율 1.0 칸에서 대기 지분은 0.9404가 아니라 0.5596이고 대기 p95도 24.2642ms로 네 배 줄어, 대기가 지연을 거의 다 먹는 모습은 충돌율이 아니라 경합 10이라는 조건에 붙어 있고 평시 지분도 경합이 낮은 쪽이 더 높다."
+    },
+    {
+      "claim_id": "claim-06",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 59.4381
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "throughput_median",
+          "value": 167.9377
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "max",
+          "value": 35.2718
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 107.4363
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "max",
+          "value": 118.5749
+        }
+      ],
+      "why": "충돌율을 한 단계만 올려도 같은 경합 10에서 REDIS의 p95는 28.3771ms에서 59.4381ms로 배 이상 오르고 처리량 중앙값은 454에서 167로 떨어지며 두 단계에서는 max가 118.5749ms로 예산의 절반을 넘어, 예산 여유는 충돌율 0.1이라는 조건이 만든 값이다."
+    }
+  ]
+}

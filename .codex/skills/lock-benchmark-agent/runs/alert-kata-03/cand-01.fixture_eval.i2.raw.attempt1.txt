@@ -1,0 +1,24 @@
+```json
+{
+  "items": [
+    {
+      "id": "cand-01",
+      "axes": {
+        "invariant_meaning": {
+          "box": 3,
+          "basis": "불변식 \"한 사용자의 같은 코트·날짜·시간대에 대한 WATCHING 알림 신청은 한 건을 넘지 않는다\"는 구현 세부가 아니라 운영자가 장애로 보고할 업무 규칙이다. 같은 자리에 WATCHING 두 건이 남으면 같은 사용자에게 같은 코트·날짜·시간대 알림이 중복 발송되고, 코드가 그 상태를 막으려 애쓰는 자리가 있다. 범위도 규칙과 같다. AlertRepository.java:19-21 의 `a.userId = :userId and a.courtId = :courtId and a.playDate = :playDate and a.timeSlot = :timeSlot and a.status = :status` 가 findActive 의 중복 판단 조건이고, 불변식의 식별 열과 status 조건이 그 조건과 일치한다. schema.sql:9-13 의 다섯 열 선언도 같은 자원을 가리킨다. 그래서 규칙과 같고 규칙을 적은 좌표가 evidence 에 있다는 조건까지 충족된다. 다음 칸에서 멈춘 이유는 예외 좌표다. 규칙이 허용하는 예외인 \"status 가 WATCHING 이 아닌 행은 새 신청을 막지 않는다\"가 불변식 조건에는 `status = WATCHING` 으로 반영돼 있으나, 그 예외를 말하는 좌표는 evidence 에 없다. evidence 의 status 언급은 AlertRepository.java:19-21 의 `:status` 파라미터 자리와 schema.sql:9-13 의 열 선언뿐이어서 둘 다 예외의 내용을 말하지 않고, 그 예외를 실제로 적은 AlertSubscriptionTest.java:126-133 (endedSubscriptionDoesNotPreventANewSubscription) 과 schema.sql:6 의 중복 판단 주석은 evidence 좌표에 들어 있지 않다."
+        },
+        "boundary": {
+          "box": 2,
+          "basis": "ACCESS_SITES_JSON 의 좌표 세 개를 하나씩 대조했다. AlertRepository.java:57 (persist) 은 out_of_scope 의 AlertRepository.java [56,59] 항목에 이유와 함께 적혀 있다. AlertRepository.java:34 (entityManager.find, lockUserForUpdate) 와 AlertRepository.java:38 (createNativeQuery, currentUserVersion) 은 out_of_scope 의 AlertRepository.java 항목 두 개가 덮는 [16,31] 과 [56,59] 밖이고, 다른 out_of_scope 항목은 모두 다른 파일 경로다. invoke 경로 안에도 없다. 픽스처의 invoke 는 dispatch.dispatch -> OrderedLockFacade -> steps.afterBothLocked -> sendOnce 로 가고 sendOnce 와 watchingCount 는 JdbcTemplate 으로 직접 읽고 쓰므로 AlertRepository 를 부르지 않으며, 픽스처는 AlertRepository 를 주입받지도 않는다. PessimisticAlertService [14,20] 과 OptimisticSubscriptionAttempt [15,24] 항목은 이 두 좌표를 부르는 쪽을 적은 것이고 좌표 자체는 아니다. reset 이 kata_users 를 비우고 다시 채우므로 두 좌표가 닿는 행과 픽스처가 무관하지도 않다. 따라서 설명되지 않은 지점은 34 와 38 로 2개다."
+        },
+        "key_scope": {
+          "box": 4,
+          "basis": "불변식의 식별 열은 check() 의 `GROUP BY user_id, court_id, play_date, time_slot` 과 `WHERE status = WATCHING` 이 보여주는 네 열이다. 픽스처의 key(Dispatch) 는 `\"bench:dispatch:\" + userId + courtId + playDate + timeSlot` 으로 그 네 값만 쓰므로 키의 열과 불변식의 식별 열이 같고, 빠진 열도 더한 열도 없다. 명세의 lock_key 가 적은 네 열과 \"전략 어댑터는 그 키로만 잠근다\"도 코드와 같다. AlertDispatchBenchTest 의 어댑터들은 fixture 의 key 를 받아 `bench:strategy:` 접두어로만 잠근다. 상위 칸 조건도 충족된다. 명세의 key_index_changes 가 keyIndex 가 바꾸는 열이 키의 식별 열과 같다고 적었고, request(keyIndex, seq) 가 `FIRST_USER_ID + keyIndex`, `FIRST_COURT_ID + keyIndex`, `FIRST_PLAY_DATE.plusDays(keyIndex)`, `timeSlot(keyIndex)` 로 네 열 모두를 keyIndex 에 대해 일대일로 만들고 PREPARED_KEYS 범위를 벗어난 keyIndex 를 거부하는 것이 코드에서 확인된다. 대상 경로가 내부에서 쥐는 AlertLockKey.java:8 은 user_id 없이 court·date·slot 으로만 키를 만들어 불변식보다 넓지만, keyIndex 가 court_id 도 가르므로 키가 다른 요청이 그 락에서 겹치지 않고, 이 축이 대조하는 대상은 픽스처의 key 와 명세의 lock_key 다."
+        }
+      },
+      "unreadable": []
+    }
+  ]
+}
+```

@@ -1,0 +1,110 @@
+{
+  "spec": {
+    "candidate_id": "cand-02",
+    "target": {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+      "method": "subscribe",
+      "lines": [
+        14,
+        19
+      ]
+    },
+    "resource": "alert_subscriptions 행: user_id = command.userId() AND court_id = command.courtId() AND play_date = command.playDate() AND time_slot = command.timeSlot() AND status = 'WATCHING'",
+    "lock_key": "user_id, court_id, play_date, time_slot",
+    "invariant": "한 사용자가 한 코트의 한 날짜 한 시간대에 가지는 WATCHING 상태의 알림 신청은 최대 한 건이다.",
+    "invariant_check": "status = 'WATCHING' 인 행을 user_id, court_id, play_date, time_slot 으로 묶고, 건수가 1을 넘는 묶음마다 초과분을 더해 위반 건수로 센다. 회차 전에 테이블을 비우므로 세는 행은 그 회차의 invoke 가 넣은 것뿐이고, 합이 0이면 불변식이 지켜진 것이다.",
+    "key_index_changes": "user_id, court_id, play_date, time_slot 네 식별 열을 모두 가른다. 열마다 keyIndex 에 대해 일대일인 값을 주므로 keyIndex 가 다르면 네 열이 모두 다르다.",
+    "evidence": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [
+          14,
+          14
+        ],
+        "quote": "    @Transactional"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [
+          16,
+          18
+        ],
+        "quote": "        return repository.findActive(command)\n                .orElseGet(() -> repository.save(new AlertSubscription(command)))\n                .id();"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          56,
+          59
+        ],
+        "quote": "    public AlertSubscription save(AlertSubscription subscription) {\n        entityManager.persist(subscription);\n        return subscription;\n    }"
+      },
+      {
+        "path": "src/test/resources/schema.sql",
+        "lines": [
+          15,
+          15
+        ],
+        "quote": "    INDEX idx_active_lookup (user_id, court_id, play_date, time_slot, status)"
+      }
+    ],
+    "out_of_scope": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+        "lines": [
+          14,
+          20
+        ],
+        "reason": "같은 네 열의 WATCHING 행에 같은 조회-없으면-저장을 수행하지만 사용자 행을 먼저 잠그는 별도 빈이다. invoke 는 AlertService 프록시만 부르므로 이 자리는 variant 로만 들어간다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+        "lines": [
+          15,
+          24
+        ],
+        "reason": "같은 네 열의 WATCHING 행에 같은 조회-없으면-저장을 수행하지만 사용자 판본을 올려 충돌을 가리는 별도 빈이다. invoke 가 지나지 않고 variant 로만 들어간다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+        "lines": [
+          22,
+          54
+        ],
+        "reason": "AlertService.subscribe 를 Redis 스핀락으로 감싸 같은 행을 만들지만 빈이 아니라 테스트가 직접 조립하는 클래스다. 잠그는 키도 사용자를 뺀 세 열이라 픽스처의 키보다 넓다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+        "lines": [
+          15,
+          21
+        ],
+        "reason": "발송 경로도 같은 네 열의 WATCHING 행을 읽고 쓰지만 본문을 호출자가 넘기는 자리로만 받고 두 락 창구를 거친다. AlertService 를 부르지 않으므로 invoke 경로 밖이다."
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/AlertSubscriptionTest.java",
+        "lines": [
+          89,
+          91
+        ],
+        "reason": "기존 통합 테스트가 같은 두 테이블을 직접 비우고 채운다. 벤치 테스트는 자기 컨테이너와 자기 스프링 컨텍스트를 쓰고 -Dbench=true 로만 켜지므로 그 자리와 같은 데이터를 공유하지 않는다."
+      }
+    ],
+    "instances_assumed": 1
+  },
+  "files": [
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/SubscribeBenchFixture.java",
+      "role": "fixture"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/SubscribeBenchTest.java",
+      "role": "test"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/SubscribeBenchSupport.java",
+      "role": "support"
+    }
+  ],
+  "test_class": "SubscribeBenchTest"
+}

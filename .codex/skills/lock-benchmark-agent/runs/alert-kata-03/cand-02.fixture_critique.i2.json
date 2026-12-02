@@ -1,0 +1,20 @@
+{
+  "missed_sites": [
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/OptimisticAlertService.java",
+      "lines": [
+        37,
+        63
+      ],
+      "why_same_resource": "이 빈의 재시도 루프가 OptimisticSubscriptionAttempt.subscribe 를 최대 maxAttempts 번 다시 불러, 같은 네 식별 열의 WATCHING 행을 조회하고 없으면 삽입하는 동작을 여러 차례 수행한다."
+    },
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java",
+      "lines": [
+        16,
+        27
+      ],
+      "why_same_resource": "조회로 알게 된 time_slot 으로 LockRequest.alert 를 만들어 같은 court_id, play_date, time_slot 의 신청 행 집합을 가리키는 알림 락을 작업 도중에 추가로 잡고, 그 구간에서 호출자가 넘긴 작업을 실행한다."
+    }
+  ]
+}

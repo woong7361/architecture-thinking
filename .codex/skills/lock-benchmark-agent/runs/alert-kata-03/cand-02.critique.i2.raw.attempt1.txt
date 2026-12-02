@@ -1,0 +1,291 @@
+{
+  "counter": [
+    {
+      "claim_id": "claim-01",
+      "cells": [
+        {
+          "strategy": "NONE",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "observed_conflict",
+          "value": 0.0
+        },
+        {
+          "strategy": "NONE",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "observed_conflict",
+          "value": 0.0
+        },
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "observed_conflict",
+          "value": 0.0
+        },
+        {
+          "strategy": "NONE",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "rounds",
+          "value": 60
+        },
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "rounds",
+          "value": 300
+        }
+      ],
+      "why": "인용한 칸들의 관측 충돌이 모두 0.0이고 경합 10은 60회차, 경합 2는 300회차여서 540건과 300건의 차이는 회차 분모가 만든 값일 수 있다."
+    },
+    {
+      "claim_id": "claim-02",
+      "cells": [
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "over_budget_rate",
+          "value": 0.005
+        },
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "max",
+          "value": 351.7365
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "spread_pct.max",
+          "value": 192.0042
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "throughput_min",
+          "value": 1.672
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "throughput_min",
+          "value": 9.6007
+        }
+      ],
+      "why": "락을 쓰지 않는 NONE도 같은 경합의 충돌율 0.0 칸에서 예산을 넘겼고 REENTRANT의 610ms는 회차 간 max 산포 192%와 최소 라운드 1.672rps가 가리키는 초기 구간 이상치라, 초과가 전략의 성질이 아니라 조건의 산물일 수 있다."
+    },
+    {
+      "claim_id": "claim-03",
+      "cells": [
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 26.0692
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 26.386
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 59.4381
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "spread_pct.p95",
+          "value": 35.3173
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "spread_pct.p95",
+          "value": 15.5179
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "spread_pct.p95",
+          "value": 8.3832
+        }
+      ],
+      "why": "충돌율 한 단계 위 칸에서는 REENTRANT가 SYNCHRONIZED보다 작아 순위가 뒤집히고, 인용한 칸의 p95 산포가 문턱을 넘어 27.2458과 27.2808의 0.035ms 차이는 회차 간 흔들림보다 작다."
+    },
+    {
+      "claim_id": "claim-04",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 28.3771
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 32.9204
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 27.5699
+        }
+      ],
+      "why": "충돌율 한 단계 아래 칸에서는 REDIS가 REENTRANT보다 작아 REDIS가 셋 중 가장 크다는 순위가 유지되지 않는다."
+    },
+    {
+      "claim_id": "claim-05",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "wait_share",
+          "value": 0.5596
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "wait_p95",
+          "value": 24.2642
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "wait_share",
+          "value": 0.8602
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "wait_share",
+          "value": 0.8586
+        }
+      ],
+      "why": "경합 한 단계 아래에서는 같은 충돌율 1.0에서도 지분이 0.5596으로 내려가고 같은 칸의 JVM 락도 0.86대 지분이라, 0.9404는 REDIS만의 성질로 분리되지 않는다."
+    },
+    {
+      "claim_id": "claim-06",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "p99",
+          "value": null
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "throughput_median",
+          "value": 94.63
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "throughput_median",
+          "value": 167.9377
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "throughput_median",
+          "value": 454.3268
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "spread_pct.max",
+          "value": 62.4726
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "spread_pct.max",
+          "value": 43.6942
+        }
+      ],
+      "why": "예산 여유를 꼬리로 말한 칸의 p99가 표본 부족으로 비어 있고 다른 칸의 max 산포가 40~60%대이며, 같은 축에서 중간 처리량이 454.3268에서 94.63으로 떨어져 예산 안이라는 사실이 대가 없이 성립하지 않는다."
+    },
+    {
+      "claim_id": "claim-07",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p50",
+          "value": 21.9632
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p50",
+          "value": 22.0419
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 27.2808
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 27.2458
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p50",
+          "value": 21.3946
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p50",
+          "value": 22.008
+        }
+      ],
+      "why": "세 자리 큰 대기를 인용한 바로 그 칸에서 REDIS의 p50이 SYNCHRONIZED보다 작고 p95 차이는 0.035ms라, 대기의 자릿수 차이가 응답 지연의 순위로 넘어오지 않는다."
+    }
+  ]
+}

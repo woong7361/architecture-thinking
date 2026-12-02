@@ -1,0 +1,7 @@
+`src/main` 전체에서 `alert_subscriptions` 의 WATCHING 행에 닿는 자리를 모두 열거했다. 데이터 접근은 `AlertRepository.findActive`(16–31)와 `save`(56–59), 엔티티 매핑 `AlertSubscription`(30–36), 그리고 그 둘을 부르는 네 경로 `AlertService`, `PessimisticAlertService`, `OptimisticSubscriptionAttempt`, `OptimisticAlertService` 뿐이고, 모두 `out_of_scope` 에 적혀 있다. `AlertRepository` 의 33–54 는 `kata_users` 의 버전·행 잠금만 다루고 신청 행을 읽거나 쓰지 않으며, 스키마의 FK 에 `ON DELETE CASCADE` 가 없어 그 테이블 조작이 신청 행에 전파되지도 않는다. 다른 엔티티 매니저나 `JdbcTemplate` 경로, Spring Data 리포지터리는 `src/main` 에 없다.
+
+```json
+{
+  "missed_sites": []
+}
+```
