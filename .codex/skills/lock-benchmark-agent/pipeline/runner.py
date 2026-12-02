@@ -247,16 +247,46 @@ def ensure_bench_core_installed(args, ledger: Ledger) -> None:
         raise SystemExit(f"bench-core 설치가 실패했다:\n{result.stdout[-2000:]}\n{result.stderr[-2000:]}")
 
 
-def run_mvn(args, workspace: Path, props: dict[str, str], test_class: str, log_path: Path):
+class MvnResult:
+    def __init__(self, returncode: int, stdout: str, timed_out: bool) -> None:
+        self.returncode = returncode
+        self.stdout = stdout
+        self.timed_out = timed_out
+
+
+def run_mvn(args, workspace: Path, props: dict[str, str], test_class: str, log_path: Path,
+            timeout: int | None = None) -> MvnResult:
+    """mvn 을 돌리고 출력을 로그 파일로 바로 흘린다.
+
+    출력을 메모리에 모았다가 끝나면 쓰는 방식은 상한에 걸리면 전부 잃는다. 격자가 30분을 넘긴 run 에서 실제로
+    그랬다. 파일로 바로 쓰면 상한에 걸려도 어디까지 갔는지 남고, 벤치마크가 이미 쓴 JSON 은 그대로 쓸 수 있다.
+    """
+    import subprocess
+
     mvn = shutil.which(args.mvn) or args.mvn
     command = [mvn, "-B", "-ntp", "-Dbench=true"]
     command += [f"-D{key}={value}" for key, value in props.items()]
     command += [f"-Dtest={test_class}", "-Dsurefire.failIfNoSpecifiedTests=false", "test"]
-    result = run_command(command, cwd=workspace, timeout=args.timeout, env=mvn_env(args))
     log_path.parent.mkdir(parents=True, exist_ok=True)
-    log_path.write_text(f"$ {' '.join(command)}\n\n{result.stdout}\n--- stderr\n{result.stderr}\n",
-                        encoding="utf-8", errors="replace")
-    return result
+    timed_out = False
+    with log_path.open("wb") as log:
+        log.write(f"$ {' '.join(command)}\n\n".encode("utf-8"))
+        log.flush()
+        process = subprocess.Popen(command, cwd=str(workspace), stdout=log, stderr=subprocess.STDOUT,
+                                   env=mvn_env(args))
+        try:
+            returncode = process.wait(timeout=timeout or args.timeout)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            process.kill()
+            returncode = -1
+            log.write(f"\n--- runner: time limit {timeout or args.timeout}s reached, process killed\n".encode("utf-8"))
+    raw = log_path.read_bytes()
+    try:
+        stdout = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        stdout = raw.decode("cp949", errors="replace")
+    return MvnResult(returncode, stdout, timed_out)
 
 
 # ---------------------------------------------------------------- 단계 1 발견
@@ -327,7 +357,9 @@ def mvn_gate_violations(args, workspace: Path, run_dir: Path, cid: str, iteratio
     out_json = run_dir / f"{cid}.gates.i{iteration}.json"
     log_path = run_dir / f"{cid}.gates.i{iteration}.log"
     if out_json.exists():
-        out_json.unlink()
+        # 같은 run 을 이어 돌릴 때 이미 나온 게이트 결과는 다시 재지 않는다. 다시 재면 같은 산출물에 다른 판정이 붙는다.
+        gates = read_json(out_json).get("gates", [])
+        return _gate_violations(gates, cid, test_class)
     props = {
         "bench.mode": "gates",
         "bench.out": str(out_json),
@@ -342,6 +374,10 @@ def mvn_gate_violations(args, workspace: Path, run_dir: Path, cid: str, iteratio
                            verdict="violation" if rule == "compile" else "unmeasured")],
                 [], "UNMEASURED")
     gates = read_json(out_json).get("gates", [])
+    return _gate_violations(gates, cid, test_class)
+
+
+def _gate_violations(gates: list[dict], cid: str, test_class: str) -> tuple[list[dict], list[dict], str]:
     violations = []
     status = "PASS"
     for gate in gates:
@@ -559,12 +595,16 @@ def stage_grid(args, run_dir: Path, workspace: Path, ledger: Ledger, cid: str, t
     }
     if args.budget_ms:
         props["bench.budgetMs"] = str(args.budget_ms)
-    result = run_mvn(args, workspace, props, test_class, run_dir / f"{cid}.grid.log")
+    result = run_mvn(args, workspace, props, test_class, run_dir / f"{cid}.grid.log", timeout=args.grid_timeout)
+    if result.timed_out:
+        ledger.append("timeout", stage="grid", candidate=cid, seconds=args.grid_timeout,
+                      scorecard_written=out_json.exists())
     if not out_json.exists():
         ledger.append("unmeasured", stage="grid", candidate=cid, returncode=result.returncode,
                       tail="\n".join(result.stdout.splitlines()[-20:]))
         print(f"{cid}: 격자가 스코어카드를 내지 못했다. {cid}.grid.log 를 보라.", file=sys.stderr)
         return None
+    # 상한에 걸렸어도 벤치마크가 JSON 을 다 썼으면 그 표는 유효하다. 프로세스가 끝나지 않은 것과 측정이 안 된 것은 다르다.
     scorecard = read_json(out_json)
     coverage = scorecard.get("coverage", {})
     ledger.append("grid", candidate=cid, cells=coverage.get("measured"), empty=coverage.get("empty"),
@@ -704,7 +744,8 @@ def main() -> int:
     parser.add_argument("--stage", choices=["discover", "fixture", "grid", "interpret"], help="여기까지만 돌린다")
     parser.add_argument("--provider", default="claude")
     parser.add_argument("--model")
-    parser.add_argument("--timeout", type=int, default=1800)
+    parser.add_argument("--timeout", type=int, default=1800, help="모델 호출과 게이트 mvn 한 번의 상한, 초")
+    parser.add_argument("--grid-timeout", type=int, default=7200, help="격자 mvn 한 번의 상한, 초")
     parser.add_argument("--candidate-cap", type=int, default=5)
     parser.add_argument("--contentions", default="2,10,30")
     parser.add_argument("--min-requests", type=int, default=1000)
@@ -770,32 +811,37 @@ def main() -> int:
     ensure_bench_core_installed(args, ledger)
     client = create_client(args.provider, project_dir=workspace, timeout_seconds=args.timeout)
 
-    merged = stage_discover(args, client, run_dir, workspace, ledger, shared)
-    if args.stage == "discover":
+    try:
+        merged = stage_discover(args, client, run_dir, workspace, ledger, shared)
+        if args.stage == "discover":
+            return 0
+
+        fixtures = [stage_fixture(args, client, run_dir, workspace, ledger, shared, candidate)
+                    for candidate in merged["candidates"]]
+        if args.stage == "fixture":
+            return 0
+
+        for record in fixtures:
+            if record["status"] != "READY":
+                ledger.append("skip", candidate=record["candidate_id"], stages=["grid", "interpret"],
+                              reason=f"fixture status {record['status']}")
+                continue
+            scorecard = stage_grid(args, run_dir, workspace, ledger, record["candidate_id"], record["test_class"],
+                                   shared["grid"])
+            if scorecard is None or args.stage == "grid":
+                continue
+            stage_interpret(args, client, run_dir, ledger, shared, record["candidate_id"], record["spec"],
+                            scorecard)
         return 0
-
-    fixtures = [stage_fixture(args, client, run_dir, workspace, ledger, shared, candidate)
-                for candidate in merged["candidates"]]
-    if args.stage == "fixture":
-        return 0
-
-    for record in fixtures:
-        if record["status"] != "READY":
-            ledger.append("skip", candidate=record["candidate_id"], stages=["grid", "interpret"],
-                          reason=f"fixture status {record['status']}")
-            continue
-        scorecard = stage_grid(args, run_dir, workspace, ledger, record["candidate_id"], record["test_class"],
-                               shared["grid"])
-        if scorecard is None or args.stage == "grid":
-            continue
-        stage_interpret(args, client, run_dir, ledger, shared, record["candidate_id"], record["spec"], scorecard)
-
-    # 리포트는 run 이 어디서 멈췄든 쓴다. 떨어진 후보와 빈 칸도 결과다.
-    import report as REPORT  # noqa: E402
-    (run_dir / "report.md").write_text(REPORT.render(run_dir), encoding="utf-8")
-    ledger.append("report", path=str(run_dir / "report.md"))
-    print(f"리포트 {run_dir / 'report.md'}")
-    return 0
+    except BaseException as exc:  # noqa: BLE001 - 어디서 멈췄는지를 원장에 남기고 리포트를 쓴 뒤 다시 던진다
+        ledger.append("abort", error=type(exc).__name__, detail=str(exc)[:600])
+        raise
+    finally:
+        # 리포트는 run 이 어디서 멈췄든 쓴다. 떨어진 후보와 빈 칸과 중단도 결과다.
+        import report as REPORT  # noqa: E402
+        (run_dir / "report.md").write_text(REPORT.render(run_dir), encoding="utf-8")
+        ledger.append("report", path=str(run_dir / "report.md"))
+        print(f"리포트 {run_dir / 'report.md'}")
 
 
 if __name__ == "__main__":
