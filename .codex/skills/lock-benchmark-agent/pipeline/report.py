@@ -209,10 +209,15 @@ def section_scorecard(scorecard: dict | None) -> list[str]:
     conditions = sorted({(c["cell"]["contention"], c["cell"]["conflict_rate"]) for c in scorecard.get("cells", [])})
     for contention, rate in conditions:
         cells = [c for c in scorecard["cells"] if c["cell"]["contention"] == contention and c["cell"]["conflict_rate"] == rate]
+        designed = next((c["conflict"].get("designed") for c in cells), None)
         lines.append(f"##### 경합 {contention}, 충돌율 {rate}")
         lines.append("")
-        lines.append("| 전략 | 최소 | p50 | p95 | p99 | 최대 | 예산 초과 | 꼬리 비율 | 대기 비중 | 관측 충돌 | 실패 | 위반 | 표시 |")
-        lines.append("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |")
+        if designed is not None and abs(float(designed) - float(rate)) > 1e-9:
+            lines.append(f"설계 충돌율은 {designed}이다. 요청 {contention}건의 {rate}는 키를 함께 쓰는 요청이 둘 미만이라 "
+                         f"충돌할 상대가 없다. 이 조건은 충돌율 {designed}과 같은 조건으로 읽는다.")
+            lines.append("")
+        lines.append("| 전략 | 최소 | p50 | p95 | p99 | 최대 | 예산 초과 | 꼬리 비율 | 대기 비중 | 설계 충돌 | 관측 충돌 | 실패 | 위반 | 표시 |")
+        lines.append("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |")
         for c in sorted(cells, key=lambda x: x["cell"]["strategy"]):
             lat = c["latency_ms"]
             wait = c.get("wait_ms") or {}
@@ -225,7 +230,7 @@ def section_scorecard(scorecard: dict | None) -> list[str]:
                 f"| {c['cell']['strategy']} | {fmt(lat.get('min'))} | {fmt(lat.get('p50'))} | {fmt(lat.get('p95'))} | "
                 f"{fmt(lat.get('p99'))} | {fmt(lat.get('max'))} | {pct(lat.get('over_budget_rate'))} | "
                 f"{fmt(lat.get('tail_ratio'), 1)} | {pct(wait.get('share')) if wait else '—'} | "
-                f"{pct(c['conflict'].get('observed'))} | {pct(c['failure'].get('rate'))} | "
+                f"{pct(c['conflict'].get('designed'))} | {pct(c['conflict'].get('observed'))} | {pct(c['failure'].get('rate'))} | "
                 f"{c['invariant'].get('violations')} | {', '.join(flags)} |")
         lines.append("")
         edges = None

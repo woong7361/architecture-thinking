@@ -21,8 +21,9 @@ mvn -B -ntp -Dbench=true -Dtest=LockBenchmarkTest test
 | 파일 | 무엇인가 |
 | --- | --- |
 | `scorecard-20261202-100808.json` | 작은 격자. 2026-12-02 10:08. 세 게이트 통과, 여섯 전략 모두 측정, F-3 재현 |
-| `full-grid-run1.log` | 전체 격자의 원본 로그. `BENCH_GATE`, `BENCH_SUMMARY`, `BENCH_GOLDEN` 줄이 있다 |
-| `scorecard-<시각>.json` | 전체 격자의 스코어카드. 로그의 `BENCH_SCORECARD path=` 줄이 가리킨다 |
+| `full-grid-run1.log` | 전체 격자의 원본 로그. `BENCH_GATE`, `BENCH_SUMMARY`, `BENCH_GOLDEN` 줄이 있다. 37분 21초 |
+| `scorecard-20261202-104552.json` | 전체 격자의 스코어카드. 72칸 전부 측정, 빈 칸 0, 세 게이트 통과, F-3 재현 |
+| `scorecard-20261202-104552.md` | 같은 것을 조건별 분포 표와 히스토그램과 순위로 옮긴 것. `render-scorecard.py`가 만든다 |
 
 스코어카드의 칸 하나는 전략과 조건의 교차점이고, 지연은 최소·p50·평균·p90·p95·p99·최대·꼬리 비율·예산 초과율·히스토그램으로 들어 있다. 백분위는 표본이 모자라면 `null`이고 `insufficient`에 이름이 들어간다. 세 번 반복한 산포가 10%를 넘은 통계는 `spread_exceeded`에 들어간다. 칸 형식은 plan.md의 「스코어카드의 칸」절과 같다.
 

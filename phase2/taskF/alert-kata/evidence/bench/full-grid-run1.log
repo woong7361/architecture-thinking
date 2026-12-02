@@ -1,0 +1,157 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------------< com.thinking:alert-kata >-----------------------
+[INFO] Building alert-kata 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ alert-kata ---
+[INFO] skip non existing resourceDirectory C:\Users\PC-220627-03\Desktop\project\task\architecture-thinking\phase2\taskF\alert-kata\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\PC-220627-03\Desktop\project\task\architecture-thinking\phase2\taskF\alert-kata\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ alert-kata ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ alert-kata ---
+[INFO] Copying 2 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ alert-kata ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ alert-kata ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.thinking.tennis.kata.LockBenchmarkTest
+10:08:38.570 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.thinking.tennis.kata.LockBenchmarkTest]: LockBenchmarkTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+10:08:38.673 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.thinking.tennis.kata.KataApplication for test class com.thinking.tennis.kata.LockBenchmarkTest
+10:08:38.751 [main] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+10:08:38.753 [main] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+10:08:38.780 [main] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 2.0.5
+10:08:38.949 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.NpipeSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+10:08:39.202 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Npipe socket (npipe:////./pipe/docker_engine)
+10:08:39.202 [main] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+10:08:39.216 [main] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.6.2
+  API Version: 1.55
+  Operating System: Docker Desktop
+  Total Memory: 32001 MB
+  Labels: 
+    com.docker.desktop.address=npipe://\\.\pipe\docker_cli
+10:08:39.334 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Creating container for image: testcontainers/ryuk:0.14.0
+10:08:39.396 [main] INFO org.testcontainers.utility.RegistryAuthLocator -- Credential helper/store (docker-credential-desktop) does not have credentials for https://index.docker.io/v1/
+10:08:39.492 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Container testcontainers/ryuk:0.14.0 is starting: 75e58258dcc939bbc0359206ea29d1367f13dc8c4ab8cfd5076afa2cdd95e8ff
+10:08:39.749 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Container testcontainers/ryuk:0.14.0 started in PT0.4149207S
+10:08:39.753 [main] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+10:08:39.753 [main] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+10:08:39.753 [main] INFO org.testcontainers.DockerClientFactory -- ?? Docker server version should be at least 1.6.0
+10:08:39.754 [main] INFO tc.mysql:8.4.8 -- Creating container for image: mysql:8.4.8
+10:08:39.808 [main] INFO tc.mysql:8.4.8 -- Container mysql:8.4.8 is starting: 5fcf0e33eec8d97b2e5a977adec64da6ebb26fc2e01e09a77fd9453f2059c87a
+10:08:39.988 [main] INFO tc.mysql:8.4.8 -- Waiting for database connection to become available at jdbc:mysql://localhost:55963/alert_bench_kata using query 'SELECT 1'
+10:08:48.223 [main] INFO tc.mysql:8.4.8 -- Container mysql:8.4.8 started in PT8.4690098S
+10:08:48.223 [main] INFO tc.mysql:8.4.8 -- Container is started (JDBC URL: jdbc:mysql://localhost:55963/alert_bench_kata)
+10:08:48.223 [main] INFO tc.redis:7.4-alpine -- Creating container for image: redis:7.4-alpine
+10:08:48.288 [main] INFO tc.redis:7.4-alpine -- Container redis:7.4-alpine is starting: 0e3150da48122504b746ed20422c7f02c05cbff41a5927ac4f0710c8f7f5190b
+10:08:48.571 [main] INFO tc.redis:7.4-alpine -- Container redis:7.4-alpine started in PT0.3476612S
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::allocateMemory has been called by io.netty.util.internal.PlatformDependent0$2 (file:/C:/Users/PC-220627-03/.m2/repository/io/netty/netty-common/4.1.135.Final/netty-common-4.1.135.Final.jar)
+WARNING: Please consider reporting this to the maintainers of class io.netty.util.internal.PlatformDependent0$2
+WARNING: sun.misc.Unsafe::allocateMemory will be removed in a future release
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\PC-220627-03\.m2\repository\net\bytebuddy\byte-buddy-agent\1.17.8\byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+BENCH_GATE gate=sequential status=PASS detail="30 keys invoked in sequence"
+BENCH_GATE gate=breaks_at_full_conflict status=PASS detail="968 violations in 34 rounds"
+BENCH_GATE gate=holds_at_zero_conflict status=PASS detail="no violation in 34 rounds"
+BENCH_SUMMARY strategy=NONE contention=2 conflict=0.00 requests=3000 violations=0 min=4.3255 p50=5.6472 mean=5.8358 p95=7.5097 p99=9.3349 max=12.6761 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=NONE contention=2 conflict=0.10 requests=3000 violations=0 min=6.9924 p50=12.6457 mean=14.7354 p95=27.2310 p99=46.4572 max=93.4577 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=NONE contention=2 conflict=0.50 requests=3000 violations=0 min=8.4330 p50=12.3379 mean=12.8875 p95=18.2600 p99=21.7414 max=32.8597 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=NONE contention=2 conflict=1.00 requests=3000 violations=1500 min=7.6494 p50=12.5921 mean=13.9187 p95=19.0818 p99=24.4335 max=392.3073 overBudget=0.0020 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=NONE contention=10 conflict=0.00 requests=3000 violations=0 min=11.2231 p50=22.7149 mean=22.5950 p95=27.7488 p99=31.9389 max=40.1478 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=NONE contention=10 conflict=0.10 requests=3000 violations=0 min=10.3422 p50=20.8144 mean=21.0979 p95=25.9085 p99=28.7169 max=29.0448 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=NONE contention=10 conflict=0.50 requests=3000 violations=1200 min=11.5637 p50=22.4443 mean=22.1464 p95=28.0862 p99=30.7586 max=31.0215 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=NONE contention=10 conflict=1.00 requests=3000 violations=2700 min=10.8725 p50=21.5789 mean=21.7044 p95=27.4061 p99=31.4864 max=39.8419 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=NONE contention=30 conflict=0.00 requests=3060 violations=0 min=13.7693 p50=25.7273 mean=25.3111 p95=30.6269 p99=34.7544 max=34.8789 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=NONE contention=30 conflict=0.10 requests=3060 violations=204 min=13.1611 p50=23.8050 mean=24.0679 p95=29.5548 p99=31.7460 max=31.9334 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=NONE contention=30 conflict=0.50 requests=3060 violations=1428 min=13.6933 p50=24.2535 mean=24.1772 p95=29.8560 p99=31.2715 max=31.4868 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=NONE contention=30 conflict=1.00 requests=3060 violations=2958 min=13.8275 p50=24.8033 mean=24.9341 p95=30.2345 p99=32.8569 max=33.0601 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=SYNCHRONIZED contention=2 conflict=0.00 requests=3000 violations=0 min=8.3612 p50=11.8752 mean=12.5908 p95=17.4353 p99=20.2252 max=54.0171 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=SYNCHRONIZED contention=2 conflict=0.10 requests=3000 violations=0 min=8.1986 p50=11.3236 mean=12.6040 p95=17.1529 p99=21.0966 max=73.2114 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=SYNCHRONIZED contention=2 conflict=0.50 requests=3000 violations=0 min=8.2324 p50=11.7262 mean=12.3217 p95=17.4499 p99=21.4789 max=29.0764 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=SYNCHRONIZED contention=2 conflict=1.00 requests=3000 violations=0 min=5.7435 p50=10.5826 mean=11.0095 p95=13.4345 p99=16.1220 max=235.2486 overBudget=0.0020 observedConflict=0.5000 failRate=0.0000
+BENCH_SUMMARY strategy=SYNCHRONIZED contention=10 conflict=0.00 requests=3000 violations=0 min=10.7150 p50=19.3661 mean=19.9163 p95=24.4919 p99=26.2246 max=67.1239 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=SYNCHRONIZED contention=10 conflict=0.10 requests=3000 violations=0 min=10.9200 p50=19.3609 mean=19.1985 p95=23.3754 p99=26.4448 max=30.7265 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=SYNCHRONIZED contention=10 conflict=0.50 requests=3000 violations=0 min=9.3494 p50=18.0163 mean=18.2570 p95=25.1553 p99=28.2689 max=33.1698 overBudget=0.0000 observedConflict=0.4000 failRate=0.0000
+BENCH_SUMMARY strategy=SYNCHRONIZED contention=10 conflict=1.00 requests=3000 violations=0 min=7.9669 p50=17.0097 mean=17.1341 p95=24.4155 p99=26.9362 max=32.5899 overBudget=0.0000 observedConflict=0.9000 failRate=0.0000
+BENCH_SUMMARY strategy=SYNCHRONIZED contention=30 conflict=0.00 requests=3060 violations=0 min=12.7545 p50=22.5882 mean=22.4325 p95=27.1075 p99=27.9299 max=28.1853 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=SYNCHRONIZED contention=30 conflict=0.10 requests=3060 violations=0 min=12.7685 p50=23.9094 mean=23.9607 p95=29.1699 p99=31.1418 max=34.7552 overBudget=0.0000 observedConflict=0.0667 failRate=0.0000
+BENCH_SUMMARY strategy=SYNCHRONIZED contention=30 conflict=0.50 requests=3060 violations=0 min=11.8855 p50=23.6819 mean=26.3604 p95=42.2493 p99=45.5756 max=51.3726 overBudget=0.0000 observedConflict=0.4667 failRate=0.0000
+BENCH_SUMMARY strategy=SYNCHRONIZED contention=30 conflict=1.00 requests=3060 violations=0 min=7.6219 p50=32.2893 mean=32.1396 p95=52.6796 p99=56.5820 max=63.5805 overBudget=0.0000 observedConflict=0.9667 failRate=0.0000
+BENCH_SUMMARY strategy=REENTRANT_LOCK contention=2 conflict=0.00 requests=3000 violations=0 min=7.6126 p50=11.4261 mean=12.1136 p95=17.3755 p99=21.2961 max=53.9335 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=REENTRANT_LOCK contention=2 conflict=0.10 requests=3000 violations=0 min=8.2513 p50=11.2610 mean=12.1574 p95=17.8701 p99=22.5800 max=30.9709 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=REENTRANT_LOCK contention=2 conflict=0.50 requests=3000 violations=0 min=8.4678 p50=11.2986 mean=11.8943 p95=16.4982 p99=19.0060 max=27.5700 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=REENTRANT_LOCK contention=2 conflict=1.00 requests=3000 violations=0 min=7.8343 p50=10.5308 mean=10.5880 p95=13.0883 p99=15.2675 max=18.2970 overBudget=0.0000 observedConflict=0.5000 failRate=0.0000
+BENCH_SUMMARY strategy=REENTRANT_LOCK contention=10 conflict=0.00 requests=3000 violations=0 min=11.3871 p50=19.8964 mean=19.6924 p95=23.6655 p99=26.7034 max=45.8284 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=REENTRANT_LOCK contention=10 conflict=0.10 requests=3000 violations=0 min=11.3418 p50=19.8439 mean=19.6240 p95=23.7978 p99=25.7305 max=37.4831 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=REENTRANT_LOCK contention=10 conflict=0.50 requests=3000 violations=0 min=9.8516 p50=18.3710 mean=18.5477 p95=25.1947 p99=28.0756 max=35.0954 overBudget=0.0000 observedConflict=0.4000 failRate=0.0000
+BENCH_SUMMARY strategy=REENTRANT_LOCK contention=10 conflict=1.00 requests=3000 violations=0 min=8.1165 p50=17.1746 mean=17.1797 p95=24.6014 p99=27.6391 max=30.7616 overBudget=0.0000 observedConflict=0.9000 failRate=0.0000
+BENCH_SUMMARY strategy=REENTRANT_LOCK contention=30 conflict=0.00 requests=3060 violations=0 min=12.6653 p50=22.2124 mean=22.6514 p95=29.0354 p99=29.6886 max=29.8729 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=REENTRANT_LOCK contention=30 conflict=0.10 requests=3060 violations=0 min=12.9459 p50=22.3390 mean=23.0857 p95=28.8693 p99=30.1667 max=33.6522 overBudget=0.0000 observedConflict=0.0667 failRate=0.0000
+BENCH_SUMMARY strategy=REENTRANT_LOCK contention=30 conflict=0.50 requests=3060 violations=0 min=11.9214 p50=24.5583 mean=27.4540 p95=42.6172 p99=46.5081 max=52.2243 overBudget=0.0000 observedConflict=0.4667 failRate=0.0000
+BENCH_SUMMARY strategy=REENTRANT_LOCK contention=30 conflict=1.00 requests=3060 violations=0 min=6.8348 p50=32.2339 mean=32.0854 p95=52.8087 p99=56.7556 max=72.6852 overBudget=0.0000 observedConflict=0.9667 failRate=0.0000
+BENCH_SUMMARY strategy=REDIS contention=2 conflict=0.00 requests=3000 violations=0 min=9.1644 p50=12.5432 mean=13.0768 p95=17.9434 p99=20.7534 max=39.4916 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=REDIS contention=2 conflict=0.10 requests=3000 violations=0 min=8.8041 p50=12.2180 mean=12.7738 p95=17.0206 p99=19.8324 max=26.2139 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=REDIS contention=2 conflict=0.50 requests=3000 violations=0 min=9.0868 p50=12.4212 mean=13.0131 p95=17.9922 p99=21.0908 max=32.3281 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=REDIS contention=2 conflict=1.00 requests=3000 violations=0 min=8.6451 p50=13.6434 mean=12.9169 p95=16.3835 p99=21.4168 max=32.9559 overBudget=0.0000 observedConflict=0.5000 failRate=0.0000
+BENCH_SUMMARY strategy=REDIS contention=10 conflict=0.00 requests=3000 violations=0 min=11.7008 p50=20.1382 mean=20.4220 p95=25.1420 p99=27.3133 max=31.6019 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=REDIS contention=10 conflict=0.10 requests=3000 violations=0 min=10.6468 p50=20.1574 mean=20.0917 p95=25.0782 p99=26.7157 max=29.0835 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=REDIS contention=10 conflict=0.50 requests=3000 violations=0 min=10.4117 p50=20.8479 mean=23.8189 p95=40.7876 p99=46.8574 max=50.2233 overBudget=0.0000 observedConflict=0.4000 failRate=0.0000
+BENCH_SUMMARY strategy=REDIS contention=10 conflict=1.00 requests=3000 violations=0 min=8.9170 p50=38.1519 mean=37.4482 p95=64.8994 p99=70.4546 max=75.3875 overBudget=0.0000 observedConflict=0.9000 failRate=0.0000
+BENCH_SUMMARY strategy=REDIS contention=30 conflict=0.00 requests=3060 violations=0 min=14.0829 p50=24.4166 mean=24.4006 p95=31.8487 p99=33.3199 max=33.3703 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=REDIS contention=30 conflict=0.10 requests=3060 violations=0 min=14.1256 p50=25.4022 mean=27.4324 p95=51.3634 p99=56.5052 max=68.8843 overBudget=0.0000 observedConflict=0.0667 failRate=0.0000
+BENCH_SUMMARY strategy=REDIS contention=30 conflict=0.50 requests=3060 violations=0 min=13.3895 p50=28.0211 mean=44.2342 p95=101.4627 p99=110.3821 max=128.4085 overBudget=0.0000 observedConflict=0.4667 failRate=0.0000
+BENCH_SUMMARY strategy=REDIS contention=30 conflict=1.00 requests=3060 violations=0 min=9.0583 p50=84.9037 mean=87.9823 p95=166.3199 p99=184.8396 max=195.1451 overBudget=0.0000 observedConflict=0.9667 failRate=0.0000
+BENCH_SUMMARY strategy=PESSIMISTIC contention=2 conflict=0.00 requests=3000 violations=0 min=6.5587 p50=11.8637 mean=12.2728 p95=16.8685 p99=19.8137 max=28.8373 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=PESSIMISTIC contention=2 conflict=0.10 requests=3000 violations=0 min=8.5963 p50=11.9432 mean=12.3958 p95=17.1116 p99=19.9118 max=47.4518 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=PESSIMISTIC contention=2 conflict=0.50 requests=3000 violations=0 min=8.4297 p50=11.8371 mean=12.3781 p95=16.8629 p99=19.0787 max=38.5575 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=PESSIMISTIC contention=2 conflict=1.00 requests=3000 violations=0 min=8.1984 p50=10.8534 mean=11.1824 p95=14.1613 p99=18.2722 max=97.0229 overBudget=0.0000 observedConflict=0.5000 failRate=0.0000
+BENCH_SUMMARY strategy=PESSIMISTIC contention=10 conflict=0.00 requests=3000 violations=0 min=10.8753 p50=20.1167 mean=19.9614 p95=25.2646 p99=26.5667 max=29.4856 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=PESSIMISTIC contention=10 conflict=0.10 requests=3000 violations=0 min=10.7448 p50=20.1754 mean=20.1376 p95=24.3484 p99=28.4883 max=33.1340 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=PESSIMISTIC contention=10 conflict=0.50 requests=3000 violations=0 min=11.4169 p50=19.1165 mean=18.9765 p95=24.1831 p99=26.6881 max=30.5996 overBudget=0.0000 observedConflict=0.4000 failRate=0.0000
+BENCH_SUMMARY strategy=PESSIMISTIC contention=10 conflict=1.00 requests=3000 violations=0 min=9.1105 p50=16.0372 mean=16.1270 p95=21.3778 p99=23.5169 max=28.7493 overBudget=0.0000 observedConflict=0.9000 failRate=0.0000
+BENCH_SUMMARY strategy=PESSIMISTIC contention=30 conflict=0.00 requests=3060 violations=0 min=13.4361 p50=24.3995 mean=24.4994 p95=29.1599 p99=31.0704 max=31.5059 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=PESSIMISTIC contention=30 conflict=0.10 requests=3060 violations=0 min=13.7697 p50=23.9559 mean=24.1681 p95=29.6753 p99=33.8558 max=34.6767 overBudget=0.0000 observedConflict=0.0667 failRate=0.0000
+BENCH_SUMMARY strategy=PESSIMISTIC contention=30 conflict=0.50 requests=3060 violations=0 min=14.2997 p50=26.1614 mean=27.1774 p95=36.8314 p99=40.0693 max=45.0976 overBudget=0.0000 observedConflict=0.4667 failRate=0.0000
+BENCH_SUMMARY strategy=PESSIMISTIC contention=30 conflict=1.00 requests=3060 violations=0 min=10.5994 p50=26.6307 mean=26.6250 p95=38.8675 p99=42.4899 max=47.5535 overBudget=0.0000 observedConflict=0.9667 failRate=0.0000
+BENCH_SUMMARY strategy=OPTIMISTIC contention=2 conflict=0.00 requests=3000 violations=0 min=9.2705 p50=13.0144 mean=13.9335 p95=18.8076 p99=23.1396 max=46.6560 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=OPTIMISTIC contention=2 conflict=0.10 requests=3000 violations=0 min=9.3081 p50=12.7405 mean=14.0387 p95=17.7701 p99=20.9534 max=425.3181 overBudget=0.0020 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=OPTIMISTIC contention=2 conflict=0.50 requests=3000 violations=0 min=9.4431 p50=13.0962 mean=14.8897 p95=18.7907 p99=24.6614 max=707.2000 overBudget=0.0020 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=OPTIMISTIC contention=2 conflict=1.00 requests=3000 violations=0 min=9.1775 p50=18.3926 mean=16.9035 p95=24.5722 p99=26.5108 max=33.1985 overBudget=0.0000 observedConflict=0.5000 failRate=0.0000
+BENCH_SUMMARY strategy=OPTIMISTIC contention=10 conflict=0.00 requests=3000 violations=0 min=11.8280 p50=22.2476 mean=22.1868 p95=27.1526 p99=31.0920 max=32.2404 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=OPTIMISTIC contention=10 conflict=0.10 requests=3000 violations=0 min=12.6799 p50=22.1560 mean=22.6835 p95=28.8589 p99=39.2693 max=73.2229 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=OPTIMISTIC contention=10 conflict=0.50 requests=3000 violations=0 min=11.6816 p50=23.1873 mean=31.9573 p95=65.1198 p99=69.9323 max=78.4985 overBudget=0.0000 observedConflict=0.4000 failRate=0.0000
+BENCH_SUMMARY strategy=OPTIMISTIC contention=10 conflict=1.00 requests=3000 violations=0 min=10.6090 p50=62.9511 mean=54.4713 p95=75.3905 p99=79.8756 max=87.3815 overBudget=0.0000 observedConflict=0.9000 failRate=0.5000
+BENCH_SUMMARY strategy=OPTIMISTIC contention=30 conflict=0.00 requests=3060 violations=0 min=15.6371 p50=26.8790 mean=27.8635 p95=33.1438 p99=64.3992 max=64.5772 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=OPTIMISTIC contention=30 conflict=0.10 requests=3060 violations=0 min=17.9185 p50=28.8925 mean=31.0427 p95=39.4684 p99=52.7031 max=151.2280 overBudget=0.0000 observedConflict=0.0667 failRate=0.0000
+BENCH_SUMMARY strategy=OPTIMISTIC contention=30 conflict=0.50 requests=3060 violations=0 min=14.7187 p50=30.4434 mean=50.7713 p95=91.9727 p99=97.0711 max=100.8694 overBudget=0.0000 observedConflict=0.4667 failRate=0.3333
+BENCH_SUMMARY strategy=OPTIMISTIC contention=30 conflict=1.00 requests=3060 violations=0 min=12.2468 p50=107.1853 mean=100.9133 p95=119.3679 p99=123.7941 max=126.6617 overBudget=0.0000 observedConflict=0.9667 failRate=0.8333
+BENCH_SCORECARD path=C:\Users\PC-220627-03\Desktop\project\task\architecture-thinking\phase2\taskF\alert-kata\evidence\bench\scorecard-20261202-104552.json
+BENCH_GOLDEN cell=c2/r1.0 pessimisticP50=10.853 optimisticP50=18.393 reproduced=true
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2240 s -- in com.thinking.tennis.kata.LockBenchmarkTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  37:21 min
+[INFO] Finished at: 2026-12-02T10:45:59+09:00
+[INFO] ------------------------------------------------------------------------
+EXIT=0

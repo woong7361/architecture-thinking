@@ -145,6 +145,8 @@ Redis 어댑터는 Testcontainers로 Redis를 띄우는 테스트가 `TtlUnderru
 
 조건 하나가 8초에서 16초다. 전략 5 × 경합 3 × 충돌율 4의 60칸을 3회 돌리면 40분에서 50분이다. 작업 시간 축을 더하면 두 배가 되므로 기본값에서 뺐다. 경합 30의 칸은 p50이 220ms라 회차 수를 줄여야 상한 안에 든다.
 
+2026-12-02에 실제로 돌린 전체 격자는 전략 없음을 포함한 72칸을 3회 반복해 37분 21초가 걸렸다. 게이트 세 개를 포함한 값이고, 기록은 `phase2/taskF/alert-kata/evidence/bench/full-grid-run1.log`에 있다. 추정과 같은 자릿수다.
+
 ### 집계
 
 `evidence/summarize-fair-queue.py`가 SUMMARY 줄을 `key=value`로 파싱해 JSON을 만든다. 로그가 UTF-16으로 저장되는 것까지 처리한다. 그대로 가져온다.
