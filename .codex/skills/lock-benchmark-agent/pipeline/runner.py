@@ -40,7 +40,9 @@ from gates.sites import extract_sites, load_rules  # noqa: E402
 from stages.scripts import payload as P  # noqa: E402
 from stages.scripts.llm_client import SANDBOX_READ_ONLY, SANDBOX_WORKSPACE_WRITE, create_client  # noqa: E402
 from stages.scripts.textio import harden_stream, run_command  # noqa: E402
-from validate import check_axis_sync, check_axis_sync_flat, check_scores_in_basis, validate_output  # noqa: E402
+from validate import (  # noqa: E402
+    check_axis_sync, check_axis_sync_flat, check_scores_in_basis, inline_refs, validate_output,
+)
 
 for stream in (sys.stdout, sys.stderr):
     harden_stream(stream)
@@ -199,7 +201,10 @@ def call_stage(client, stage: str, blocks: dict, out_path: Path, raw_path: Path,
         raise RuntimeError(f"{stage} payload 에 허용 표 밖의 키가 있다: {leaked}")
     prompt = P.read_prompt(PROMPTS_DIR / f"{stage}.md")
     body = P.compose(*(P.block(key, value) for key, value in blocks.items()))
-    schema_path = SCHEMAS_DIR / SCHEMA_BY_STAGE[stage]
+    # 모델에는 다른 파일 참조를 풀어 넣은 스키마를 준다. 검증은 원본 스키마로 한다.
+    schema_path = out_path.parent / "_schemas" / SCHEMA_BY_STAGE[stage]
+    if not schema_path.exists():
+        write_json(schema_path, inline_refs(SCHEMA_BY_STAGE[stage]))
 
     last: Exception | None = None
     for attempt in range(1, STAGE_ATTEMPTS + 1):
@@ -224,6 +229,22 @@ def mvn_env(args) -> dict[str, str]:
         key, _, value = item.partition("=")
         env[key] = value
     return env
+
+
+def ensure_bench_core_installed(args, ledger: Ledger) -> None:
+    """대상 사본이 참조하는 bench-core 를 로컬 저장소에 설치한다.
+
+    설치를 빼먹으면 사본은 옛 jar 로 컴파일되고, 생성된 코드가 맞아도 컴파일 게이트에서 떨어진다. 첫 run 에서
+    다섯 후보가 전부 그렇게 떨어졌다. 환경 문제가 산출물의 탈락으로 보이는 일이므로 runner 가 직접 막는다.
+    """
+    if args.skip_install:
+        return
+    mvn = shutil.which(args.mvn) or args.mvn
+    result = run_command([mvn, "-B", "-ntp", "-q", "install", "-DskipTests"], cwd=BENCH_CORE_DIR,
+                         timeout=args.timeout, env=mvn_env(args))
+    ledger.append("bench_core_install", returncode=result.returncode)
+    if result.returncode != 0:
+        raise SystemExit(f"bench-core 설치가 실패했다:\n{result.stdout[-2000:]}\n{result.stderr[-2000:]}")
 
 
 def run_mvn(args, workspace: Path, props: dict[str, str], test_class: str, log_path: Path):
@@ -693,6 +714,7 @@ def main() -> int:
     parser.add_argument("--java-home", default=os.environ.get("JAVA_HOME"))
     parser.add_argument("--mvn", default="mvn")
     parser.add_argument("--env", action="append", help="mvn 에 넘길 환경 변수 KEY=VALUE. 반복 가능")
+    parser.add_argument("--skip-install", action="store_true", help="bench-core 를 로컬 저장소에 설치하는 단계를 건너뛴다")
     parser.add_argument("--dry-run", action="store_true", help="LLM 을 부르지 않고 사본과 payload 만 만들어 본다")
     args = parser.parse_args()
 
@@ -745,6 +767,7 @@ def main() -> int:
         print(f"프로필 {'있음' if profile else '없음. 조건부 권장을 낸다'}")
         return 0
 
+    ensure_bench_core_installed(args, ledger)
     client = create_client(args.provider, project_dir=workspace, timeout_seconds=args.timeout)
 
     merged = stage_discover(args, client, run_dir, workspace, ledger, shared)

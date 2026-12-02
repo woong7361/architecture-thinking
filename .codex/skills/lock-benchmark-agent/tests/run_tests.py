@@ -287,6 +287,20 @@ def main() -> int:
         check("judge: score in a flat basis is a role breach",
               rules_of(check_scores_in_basis({"scope": {"box": 4, "basis": "네 조건이 있어 4점"}})) == ["role_breach"])
 
+        # --- 모델에 주는 스키마. 다른 파일 참조가 남아 있으면 모델은 그 필드를 모른다.
+        from validate import inline_refs  # noqa: E402
+        inlined = inline_refs("fixture_gen_output.schema.json")
+        text_inlined = json.dumps(inlined)
+        check("schema: inlined fixture_gen schema has no cross-file $ref",
+              ".schema.json#" not in text_inlined and "fixture_spec.schema.json" not in text_inlined)
+        check("schema: inlined schema carries the spec's required fields",
+              "candidate_id" in text_inlined and "invariant_check" in text_inlined and "quote" in text_inlined)
+        from jsonschema import Draft202012Validator  # noqa: E402
+        check("schema: inlined schema still accepts the valid gen output",
+              not list(Draft202012Validator(inlined).iter_errors(gen)))
+        check("schema: inlined candidates schema resolves evidence",
+              "quote" in json.dumps(inline_refs("candidates.schema.json")))
+
         # --- 리포트. 가짜 run 폴더를 만들어 다섯 절이 다 나오는지 본다.
         import report as REPORT  # noqa: E402
         run_dir = Path(tmp) / "run"

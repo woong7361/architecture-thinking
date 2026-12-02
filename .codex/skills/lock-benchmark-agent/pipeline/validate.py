@@ -43,6 +43,51 @@ def _validator(name: str) -> Draft202012Validator:
     return Draft202012Validator(schema, resolver=resolver)
 
 
+def inline_refs(schema_name: str) -> dict:
+    """다른 파일을 가리키는 `$ref` 를 그 정의로 바꿔 넣은 스키마를 돌려준다.
+
+    모델에게는 스키마 파일 하나의 본문만 보여 줄 수 있다. 참조가 다른 파일에 있으면 모델은 그 필드를 모른 채
+    쓰고, 실제로 첫 run 의 픽스처 명세가 전부 스키마에서 걸렸다. 검증은 참조를 그대로 두고 원본으로 하고,
+    모델에 주는 사본만 푼다. 같은 파일 안의 `#/$defs/...` 는 모델도 따라갈 수 있으므로 두되, 끌어온 정의의
+    내부 참조는 그 파일의 `$defs` 를 함께 가져와야 하므로 통째로 푼다.
+    """
+    import copy
+
+    cache: dict[str, dict] = {}
+
+    def load(name: str) -> dict:
+        if name not in cache:
+            cache[name] = load_schema(name)
+        return cache[name]
+
+    def pointer(doc: dict, frag: str):
+        node = doc
+        for part in frag.lstrip("#/").split("/"):
+            if part:
+                node = node[part]
+        return node
+
+    def walk(node, current_file: str, external: bool):
+        if isinstance(node, dict):
+            ref = node.get("$ref")
+            if isinstance(ref, str):
+                file_part, _, frag = ref.partition("#")
+                if file_part:
+                    target = copy.deepcopy(pointer(load(file_part), frag) if frag else load(file_part))
+                    target.pop("$schema", None)
+                    return walk(target, file_part, True)
+                if external:
+                    target = copy.deepcopy(pointer(load(current_file), frag))
+                    return walk(target, current_file, True)
+                return node
+            return {key: walk(value, current_file, external) for key, value in node.items()}
+        if isinstance(node, list):
+            return [walk(item, current_file, external) for item in node]
+        return node
+
+    return walk(copy.deepcopy(load(schema_name)), schema_name, False)
+
+
 def validate_output(instance: dict, schema_name: str) -> dict:
     """산출물 하나를 검증한다. 반환은 게이트와 같은 모양이다."""
     validator = _validator(schema_name)
