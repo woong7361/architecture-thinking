@@ -114,12 +114,24 @@ class Ledger:
 
 # ---------------------------------------------------------------- 워크스페이스
 
-def copy_workspace(source: Path, run_dir: Path) -> Path:
-    """대상을 run 폴더 아래로 복사한다. 원본은 읽기만 한다. 이미 복사돼 있으면 그대로 쓴다."""
+def copy_workspace(source: Path, run_dir: Path, exclude: list[str] | None = None) -> Path:
+    """대상을 run 폴더 아래로 복사한다. 원본은 읽기만 한다. 이미 복사돼 있으면 그대로 쓴다.
+
+    `exclude` 는 사본에서 빼는 이름 패턴이다. 같은 자리를 먼저 감싼 사람의 픽스처가 사본에 있으면 생성기가
+    그것을 베끼는 것이 가장 싼 경로가 되므로, 생성 능력을 보려면 그 파일을 가려야 한다. 가린 목록은
+    run 폴더에 남긴다. 가렸다고 선언하고 실제로 남아 있으면 기록이 그만큼 거짓이 된다.
+    """
     target = run_dir / "workspace"
     if target.exists():
         return target
-    shutil.copytree(source, target, ignore=COPY_IGNORE)
+    patterns = ["target", ".git", "node_modules", ".idea", "bench-out", "*.class", "*.log", *(exclude or [])]
+    shutil.copytree(source, target, ignore=shutil.ignore_patterns(*patterns))
+    if exclude:
+        remaining = [p.relative_to(target).as_posix() for p in target.rglob("*")
+                     if any(p.match(pattern) for pattern in exclude)]
+        write_json(run_dir / "blocked-paths.json", {"patterns": exclude, "still_present": remaining})
+        if remaining:
+            raise SystemExit(f"가린다고 한 파일이 사본에 남아 있다: {remaining}")
     return target
 
 
@@ -768,6 +780,8 @@ def main() -> int:
     parser.add_argument("--mvn", default="mvn")
     parser.add_argument("--env", action="append", help="mvn 에 넘길 환경 변수 KEY=VALUE. 반복 가능")
     parser.add_argument("--skip-install", action="store_true", help="bench-core 를 로컬 저장소에 설치하는 단계를 건너뛴다")
+    parser.add_argument("--exclude", action="append",
+                        help="사본에서 뺄 파일·폴더 이름 패턴. 반복 가능. 예: --exclude AlertKataFixture.java --exclude bench")
     parser.add_argument("--dry-run", action="store_true", help="LLM 을 부르지 않고 사본과 payload 만 만들어 본다")
     args = parser.parse_args()
 
@@ -793,7 +807,9 @@ def main() -> int:
     if args.budget_ms is None and profile and profile.get("latency_budget_ms"):
         args.budget_ms = int(profile["latency_budget_ms"])
 
-    workspace = copy_workspace(source, run_dir)
+    workspace = copy_workspace(source, run_dir, args.exclude)
+    if args.exclude:
+        ledger.append("workspace", action="excluded", patterns=args.exclude)
     if ensure_bench_dependency(workspace / "pom.xml"):
         ledger.append("workspace", action="bench_dependency_added", path=str(workspace / "pom.xml"))
     shared = {
