@@ -1,0 +1,78 @@
+```json
+{
+  "spec": {
+    "candidate_id": "cand-05",
+    "target": {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+      "method": "subscribe",
+      "lines": [14, 19]
+    },
+    "resource": "alert_subscriptions 에서 user_id, court_id, play_date, time_slot 이 같고 status 가 WATCHING 인 행 집합. 같은 사용자 행의 version 선점이 이 구간을 지키는 자리다.",
+    "lock_key": "불변식의 식별 열 네 개를 이어 만든다. user_id, court_id, play_date, time_slot 을 구분자로 이은 문자열이고 keyIndex 가 user_id 를 바꾼다. 대상의 AlertLockKey 는 user_id 를 담지 않아 이 불변식보다 넓고 version 선점은 user_id 하나만 쥐므로 역시 넓어 둘 다 가져다 쓰지 않는다.",
+    "invariant": "한 사용자가 한 코트의 한 날짜, 한 시간대에 대해 보유하는 알림 신청은 많아야 하나다. 같은 조건으로 다시 신청하면 새 신청을 만들지 않고 이미 지켜보고 있는 신청을 그대로 쓴다.",
+    "invariant_check": "회차가 끝난 뒤 alert_subscriptions 에서 status 가 WATCHING 인 행을 user_id, court_id, play_date, time_slot 으로 묶어 행이 둘 이상인 묶음만 남기는 쿼리 하나를 돌린다. 묶음마다 행 수에서 1 을 뺀 값을 더해 위반 건수로 돌려주고, 첫 묶음의 사용자와 조건을 detail 에 담는다.",
+    "key_index_changes": "user_id",
+    "evidence": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [16, 17],
+        "quote": "        return repository.findActive(command)\n                .orElseGet(() -> repository.save(new AlertSubscription(command)))"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [19, 21],
+        "quote": "                where a.userId = :userId and a.courtId = :courtId\n                  and a.playDate = :playDate and a.timeSlot = :timeSlot\n                  and a.status = :status"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+        "lines": [17, 18],
+        "quote": "        long version = repository.currentUserVersion(command.userId());\n        if (!repository.advanceUserVersion(command.userId(), version)) {"
+      }
+    ],
+    "out_of_scope": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+        "lines": [15, 24],
+        "reason": "같은 WATCHING 행 집합에 신청을 넣지만 version 선점을 앞에 둔 별도 입구다. 선점 자체가 낙관적 락이어서 전략 없음 행의 기준이 될 수 없으므로 invoke 가 아니라 낙관적 락 변형으로 호출한다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticAlertService.java",
+        "lines": [37, 63],
+        "reason": "같은 행 집합에 닿지만 version 선점 입구를 재시도로 감싸는 바깥 층이다. 재시도 정책만 이 빈에서 가져다 쓰고 호출 경로는 변형 쪽에 둔다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+        "lines": [14, 20],
+        "reason": "같은 행 집합에 신청을 넣지만 사용자 행을 FOR UPDATE 로 먼저 쥐는 별도 입구다. 비관적 락 변형으로만 호출한다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+        "lines": [22, 54],
+        "reason": "invoke 가 부르는 입구를 Redis 락으로 감싸 같은 행 집합에 닿는다. 락 키를 AlertLockKey 로 만들어 불변식의 식별 열보다 넓고, 호출 결과가 획득 실패와 리스 부족 같은 상태로 갈라져 임계 구역 호출 한 번과 맞지 않는다."
+      }
+    ],
+    "instances_assumed": 1
+  },
+  "files": [
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/VersionGuardedSubscribeFixture.java",
+      "role": "fixture"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/VersionGuardedSubscribeBenchTest.java",
+      "role": "test"
+    }
+  ],
+  "test_class": "VersionGuardedSubscribeBenchTest"
+}
+```
+
+`compile` 위반은 내 두 파일 안에서 닫을 수 없어 파일을 고치지 않았다. 근거는 세 가지다.
+
+- 깨진 심볼은 `com.thinking.bench.BenchHarness` 하나뿐이다. 같은 파일들이 쓰는 `BenchmarkFixture`, `Entry`, `InvariantResult`, `Strategy`, `VariantInvoker`, `LockAdapter`, 어댑터 넷, 그리고 `GridConfig`·`GridRunner`·`RedGates`·`KeyPlan`·`CellResult`·`Json` 은 모두 해석된다. 설치된 `bench-core:0.1.0` 에 `BenchHarness` 만 없다는 뜻이고, 그 이름은 `FIXTURE_CONTRACT_JSON` 의 `entry_point` 가 지정한 것이다. `pom.xml:52` 의 주석대로 bench-core 는 손으로 `mvn install` 해야 쓰이므로, 로컬 저장소 사본이 소스보다 오래됐을 가능성이 높다.
+- 같은 심볼을 `src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:6,173` 도 쓴다. 이 파일은 `WORKSPACE_JSON.test_files` 에 있는 기존 테스트라 고칠 수 없다. maven 은 테스트 소스를 한꺼번에 컴파일하므로, 내 파일에서 `BenchHarness` 를 떼도 모듈 컴파일은 같은 이유로 그대로 깨진다.
+- 저수준 API 로 바꿔 쓰는 길은 `GridConfig` 를 만드는 방법을 알아야 하는데, 워크스페이스 안에 그 생성 지점이 없다. 기존 테스트도 `BenchHarness.configFromSystemProperties()` 로만 얻는다.
+
+확인하려던 bench-core 소스는 `.codex/skills/lock-benchmark-agent/bench-core` 에 있어 작업 디렉터리 밖이고, 읽기 권한이 거부됐다. 이 세션에는 셸 도구도 없어 `mvn install` 이나 컴파일 확인을 직접 돌리지 못했다. 게이트를 다시 돌리기 전에 bench-core 를 설치해 `BenchHarness` 가 실제로 있는지 확인해야 한다. 없다면 계약의 `entry_point` 와 기존 테스트 쪽을 함께 고쳐야 하고, 그 자리는 내 파일 밖이다.
+
+명세 좌표와 인용은 다시 열어 대조했다. `AlertService.java:16-17`, `AlertRepository.java:19-21`, `OptimisticSubscriptionAttempt.java:17-18` 모두 파일의 문자열과 같다.

@@ -1,0 +1,103 @@
+{
+  "candidate_id": "cand-02",
+  "status": "FIXTURE_FAILED",
+  "iteration": 3,
+  "spec": {
+    "candidate_id": "cand-02",
+    "target": {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+      "method": "subscribe",
+      "lines": [
+        14,
+        19
+      ]
+    },
+    "resource": "alert_subscriptions 행 가운데 user_id, court_id, play_date, time_slot 이 한 요청의 값과 같고 status 가 WATCHING 인 행 집합",
+    "lock_key": "요청의 user_id, court_id, play_date, time_slot 네 값을 수직선으로 이은 문자열. 불변식이 쓰는 식별 열 조합과 같은 넓이다. 대상의 AlertLockKey 는 user_id 를 빼고 만들어 이보다 넓으므로 가져다 쓰지 않는다.",
+    "invariant": "한 사용자가 같은 코트의 같은 날짜, 같은 시간대에 대해 가지는 진행 중 알림 신청은 많아야 하나다. 이미 진행 중인 신청이 있으면 새 신청을 만들지 않고 그것을 돌려준다.",
+    "invariant_check": "check()는 status가 WATCHING인 alert_subscriptions 행을 user_id, court_id, play_date, time_slot으로 묶어 건수가 2 이상인 묶음만 골라, 각 묶음의 건수에서 1을 뺀 값을 모두 더해 위반 건수로 돌려준다. 위반이 있으면 첫 묶음의 사용자와 행 수를 detail에 적는다.",
+    "key_index_changes": "user_id. court_id와 play_date와 time_slot은 고정이므로 keyIndex가 다르면 식별 열 조합이 달라 서로 다른 행 집합을 건드린다. reset()은 keyIndex 0부터 255까지에 해당하는 kata_users 행 256개를 미리 넣어 외래 키 선행 데이터를 채운다.",
+    "evidence": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [
+          16,
+          18
+        ],
+        "quote": "        return repository.findActive(command)\n                .orElseGet(() -> repository.save(new AlertSubscription(command)))\n                .id();"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          19,
+          21
+        ],
+        "quote": "                where a.userId = :userId and a.courtId = :courtId\n                  and a.playDate = :playDate and a.timeSlot = :timeSlot\n                  and a.status = :status"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          57,
+          57
+        ],
+        "quote": "        entityManager.persist(subscription);"
+      }
+    ],
+    "out_of_scope": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+        "lines": [
+          14,
+          20
+        ],
+        "reason": "같은 WATCHING 행 집합에 쓰지만 데이터 접근 코드가 바뀐 변형이므로 variant(PESSIMISTIC)로만 불린다. invoke 경로에는 들어가지 않는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+        "lines": [
+          15,
+          24
+        ],
+        "reason": "같은 WATCHING 행 집합에 쓰지만 사용자 version 열로 충돌을 가리는 변형이므로 variant(OPTIMISTIC)로만 불린다. invoke 경로에는 들어가지 않는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+        "lines": [
+          22,
+          54
+        ],
+        "reason": "AlertService.subscribe를 Redis 스핀 락으로 감싸 같은 행 집합에 닿지만, 빈이 아니라 테스트가 직접 조립하는 객체이고 그 락 키는 user_id가 없어 불변식의 식별 열보다 넓다. 분산 락 칸은 벤치마크의 REDIS 어댑터가 덮는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+        "lines": [
+          15,
+          21
+        ],
+        "reason": "신청을 입력으로 받지만 두 락을 순서대로 잡는 경로만 돌리고 alert_subscriptions 행을 읽거나 쓰지 않는다."
+      }
+    ],
+    "instances_assumed": 1
+  },
+  "files": [
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/AlertSubscribeBenchFixture.java",
+      "role": "fixture"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/AlertSubscribeBenchTest.java",
+      "role": "test"
+    }
+  ],
+  "test_class": "AlertSubscribeBenchTest",
+  "violations": [
+    {
+      "rule": "compile",
+      "point": "cand-02",
+      "where": "AlertSubscribeBenchTest",
+      "detail": "게이트 JSON 이 나오지 않았다. 로그 꼬리:\n[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/DispatchOrderBenchmarkTest.java:[128,9] cannot find symbol\n  symbol:   variable BenchHarness\n  location: class com.thinking.tennis.kata.DispatchOrderBenchmarkTest\n[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[173,16] cannot find symbol\n  symbol:   variable BenchHarness\n  location: class com.thinking.tennis.kata.LockBenchmarkTest\n[INFO] 6 errors \n[INFO] -------------------------------------------------------------\n[INFO] ------------------------------------------------------------------------\n[INFO] BUILD FAILURE\n[INFO] ------------------------------------------------------------------------\n[INFO] Total time:  1.875 s\n[INFO] Finished at: 2026-12-02T11:16:12+09:00\n[INFO] ------------------------------------------------------------------------\n[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.14.1:testCompile (default-testCompile) on project alert-kata: Compilation failure: Compilation failure: \n[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/AlertSubscribeBenchTest.java:[3,26] cannot find symbol\n[ERROR]   symbol:   class BenchHarness\n[ERROR]   location: package com.thinking.bench\n[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/DispatchOrderBenchmarkTest.java:[3,26] cannot find symbol\n[ERROR]   symbol:   class BenchHarness\n[ERROR]   location: package com.thinking.bench\n[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[6,26] cannot find symbol\n[ERROR]   symbol:   class BenchHarness\n[ERROR]   location: package com.thinking.bench\n[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/AlertSubscribeBenchTest.java:[114,9] cannot find symbol\n[ERROR]   symbol:   variable BenchHarness\n[ERROR]   location: class com.thinking.tennis.kata.AlertSubscribeBenchTest\n[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/DispatchOrderBenchmarkTest.java:[128,9] cannot find symbol\n[ERROR]   symbol:   variable BenchHarness\n[ERROR]   location: class com.thinking.tennis.kata.DispatchOrderBenchmarkTest\n[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[173,16] cannot find symbol\n[ERROR]   symbol:   variable BenchHarness\n[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest\n[ERROR] -> [Help 1]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",
+      "verdict": "violation"
+    }
+  ],
+  "weak": []
+}

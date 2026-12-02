@@ -1,0 +1,98 @@
+{
+  "spec": {
+    "candidate_id": "cand-04",
+    "target": {
+      "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+      "method": "subscribe",
+      "lines": [
+        22,
+        54
+      ]
+    },
+    "resource": "alert_subscriptions 에서 status 가 WATCHING 인 행 가운데 user_id 와 court_id 와 play_date 와 time_slot 이 같은 행 집합. 대상은 이 집합의 조회와 삽입을 Redis 키 lock:alert:court{courtId}:{playDate}:{timeSlot} 으로 감싸지만 그 키에는 user_id 가 없어 자원보다 넓다.",
+    "lock_key": "픽스처의 key 는 user_id|court_id|play_date|time_slot 을 이어 붙인 문자열이고 자원을 가르는 열 전부를 담는다. 코트와 날짜와 시간대는 고정이므로 keyIndex 가 다르면 user_id 가 달라 다른 키가 되고, 같으면 같은 키가 된다. 대상 코드의 키 생성은 user_id 를 빼므로 어댑터는 그 키를 쓰지 않는다.",
+    "invariant": "한 사용자가 같은 코트의 같은 날짜, 같은 시간대에 대해 보유하는 감시 중 알림 신청은 하나다.",
+    "invariant_check": "status 가 WATCHING 인 alert_subscriptions 행을 user_id, court_id, play_date, time_slot 으로 묶어 건수가 2 이상인 묶음만 남기고, 묶음마다 건수에서 1 을 뺀 값을 모두 더해 위반 수로 낸다. 위반이 있으면 첫 묶음의 사용자와 코트와 시간대와 건수를 detail 에 적는다.",
+    "key_index_changes": "user_id",
+    "instances_assumed": 1,
+    "evidence": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+        "lines": [
+          23,
+          23
+        ],
+        "quote": "String key = AlertLockKey.of(command);"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+        "lines": [
+          41,
+          41
+        ],
+        "quote": "long subscriptionId = inner.subscribe(command);"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertLockKey.java",
+        "lines": [
+          8,
+          8
+        ],
+        "quote": "return \"lock:alert:court\" + command.courtId() + \":\" + command.playDate() + \":\" + command.timeSlot();"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [
+          17,
+          17
+        ],
+        "quote": ".orElseGet(() -> repository.save(new AlertSubscription(command)))"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          19,
+          19
+        ],
+        "quote": "where a.userId = :userId and a.courtId = :courtId"
+      }
+    ],
+    "out_of_scope": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+        "lines": [
+          14,
+          20
+        ],
+        "reason": "같은 WATCHING 행을 조회하고 삽입하지만 Redis 락을 거치지 않고 사용자 행의 쓰기 락으로만 동기화한다. 픽스처의 invoke 는 DistributedAlertService 만 부르고 이 구간은 variant(PESSIMISTIC) 으로만 닿는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+        "lines": [
+          15,
+          24
+        ],
+        "reason": "같은 WATCHING 행을 조회하고 삽입하지만 사용자 행의 version 비교로만 동기화하고 Redis 락을 거치지 않는다. 픽스처의 invoke 밖이고 variant(OPTIMISTIC) 으로만 닿는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [
+          14,
+          19
+        ],
+        "reason": "공개된 서비스 메서드여서 DistributedAlertService 를 거치지 않는 호출자도 같은 행을 쓸 수 있다. invoke 는 이 구간을 Redis 락 안에서만 부르므로 락 없이 직접 부르는 자리는 측정 밖이다."
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/DistributedAlertBenchFixture.java",
+      "role": "fixture"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/DistributedAlertBenchmarkTest.java",
+      "role": "test"
+    }
+  ],
+  "test_class": "DistributedAlertBenchmarkTest"
+}

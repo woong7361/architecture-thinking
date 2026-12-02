@@ -1,0 +1,126 @@
+{
+  "spec": {
+    "invariant": "한 사용자가 같은 코트의 같은 날짜, 같은 시간대에 대해 보유하는 감시 중 알림 신청은 하나다.",
+    "invariant_check": "status 가 WATCHING 인 alert_subscriptions 행을 (user_id, court_id, play_date, time_slot) 으로 묶어 건수가 2 이상인 묶음만 남기고, 묶음마다 건수에서 1 을 뺀 값을 모두 더해 위반 수로 낸다. 위반이 있으면 첫 묶음의 사용자와 코트와 시간대와 건수를 detail 에 적는다.",
+    "key_index_changes": "user_id",
+    "instances_assumed": 1,
+    "evidence": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+        "lines": [
+          23,
+          23
+        ],
+        "quote": "String key = AlertLockKey.of(command);"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+        "lines": [
+          25,
+          25
+        ],
+        "quote": "Optional<LockToken> acquired = acquireWait.isZero() ? lock.tryAcquire(key) : lock.acquire(key, acquireWait);"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+        "lines": [
+          41,
+          41
+        ],
+        "quote": "long subscriptionId = inner.subscribe(command);"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertLockKey.java",
+        "lines": [
+          8,
+          8
+        ],
+        "quote": "return \"lock:alert:court\" + command.courtId() + \":\" + command.playDate() + \":\" + command.timeSlot();"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/RedisSpinLock.java",
+        "lines": [
+          58,
+          58
+        ],
+        "quote": "String stored = commands.set(key, token, SetArgs.Builder.nx().px(lease.toMillis()));"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [
+          16,
+          17
+        ],
+        "quote": "return repository.findActive(command)"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [
+          17,
+          17
+        ],
+        "quote": ".orElseGet(() -> repository.save(new AlertSubscription(command)))"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          19,
+          19
+        ],
+        "quote": "where a.userId = :userId and a.courtId = :courtId"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          20,
+          20
+        ],
+        "quote": "and a.playDate = :playDate and a.timeSlot = :timeSlot"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          28,
+          28
+        ],
+        "quote": ".setParameter(\"status\", AlertSubscription.WATCHING)"
+      },
+      {
+        "path": "src/test/resources/schema.sql",
+        "lines": [
+          14,
+          14
+        ],
+        "quote": "CONSTRAINT fk_alert_user FOREIGN KEY (user_id) REFERENCES kata_users(id),"
+      }
+    ],
+    "out_of_scope": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+        "method": "subscribe",
+        "reason": "같은 WATCHING 행을 조회하고 삽입하지만 Redis 락을 거치지 않는다. 픽스처의 invoke 는 DistributedAlertService 만 부르고 이 경로는 variant(PESSIMISTIC) 으로만 닿는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+        "method": "subscribe",
+        "reason": "같은 WATCHING 행을 조회하고 삽입하지만 사용자 행의 version 비교로만 동기화하고 Redis 락을 거치지 않는다. 픽스처의 invoke 밖이고 variant(OPTIMISTIC) 으로만 닿는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "method": "subscribe",
+        "reason": "공개된 @Service 메서드여서 DistributedAlertService 를 거치지 않는 호출자도 같은 행을 쓸 수 있다. invoke 는 이 메서드를 Redis 락 안에서만 부르므로 락 없이 직접 부르는 자리는 측정 밖이다."
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/DistributedAlertBenchFixture.java",
+      "role": "fixture"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/DistributedAlertBenchmarkTest.java",
+      "role": "test"
+    }
+  ],
+  "test_class": "DistributedAlertBenchmarkTest"
+}

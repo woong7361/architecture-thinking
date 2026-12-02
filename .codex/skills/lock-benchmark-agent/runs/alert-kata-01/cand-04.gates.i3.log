@@ -1,0 +1,104 @@
+$ C:\apache-maven-3.9.12\bin\mvn.CMD -B -ntp -Dbench=true -Dbench.mode=gates -Dbench.out=C:\Users\PC-220627-03\Desktop\project\task\architecture-thinking\.codex\skills\lock-benchmark-agent\runs\alert-kata-01\cand-04.gates.i3.json -Dbench.contentions=2,10 -Dbench.minRequests=300 -Dtest=DistributedAlertBenchmarkTest -Dsurefire.failIfNoSpecifiedTests=false test
+
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------------< com.thinking:alert-kata >-----------------------
+[INFO] Building alert-kata 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ alert-kata ---
+[INFO] skip non existing resourceDirectory C:\Users\PC-220627-03\Desktop\project\task\architecture-thinking\.codex\skills\lock-benchmark-agent\runs\alert-kata-01\workspace\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\PC-220627-03\Desktop\project\task\architecture-thinking\.codex\skills\lock-benchmark-agent\runs\alert-kata-01\workspace\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ alert-kata ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ alert-kata ---
+[INFO] Copying 2 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ alert-kata ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 25 source files with javac [debug parameters release 25] to target\test-classes
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/AlertSubscribeBenchTest.java:[3,26] cannot find symbol
+  symbol:   class BenchHarness
+  location: package com.thinking.bench
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/AvailabilityRefreshBenchTest.java:[5,26] cannot find symbol
+  symbol:   class BenchHarness
+  location: package com.thinking.bench
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/DispatchOrderBenchmarkTest.java:[3,26] cannot find symbol
+  symbol:   class BenchHarness
+  location: package com.thinking.bench
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/DistributedAlertBenchmarkTest.java:[3,26] cannot find symbol
+  symbol:   class BenchHarness
+  location: package com.thinking.bench
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[6,26] cannot find symbol
+  symbol:   class BenchHarness
+  location: package com.thinking.bench
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/AlertSubscribeBenchTest.java:[114,9] cannot find symbol
+  symbol:   variable BenchHarness
+  location: class com.thinking.tennis.kata.AlertSubscribeBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/AvailabilityRefreshBenchTest.java:[118,9] cannot find symbol
+  symbol:   variable BenchHarness
+  location: class com.thinking.tennis.kata.AvailabilityRefreshBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/DispatchOrderBenchmarkTest.java:[128,9] cannot find symbol
+  symbol:   variable BenchHarness
+  location: class com.thinking.tennis.kata.DispatchOrderBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/DistributedAlertBenchmarkTest.java:[122,9] cannot find symbol
+  symbol:   variable BenchHarness
+  location: class com.thinking.tennis.kata.DistributedAlertBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[173,16] cannot find symbol
+  symbol:   variable BenchHarness
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[INFO] 10 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.866 s
+[INFO] Finished at: 2026-12-02T11:44:13+09:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.14.1:testCompile (default-testCompile) on project alert-kata: Compilation failure: Compilation failure: 
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/AlertSubscribeBenchTest.java:[3,26] cannot find symbol
+[ERROR]   symbol:   class BenchHarness
+[ERROR]   location: package com.thinking.bench
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/AvailabilityRefreshBenchTest.java:[5,26] cannot find symbol
+[ERROR]   symbol:   class BenchHarness
+[ERROR]   location: package com.thinking.bench
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/DispatchOrderBenchmarkTest.java:[3,26] cannot find symbol
+[ERROR]   symbol:   class BenchHarness
+[ERROR]   location: package com.thinking.bench
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/DistributedAlertBenchmarkTest.java:[3,26] cannot find symbol
+[ERROR]   symbol:   class BenchHarness
+[ERROR]   location: package com.thinking.bench
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[6,26] cannot find symbol
+[ERROR]   symbol:   class BenchHarness
+[ERROR]   location: package com.thinking.bench
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/AlertSubscribeBenchTest.java:[114,9] cannot find symbol
+[ERROR]   symbol:   variable BenchHarness
+[ERROR]   location: class com.thinking.tennis.kata.AlertSubscribeBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/AvailabilityRefreshBenchTest.java:[118,9] cannot find symbol
+[ERROR]   symbol:   variable BenchHarness
+[ERROR]   location: class com.thinking.tennis.kata.AvailabilityRefreshBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/DispatchOrderBenchmarkTest.java:[128,9] cannot find symbol
+[ERROR]   symbol:   variable BenchHarness
+[ERROR]   location: class com.thinking.tennis.kata.DispatchOrderBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/DistributedAlertBenchmarkTest.java:[122,9] cannot find symbol
+[ERROR]   symbol:   variable BenchHarness
+[ERROR]   location: class com.thinking.tennis.kata.DistributedAlertBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/alert-kata-01/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[173,16] cannot find symbol
+[ERROR]   symbol:   variable BenchHarness
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+
+--- stderr
+
