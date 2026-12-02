@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "id": "cand-01",
+      "axes": {
+        "invariant_meaning": {
+          "box": 1,
+          "basis": "불변식은 \"한 코트·날짜·시간대에서 발송 한 건은 발송 공지 번호 하나를 차지한다\"인데, evidence 다섯 좌표는 모두 다른 것을 말한다. AlertDispatchService.java:16-18·20 은 LockRequest.alert/availability 선언과 facade.inOrder 호출, OrderedLockFacade.java:22-24 는 중복 제거와 GLOBAL_ORDER 정렬, AvailabilityRefreshService.java:18-19 는 반대 순서 선언, AlertLockKey.java:8 은 키 문자열 조립이다. 어느 좌표도 공지 번호를 한 발송이 하나씩 차지한다는 규칙을 적지 않는다. 'notice' 또는 '공지'를 workspace src 전체에서 찾으면 DispatchOrderBenchFixture.java 한 파일만 나오고, 운영 코드의 임계 구역 작업은 steps.afterBothLocked() 라는 주입 지점이어서 번호를 다루는 코드가 없다. 번호 겹침은 픽스처가 만든 bench_dispatch_notice 의 상태이고, 그 규칙을 약속하는 코드·주석·테스트·문서 좌표가 evidence 에 없는 지점에서 멈췄다."
+        },
+        "boundary": {
+          "box": 1,
+          "basis": "좌표 목록 5개를 하나씩 본다. AlertService.java:14-19(subscribe → findActive/save), PessimisticAlertService.java:14-20(lockUserForUpdate 뒤 findActive/save), OptimisticSubscriptionAttempt.java:15-24(currentUserVersion/advanceUserVersion 뒤 findActive/save), AlertRepository.java:16-31(findActive), AlertRepository.java:56-59(save). 픽스처의 invoke 는 refresh.refresh 또는 dispatch.dispatch 만 부르고, 그 아래는 OrderedLockFacade 와 steps 훅의 takeNextNotice(bench_dispatch_notice 직접 JDBC)로만 이어져 다섯 좌표 어느 것도 호출되지 않는다. SPEC_JSON.out_of_scope 에 적힌 것은 DistributedAlertService.java:23-25 와 LockPaths.java:11-14 두 개뿐이어서 위 다섯 좌표는 이유가 적혀 있지 않다. 설명되지 않은 지점이 5개로 3개 이상 조건에서 멈췄다."
+        },
+        "key_scope": {
+          "box": 3,
+          "basis": "불변식의 식별 열은 check() 의 GROUP BY court_id, play_date, time_slot, notice_no 에서 자원을 가리키는 court_id·play_date·time_slot 이고, 픽스처 key(Call) 가 courtId + \":\" + playDate + \":\" + timeSlot 을 돌려주므로 식별 열이 모두 들어 있다. 명세 lock_key 도 court_id + play_date + time_slot 으로 같고 AlertLockKey.java:8 의 키 문자열과 일치한다. 함께 보유하는 lock:availability:court{courtId}:{playDate} 는 시간대를 빼서 불변식보다 넓지만, 명세 resource 가 그 키 문자열과 두 키를 함께 잡는 이유, 갱신 경로가 반대 순서로 집는다는 사실까지 적어 두어 적혀 있지 않음에 해당하지 않는다. 4 칸 조건에서 멈췄다. 명세 key_index_changes 는 court_id 한 열이고 request 는 FIRST_COURT + keyIndex 만 바꾸며 PLAY_DATE·TIME_SLOT 은 상수로 고정하므로, keyIndex 가 바꾸는 열이 키의 식별 열 세 개와 같지 않다."
+        }
+      },
+      "unreadable": []
+    }
+  ]
+}

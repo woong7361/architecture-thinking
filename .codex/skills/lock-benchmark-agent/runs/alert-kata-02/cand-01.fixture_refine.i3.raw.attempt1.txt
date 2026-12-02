@@ -1,0 +1,138 @@
+```json
+{
+  "spec": {
+    "candidate_id": "cand-01",
+    "target": {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+      "method": "dispatch",
+      "lines": [15, 21]
+    },
+    "resource": "alert_subscriptions 에서 (user_id, court_id, play_date, time_slot, status=WATCHING)인 행 집합. 이 행을 읽고 쓰는 SQL 은 AlertRepository 의 findActive 와 save 뿐이고, 그 둘을 직접 부르는 자리는 AlertService.subscribe 와 PessimisticAlertService.subscribe 와 OptimisticSubscriptionAttempt.subscribe 세 곳이다. 이 회차의 invoke 는 그 가운데 AlertService.subscribe 에만 닿으며, 발송 경로와 갱신 경로를 호출마다 번갈아 부른다. 발송 경로는 lock:alert:court{courtId}:{playDate}:{timeSlot} 와 lock:availability:court{courtId}:{playDate} 두 키를 한 목록으로 선언해 함께 보유한 구간에서 그 행을 만들고, 갱신 경로는 같은 두 키를 반대 순서로 집어 같은 구간에서 같은 행을 만든다. 나머지 두 자리와 AlertService.subscribe 를 감싸는 다른 운영 코드, 그리고 같은 표를 쓰는 다른 테스트는 out_of_scope 에 적었다.",
+    "lock_key": "불변식의 식별 열은 user_id + court_id + play_date + time_slot 네 개다. 실제로 잠기는 키는 이보다 넓다. 대상이 스스로 잡는 신청락은 court_id + play_date + time_slot 이라 user_id 가 없고, 빈자리락은 court_id + play_date 라 time_slot 까지 없다. 어댑터가 잠그는 key(request) 도 court_id 하나로 두어 그 넓이에 맞췄다. 넓게 두는 이유는 두 가지다. 대상이 이미 코트·날짜 하나에 하나인 빈자리락을 쥐고 있어 어댑터 키를 좁혀도 그 직렬화가 되돌려지지 않고, keyIndex 가 바꾸는 열만 키에 들어가야 격자의 충돌률이 실제 키 분할과 같아진다. 이 넓이가 함께 직렬화하는 무관 요청은 같은 코트·날짜의 다른 시간대를 다루는 호출, 곧 불변식 범위가 서로 다른 CALLS_PER_SLOT 묶음끼리다. 회차의 모든 호출은 사용자 한 명을 쓰므로 user_id 가 빠진 넓이가 이 무대에서 더 직렬화하는 요청은 없다.",
+    "invariant": "한 사용자는 한 코트·날짜·시간대에 대기 중인 알림 신청을 하나만 갖는다. 끝난 신청은 이 셈에 들어가지 않으므로 같은 자리에 끝난 신청이 여러 건 남아 있어도 위반이 아니다.",
+    "invariant_check": "check() 는 alert_subscriptions 에서 status = 'WATCHING' 인 행만 골라 (user_id, court_id, play_date, time_slot) 로 묶고, COUNT(*) > 1 인 묶음마다 COUNT(*) - 1 을 위반 건수로 더한다. 끝난 신청은 status 조건에서 빠진다. 임계 구역의 작업은 AlertService.subscribe 이고, 기존 신청 조회와 저장 사이가 보호받지 못하면 겹쳐 들어온 두 호출이 서로의 저장을 보지 못해 같은 자리에 두 건이 남는다. 한 자리는 한 건이 남으면 그 뒤 호출이 조회로 끝나므로, request 는 seq 를 16건씩 묶어 다음 시간대로 넘겨 회차 안에 비어 있는 자리가 계속 나오게 한다.",
+    "key_index_changes": "court_id. 키의 식별 열도 court_id 하나이고 둘이 일치한다. request 는 keyIndex 로 court_id 만 바꾸고 user_id 와 play_date 는 회차 내내 상수이며, time_slot 은 seq 로만 바뀌므로 key(request) 에 넣지 않았다. 코드에서는 AlertLockKey.of 가 court_id 를 신청락 키 문자열에 넣고 AvailabilityLockKey.of 가 같은 열을 빈자리락 키에 넣으므로, 코트가 다르면 대상이 잡는 두 키와 어댑터 키가 모두 달라진다.",
+    "evidence": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+        "lines": [16, 18],
+        "quote": "        LockRequest alert = LockRequest.alert(subscription);\n        LockRequest availability =\n                LockRequest.availability(subscription.courtId(), subscription.playDate());"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java",
+        "lines": [18, 19],
+        "quote": "        LockRequest availability = LockRequest.availability(courtId, playDate);\n        LockRequest alert = LockRequest.alert(new SubscribeCommand(0L, courtId, playDate, foundTimeSlot));"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertLockKey.java",
+        "lines": [7, 8],
+        "quote": "    public static String of(SubscribeCommand command) {\n        return \"lock:alert:court\" + command.courtId() + \":\" + command.playDate() + \":\" + command.timeSlot();"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [16, 18],
+        "quote": "        return repository.findActive(command)\n                .orElseGet(() -> repository.save(new AlertSubscription(command)))\n                .id();"
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/AlertSubscriptionTest.java",
+        "lines": [102, 106],
+        "quote": "    void sequentialDuplicateReturnsTheExistingSubscription() {\n        long first = service.subscribe(SAME_REQUEST);\n        long second = service.subscribe(SAME_REQUEST);\n        assertEquals(first, second);\n        assertEquals(1, activeCount(SAME_REQUEST));"
+      }
+    ],
+    "out_of_scope": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+        "lines": [15, 19],
+        "reason": "findActive 와 save 를 같은 순서로 부르지만 사용자 행 잠금을 먼저 잡는 다른 전략이고, 이 픽스처의 invoke 가 부르지 않는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+        "lines": [16, 23],
+        "reason": "findActive 와 save 를 같은 순서로 부르지만 사용자 버전 비교로 충돌을 가리는 다른 전략이고, 이 픽스처의 invoke 가 부르지 않는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticAlertService.java",
+        "lines": [37, 43],
+        "reason": "낙관 시도를 재시도로 감싸는 자리다. 표에 닿는 호출은 감싼 시도의 것뿐이고, 이 픽스처의 invoke 가 이 재시도를 부르지 않는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+        "lines": [22, 41],
+        "reason": "같은 신청락 키로 AlertService.subscribe 를 감싸지만 빈자리락은 잡지 않는 단일 락 경로이고, 이 픽스처의 invoke 가 부르지 않는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/LockPaths.java",
+        "lines": [11, 41],
+        "reason": "두 키를 차례로 잡는 같은 절차이고 같은 두 키를 넘길 수 있지만, 발송 경로와 갱신 경로는 창구를 통해서만 잡으므로 이 함수를 부르는 운영 코드가 없다."
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/AlertKataFixture.java",
+        "lines": [62, 119],
+        "reason": "같은 행 집합을 지우고 세 전략으로 subscribe 를 부르는 다른 벤치마크 픽스처다. 카타의 테스트 클래스는 각자 컨테이너를 띄우므로 이 회차의 행에 닿지 않는다."
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java",
+        "lines": [126, 126],
+        "reason": "그 다른 픽스처로 격자를 돌리는 테스트 클래스다. 자기 컨테이너를 띄우고 이 회차의 데이터베이스에 연결하지 않는다."
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/AlertSubscriptionTest.java",
+        "lines": [89, 132],
+        "reason": "같은 행 집합을 지우고 AlertService.subscribe 의 중복 규칙과 끝난 신청 규칙을 단언하는 기존 테스트다. 자기 컨테이너에서 돌아 이 회차의 행에 닿지 않는다."
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/LockComparisonTest.java",
+        "lines": [71, 181],
+        "reason": "같은 행 집합을 지우고 비관과 낙관 전략으로 subscribe 를 부르는 기존 테스트다. 자기 컨테이너에서 돌아 이 회차의 행에 닿지 않는다."
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/AlertWorkDurationTest.java",
+        "lines": [107, 159],
+        "reason": "같은 행 집합을 지우고 보유 구간의 작업 시간을 재며 subscribe 를 부르는 기존 테스트다. 자기 컨테이너에서 돌아 이 회차의 행에 닿지 않는다."
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/TtlFirstCallTest.java",
+        "lines": [91, 104],
+        "reason": "같은 행 집합을 지우고 첫 획득의 임차를 확인하며 subscribe 를 부르는 기존 테스트다. 자기 컨테이너에서 돌아 이 회차의 행에 닿지 않는다."
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/TtlOverrunTest.java",
+        "lines": [113, 275],
+        "reason": "같은 행 집합을 지우고 임차를 넘긴 보유자를 세워 subscribe 를 부르는 기존 테스트다. 자기 컨테이너에서 돌아 이 회차의 행에 닿지 않는다."
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/TtlUnderrunTest.java",
+        "lines": [115, 214],
+        "reason": "같은 행 집합을 지우고 작업보다 짧은 임차로 subscribe 를 부르는 기존 테스트다. 자기 컨테이너에서 돌아 이 회차의 행에 닿지 않는다."
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/RetryWaitCurveTest.java",
+        "lines": [77, 123],
+        "reason": "같은 행 집합을 지우고 재시도 대기 곡선을 재며 subscribe 를 부르는 기존 테스트다. 자기 컨테이너에서 돌아 이 회차의 행에 닿지 않는다."
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/RetryJitterComparisonTest.java",
+        "lines": [86, 192],
+        "reason": "같은 행 집합을 지우고 지터 유무를 비교하며 subscribe 를 부르는 기존 테스트다. 자기 컨테이너에서 돌아 이 회차의 행에 닿지 않는다."
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/CrossResourceDeadlockTest.java",
+        "lines": [90, 94],
+        "reason": "같은 두 경로를 반대 순서로 돌려 맞물림을 단언하는 기존 테스트다. 자기 컨테이너에서 돌고 이 회차와 함께 돌지 않는다."
+      }
+    ],
+    "instances_assumed": 1
+  },
+  "files": [
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/DispatchOrderBenchFixture.java",
+      "role": "fixture"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/DispatchOrderBenchmarkTest.java",
+      "role": "test"
+    }
+  ],
+  "test_class": "DispatchOrderBenchmarkTest"
+}
+```

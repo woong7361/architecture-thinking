@@ -1,0 +1,93 @@
+```json
+{
+  "counter": [
+    {
+      "claim_id": "claim-01",
+      "cells": [
+        { "strategy": "REDIS", "contention": 2, "conflict_rate": 0.0, "metric": "p95", "value": 20.0711 },
+        { "strategy": "PESSIMISTIC", "contention": 2, "conflict_rate": 0.0, "metric": "p95", "value": 19.5707 },
+        { "strategy": "REDIS", "contention": 2, "conflict_rate": 0.5, "metric": "p95", "value": 19.7553 },
+        { "strategy": "PESSIMISTIC", "contention": 2, "conflict_rate": 0.5, "metric": "p95", "value": 18.3214 },
+        { "strategy": "PESSIMISTIC", "contention": 10, "conflict_rate": 0.1, "metric": "p95", "value": 64.3599 },
+        { "strategy": "OPTIMISTIC", "contention": 10, "conflict_rate": 0.1, "metric": "p95", "value": 29.4113 }
+      ],
+      "why": "충돌율을 한 단계 올리거나 내린 경합 2의 두 칸에서는 PESSIMISTIC 이 REDIS 보다 p95 가 낮아 인용한 순위가 뒤집히고, 경합 10 으로 옮기면 PESSIMISTIC 과 OPTIMISTIC 의 순서도 바뀐다."
+    },
+    {
+      "claim_id": "claim-02",
+      "cells": [
+        { "strategy": "PESSIMISTIC", "contention": 10, "conflict_rate": 0.5, "metric": "p95", "value": 27.4708 },
+        { "strategy": "REDIS", "contention": 10, "conflict_rate": 0.5, "metric": "p95", "value": 44.7753 },
+        { "strategy": "PESSIMISTIC", "contention": 10, "conflict_rate": 0.0, "metric": "p95", "value": 35.713 },
+        { "strategy": "REDIS", "contention": 10, "conflict_rate": 0.0, "metric": "p95", "value": 27.496 },
+        { "strategy": "PESSIMISTIC", "contention": 2, "conflict_rate": 0.1, "metric": "p95", "value": 20.4397 },
+        { "strategy": "REDIS", "contention": 2, "conflict_rate": 0.1, "metric": "p95", "value": 18.7237 },
+        { "strategy": "PESSIMISTIC", "contention": 10, "conflict_rate": 0.1, "metric": "p90", "value": 29.9391 },
+        { "strategy": "PESSIMISTIC", "contention": 10, "conflict_rate": 0.1, "metric": "throughput_min", "value": 153.5766 }
+      ],
+      "why": "충돌율 한 단계 옆 칸에서는 두 전략의 순위가 뒤집히고 아래 칸에서는 배수가 1.1 로 줄며, 인용 칸 자체도 p90 29.9391 과 최저 라운드 처리량 153.5766 으로 보아 2.2 배가 한 번의 멈춤에서 나온 조건의 산물일 수 있다."
+    },
+    {
+      "claim_id": "claim-03",
+      "cells": [
+        { "strategy": "OPTIMISTIC", "contention": 10, "conflict_rate": 0.5, "metric": "failure_rate", "value": 0.0 },
+        { "strategy": "OPTIMISTIC", "contention": 2, "conflict_rate": 1.0, "metric": "failure_rate", "value": 0.0 },
+        { "strategy": "OPTIMISTIC", "contention": 10, "conflict_rate": 1.0, "metric": "observed_conflict", "value": 0.9 }
+      ],
+      "why": "경합과 충돌율을 각각 한 단계 내린 두 칸에서 OPTIMISTIC 의 실패율이 0.0 이 되어 다른 전략과의 차이가 사라진다."
+    },
+    {
+      "claim_id": "claim-04",
+      "cells": [
+        { "strategy": "OPTIMISTIC", "contention": 2, "conflict_rate": 0.5, "metric": "p95", "value": 20.3468 },
+        { "strategy": "REDIS", "contention": 2, "conflict_rate": 0.5, "metric": "p95", "value": 19.7553 },
+        { "strategy": "OPTIMISTIC", "contention": 10, "conflict_rate": 0.1, "metric": "p95", "value": 29.4113 },
+        { "strategy": "REDIS", "contention": 10, "conflict_rate": 0.1, "metric": "p95", "value": 28.8125 }
+      ],
+      "why": "경합을 한 단계 내린 칸과 충돌율을 한 단계 내린 칸에서 두 전략의 p95 차이가 1ms 아래로 줄어 23.97ms 격차가 사라진다."
+    },
+    {
+      "claim_id": "claim-05",
+      "cells": [
+        { "strategy": "PESSIMISTIC", "contention": 10, "conflict_rate": 0.1, "metric": "over_budget_rate", "value": 0.0 },
+        { "strategy": "PESSIMISTIC", "contention": 10, "conflict_rate": 1.0, "metric": "over_budget_rate", "value": 0.0 },
+        { "strategy": "OPTIMISTIC", "contention": 10, "conflict_rate": 1.0, "metric": "over_budget_rate", "value": 0.0 },
+        { "strategy": "OPTIMISTIC", "contention": 10, "conflict_rate": 1.0, "metric": "failure_rate", "value": 0.5 },
+        { "strategy": "OPTIMISTIC", "contention": 10, "conflict_rate": 0.5, "metric": "over_budget_rate", "value": 0.0 }
+      ],
+      "why": "같은 경합과 충돌율 칸에서 PESSIMISTIC 과 OPTIMISTIC 도 over_budget_rate 가 0.0 이고 실패율 0.5 인 칸까지 0.0 이어서, 이 지표가 REDIS 를 다른 전략과 가르지 못한다."
+    },
+    {
+      "claim_id": "claim-06",
+      "cells": [
+        { "strategy": "REDIS", "contention": 10, "conflict_rate": 0.5, "metric": "p95", "value": 44.7753 },
+        { "strategy": "PESSIMISTIC", "contention": 10, "conflict_rate": 0.5, "metric": "p95", "value": 27.4708 },
+        { "strategy": "REDIS", "contention": 2, "conflict_rate": 1.0, "metric": "p95", "value": 21.9485 },
+        { "strategy": "PESSIMISTIC", "contention": 2, "conflict_rate": 1.0, "metric": "p95", "value": 15.0422 },
+        { "strategy": "PESSIMISTIC", "contention": 10, "conflict_rate": 0.1, "metric": "p95", "value": 64.3599 }
+      ],
+      "why": "충돌율과 경합을 각각 한 단계 내리면 배수가 1.6 과 1.5 로 떨어지고, PESSIMISTIC 도 다른 칸에서 64.3599ms 를 내므로 2.8 배가 전략의 고정된 성질이 아니다."
+    },
+    {
+      "claim_id": "claim-07",
+      "cells": [
+        { "strategy": "REDIS", "contention": 10, "conflict_rate": 0.5, "metric": "wait_share", "value": 0.5148 },
+        { "strategy": "REDIS", "contention": 2, "conflict_rate": 1.0, "metric": "wait_share", "value": 0.5252 },
+        { "strategy": "REDIS", "contention": 10, "conflict_rate": 0.0, "metric": "wait_share", "value": 0.0464 }
+      ],
+      "why": "충돌율이나 경합을 한 단계 내린 이웃 칸에서 대기 몫이 0.52 와 0.05 로 떨어져 대기가 지연을 지배한다는 성질이 이 좌표에만 붙어 있다."
+    },
+    {
+      "claim_id": "claim-08",
+      "cells": [
+        { "strategy": "REDIS", "contention": 2, "conflict_rate": 0.5, "metric": "p50", "value": 13.6307 },
+        { "strategy": "PESSIMISTIC", "contention": 2, "conflict_rate": 0.0, "metric": "p50", "value": 13.9647 },
+        { "strategy": "REDIS", "contention": 2, "conflict_rate": 0.1, "metric": "p50", "value": 13.9621 },
+        { "strategy": "PESSIMISTIC", "contention": 10, "conflict_rate": 0.1, "metric": "p50", "value": 23.6764 },
+        { "strategy": "REDIS", "contention": 10, "conflict_rate": 0.1, "metric": "p50", "value": 23.7635 }
+      ],
+      "why": "인용한 0.2827ms 차이는 선언한 즉시 판정 임계 1.0ms 보다 작고, 충돌율을 한 단계 옮기면 REDIS 자신의 p50 이 13.6307 로 PESSIMISTIC 의 인용값보다 낮아져 칸 사이 흔들림 안에 묻힌다."
+    }
+  ]
+}
+```

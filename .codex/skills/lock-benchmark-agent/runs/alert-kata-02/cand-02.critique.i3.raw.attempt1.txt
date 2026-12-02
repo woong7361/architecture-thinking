@@ -1,0 +1,112 @@
+```json
+{
+  "counter": [
+    {
+      "claim_id": "claim-01",
+      "cells": [
+        { "strategy": "PESSIMISTIC", "contention": 2, "conflict_rate": 0.5, "metric": "p95", "value": 18.3214 },
+        { "strategy": "REDIS", "contention": 2, "conflict_rate": 0.5, "metric": "p95", "value": 19.7553 },
+        { "strategy": "PESSIMISTIC", "contention": 2, "conflict_rate": 1.0, "metric": "p95", "value": 15.0422 },
+        { "strategy": "REDIS", "contention": 2, "conflict_rate": 1.0, "metric": "p95", "value": 21.9485 },
+        { "strategy": "OPTIMISTIC", "contention": 2, "conflict_rate": 1.0, "metric": "p95", "value": 25.8154 },
+        { "strategy": "REDIS", "contention": 2, "conflict_rate": 0.1, "metric": "observed_conflict", "value": 0.0 },
+        { "strategy": "PESSIMISTIC", "contention": 2, "conflict_rate": 0.1, "metric": "observed_conflict", "value": 0.0 }
+      ],
+      "why": "충돌율만 한 단계 올린 같은 경합의 이웃 칸에서는 세 값이 모이지 않고 PESSIMISTIC 이 10.8ms 차로 최저여서 순위가 가려지며, 뒤바뀜의 근거가 된 0.1 칸은 설계한 충돌이 전혀 관측되지 않은 칸이다."
+    },
+    {
+      "claim_id": "claim-02",
+      "cells": [
+        { "strategy": "PESSIMISTIC", "contention": 10, "conflict_rate": 0.5, "metric": "p95", "value": 27.4708 },
+        { "strategy": "REDIS", "contention": 10, "conflict_rate": 0.5, "metric": "p95", "value": 44.7753 },
+        { "strategy": "PESSIMISTIC", "contention": 2, "conflict_rate": 0.0, "metric": "p95", "value": 19.5707 },
+        { "strategy": "REDIS", "contention": 2, "conflict_rate": 0.0, "metric": "p95", "value": 20.0711 },
+        { "strategy": "PESSIMISTIC", "contention": 10, "conflict_rate": 0.1, "metric": "p90", "value": 29.9391 },
+        { "strategy": "REDIS", "contention": 10, "conflict_rate": 0.1, "metric": "p90", "value": 26.5819 },
+        { "strategy": "PESSIMISTIC", "contention": 10, "conflict_rate": 0.1, "metric": "throughput_min", "value": 153.5766 },
+        { "strategy": "REDIS", "contention": 10, "conflict_rate": 0.0, "metric": "observed_conflict", "value": 0.0 },
+        { "strategy": "REDIS", "contention": 10, "conflict_rate": 0.1, "metric": "observed_conflict", "value": 0.0 }
+      ],
+      "why": "경합을 2로 내린 칸과 충돌율을 0.5로 올린 칸 모두에서 REDIS 가 최저 자리를 PESSIMISTIC 에 내주고, PESSIMISTIC 의 64.3599ms 격차는 p90 에서 3.4ms 로 줄고 최저 라운드 처리량이 같은 칸에서 홀로 꺼져 있어 반복 없는 한 라운드의 산물로 보이며, 인용한 두 칸은 충돌이 관측되지 않았다."
+    },
+    {
+      "claim_id": "claim-03",
+      "cells": [
+        { "strategy": "PESSIMISTIC", "contention": 2, "conflict_rate": 0.5, "metric": "observed_conflict", "value": 0.0 },
+        { "strategy": "REDIS", "contention": 2, "conflict_rate": 0.5, "metric": "observed_conflict", "value": 0.0 },
+        { "strategy": "PESSIMISTIC", "contention": 2, "conflict_rate": 1.0, "metric": "observed_conflict", "value": 0.5 },
+        { "strategy": "REDIS", "contention": 2, "conflict_rate": 1.0, "metric": "observed_conflict", "value": 0.5 },
+        { "strategy": "PESSIMISTIC", "contention": 10, "conflict_rate": 0.1, "metric": "p90", "value": 29.9391 },
+        { "strategy": "REDIS", "contention": 10, "conflict_rate": 0.1, "metric": "p90", "value": 26.5819 }
+      ],
+      "why": "역전의 경계로 세운 충돌율 0.5 는 경합 2 쪽에서 관측 충돌이 0.0 인 칸이고 충돌율 1.0 칸도 0.5 에 그쳐 설계값이 실현되지 않았으므로, 경계가 충돌율 축이 아니라 실현된 충돌량의 산물일 수 있다."
+    },
+    {
+      "claim_id": "claim-04",
+      "cells": [
+        { "strategy": "OPTIMISTIC", "contention": 2, "conflict_rate": 1.0, "metric": "observed_conflict", "value": 0.5 },
+        { "strategy": "OPTIMISTIC", "contention": 10, "conflict_rate": 1.0, "metric": "observed_conflict", "value": 0.9 },
+        { "strategy": "OPTIMISTIC", "contention": 10, "conflict_rate": 0.5, "metric": "observed_conflict", "value": 0.4 },
+        { "strategy": "OPTIMISTIC", "contention": 10, "conflict_rate": 0.5, "metric": "wait_p95", "value": 58.841 }
+      ],
+      "why": "경합을 2로 내린 비교 칸은 같은 충돌율 1.0 이라도 관측 충돌이 0.5 에 그쳐 충돌량이 절반인 다른 조건이고, 충돌율 0.5 칸은 이미 대기 p95 58.841ms 로 포화에 가까워 실패가 갈리는 선이 두 축의 교차가 아니라 실현 충돌량일 수 있다."
+    },
+    {
+      "claim_id": "claim-08",
+      "cells": [
+        { "strategy": "OPTIMISTIC", "contention": 2, "conflict_rate": 1.0, "metric": "observed_conflict", "value": 0.5 },
+        { "strategy": "OPTIMISTIC", "contention": 10, "conflict_rate": 1.0, "metric": "observed_conflict", "value": 0.9 },
+        { "strategy": "OPTIMISTIC", "contention": 10, "conflict_rate": 0.5, "metric": "wait_p95", "value": 58.841 },
+        { "strategy": "OPTIMISTIC", "contention": 10, "conflict_rate": 1.0, "metric": "failure_rate", "value": 0.5 }
+      ],
+      "why": "경합 2 칸의 낮은 대기 비중은 그 칸의 관측 충돌이 0.9 가 아니라 0.5 였던 조건에서 나왔고, 대기 p50 이 0.0 인 충돌율 0.5 칸의 대기 p95 는 이미 58.841ms 여서 p50 의 도약은 분포 위치의 문제이며, 1.0 칸의 대기 분포는 요청 절반이 떨어진 상태에서 집계되었다."
+    },
+    {
+      "claim_id": "claim-05",
+      "cells": [
+        { "strategy": "NONE", "contention": 2, "conflict_rate": 0.5, "metric": "violations", "value": 0 },
+        { "strategy": "NONE", "contention": 2, "conflict_rate": 1.0, "metric": "observed_conflict", "value": 0.0 },
+        { "strategy": "NONE", "contention": 10, "conflict_rate": 0.5, "metric": "observed_conflict", "value": 0.0 },
+        { "strategy": "NONE", "contention": 10, "conflict_rate": 1.0, "metric": "observed_conflict", "value": 0.0 }
+      ],
+      "why": "충돌율을 0.5 로 둔 경합 2 칸은 위반이 0 이어서 충돌율만으로 위반이 생기지 않고, 위반이 난 세 칸 모두 관측 충돌이 0.0 이므로 위반은 설계 충돌율이 실현된 결과로 읽을 수 없다."
+    },
+    {
+      "claim_id": "claim-06",
+      "cells": [
+        { "strategy": "SYNCHRONIZED", "contention": 10, "conflict_rate": 0.1, "metric": "max", "value": 28.2741 },
+        { "strategy": "SYNCHRONIZED", "contention": 10, "conflict_rate": 0.1, "metric": "over_budget_rate", "value": 0.0 },
+        { "strategy": "SYNCHRONIZED", "contention": 10, "conflict_rate": 0.0, "metric": "throughput_min", "value": 13.2126 },
+        { "strategy": "REENTRANT_LOCK", "contention": 2, "conflict_rate": 0.0, "metric": "max", "value": 28.8263 },
+        { "strategy": "REENTRANT_LOCK", "contention": 2, "conflict_rate": 0.5, "metric": "max", "value": 27.0499 },
+        { "strategy": "REENTRANT_LOCK", "contention": 2, "conflict_rate": 0.1, "metric": "throughput_min", "value": 2.9699 },
+        { "strategy": "NONE", "contention": 2, "conflict_rate": 0.1, "metric": "max", "value": 54.5806 },
+        { "strategy": "NONE", "contention": 2, "conflict_rate": 0.0, "metric": "throughput_min", "value": 7.4391 }
+      ],
+      "why": "충돌율만 한 단계 다른 이웃 칸에서는 세 전략의 max 가 모두 55ms 아래로 내려가 초과가 사라지고, 초과한 세 칸은 최저 라운드 처리량이 중앙값의 수십 분의 일로 꺼져 있어 전략의 성질이 아니라 한 라운드의 조건에서 나온 값일 수 있다."
+    },
+    {
+      "claim_id": "claim-09",
+      "cells": [
+        { "strategy": "REENTRANT_LOCK", "contention": 2, "conflict_rate": 0.5, "metric": "wait_p95", "value": 0.0008 },
+        { "strategy": "REENTRANT_LOCK", "contention": 2, "conflict_rate": 0.5, "metric": "over_budget_rate", "value": 0.0 },
+        { "strategy": "SYNCHRONIZED", "contention": 10, "conflict_rate": 0.1, "metric": "wait_p95", "value": 0.0001 },
+        { "strategy": "SYNCHRONIZED", "contention": 10, "conflict_rate": 0.1, "metric": "over_budget_rate", "value": 0.0 },
+        { "strategy": "SYNCHRONIZED", "contention": 10, "conflict_rate": 1.0, "metric": "wait_share", "value": 0.858 },
+        { "strategy": "SYNCHRONIZED", "contention": 10, "conflict_rate": 1.0, "metric": "over_budget_rate", "value": 0.0 }
+      ],
+      "why": "충돌율만 한 단계 다른 이웃 칸은 대기 p95 가 0.0008ms 로 같은데 초과가 0.0 이고 대기 비중 0.858 인 칸도 초과가 0.0 이어서, 인용한 대기 값은 어느 칸이 예산을 넘는지 가리지 못한다."
+    },
+    {
+      "claim_id": "claim-07",
+      "cells": [
+        { "strategy": "PESSIMISTIC", "contention": 10, "conflict_rate": 0.0, "metric": "max", "value": 40.8154 },
+        { "strategy": "PESSIMISTIC", "contention": 10, "conflict_rate": 0.5, "metric": "max", "value": 31.9892 },
+        { "strategy": "PESSIMISTIC", "contention": 10, "conflict_rate": 0.1, "metric": "throughput_min", "value": 153.5766 },
+        { "strategy": "OPTIMISTIC", "contention": 10, "conflict_rate": 1.0, "metric": "failure_rate", "value": 0.5 }
+      ],
+      "why": "네 칸에 든 PESSIMISTIC 0.1 칸은 충돌율 양쪽 이웃이 40.8154ms 와 31.9892ms 로 내려가고 최저 라운드 처리량만 홀로 꺼져 있어 한 라운드의 산물로 보이며, 최장 max 로 꼽힌 OPTIMISTIC 칸은 요청 절반이 떨어진 상태의 분포라 남은 요청만의 max 다."
+    }
+  ]
+}
+```

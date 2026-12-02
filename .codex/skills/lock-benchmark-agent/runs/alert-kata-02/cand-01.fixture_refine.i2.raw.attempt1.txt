@@ -1,0 +1,83 @@
+```json
+{
+  "spec": {
+    "candidate_id": "cand-01",
+    "target": {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+      "method": "dispatch",
+      "lines": [15, 21]
+    },
+    "resource": "alert_subscriptions 에서 (user_id, court_id, play_date, time_slot, status=WATCHING)인 행 집합. 발송 경로는 lock:alert:court{courtId}:{playDate}:{timeSlot} 와 lock:availability:court{courtId}:{playDate} 두 키를 한 목록으로 선언해 함께 보유한 구간에서 그 행을 만든다. 갱신 경로는 같은 두 키를 반대 순서로 집는다.",
+    "lock_key": "user_id + court_id + play_date + time_slot",
+    "invariant": "한 사용자는 한 코트·날짜·시간대에 대기 중인 알림 신청을 하나만 갖는다. 끝난 신청은 이 셈에 들어가지 않으므로 같은 자리에 끝난 신청이 여러 건 남아 있어도 위반이 아니다.",
+    "invariant_check": "check() 는 alert_subscriptions 에서 status = 'WATCHING' 인 행만 골라 (user_id, court_id, play_date, time_slot) 로 묶고, COUNT(*) > 1 인 묶음마다 COUNT(*) - 1 을 위반 건수로 더한다. 끝난 신청은 status 조건에서 빠진다. 임계 구역의 작업은 AlertService.subscribe 이고, 기존 신청 조회와 저장 사이가 보호받지 못하면 겹쳐 들어온 두 호출이 서로의 저장을 보지 못해 같은 자리에 두 건이 남는다. 한 자리는 한 건이 남으면 그 뒤 호출이 조회로 끝나므로, request 는 seq 를 16건씩 묶어 다음 시간대로 넘겨 회차 안에 비어 있는 자리가 계속 나오게 한다.",
+    "key_index_changes": "court_id",
+    "evidence": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+        "lines": [16, 18],
+        "quote": "        LockRequest alert = LockRequest.alert(subscription);\n        LockRequest availability =\n                LockRequest.availability(subscription.courtId(), subscription.playDate());"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java",
+        "lines": [18, 19],
+        "quote": "        LockRequest availability = LockRequest.availability(courtId, playDate);\n        LockRequest alert = LockRequest.alert(new SubscribeCommand(0L, courtId, playDate, foundTimeSlot));"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [16, 18],
+        "quote": "        return repository.findActive(command)\n                .orElseGet(() -> repository.save(new AlertSubscription(command)))\n                .id();"
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/AlertSubscriptionTest.java",
+        "lines": [102, 106],
+        "quote": "    void sequentialDuplicateReturnsTheExistingSubscription() {\n        long first = service.subscribe(SAME_REQUEST);\n        long second = service.subscribe(SAME_REQUEST);\n        assertEquals(first, second);\n        assertEquals(1, activeCount(SAME_REQUEST));"
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/AlertSubscriptionTest.java",
+        "lines": [126, 131],
+        "quote": "    void endedSubscriptionDoesNotPreventANewSubscription() {\n        long endedId = service.subscribe(SAME_REQUEST);\n        jdbc.update(\"UPDATE alert_subscriptions SET status = 'ENDED' WHERE id = ?\", endedId);\n        long newId = service.subscribe(SAME_REQUEST);\n        assertNotEquals(endedId, newId);\n        assertEquals(1, activeCount(SAME_REQUEST));"
+      }
+    ],
+    "out_of_scope": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+        "lines": [15, 19],
+        "reason": "같은 행 집합에 같은 조회와 저장을 하지만 사용자 행 잠금을 먼저 잡는 다른 전략이고, 픽스처의 invoke 가 부르지 않는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+        "lines": [16, 23],
+        "reason": "같은 행 집합에 같은 조회와 저장을 하지만 사용자 버전 비교로 충돌을 가리는 다른 전략이고, 픽스처의 invoke 가 부르지 않는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+        "lines": [22, 41],
+        "reason": "같은 신청락 키로 같은 조회와 저장을 감싸지만 빈자리락은 잡지 않는 단일 락 경로이고, 픽스처의 invoke 가 부르지 않는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/LockPaths.java",
+        "lines": [11, 41],
+        "reason": "두 키를 차례로 잡는 같은 절차이고 같은 두 키를 넘길 수 있지만, 발송 경로는 창구를 통해서만 잡고 이 함수를 부르는 운영 코드가 없다."
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/AlertKataFixture.java",
+        "lines": [87, 97],
+        "reason": "같은 행 집합을 지우고 사용자 행을 깔지만 자기 테스트 클래스에 속한 다른 픽스처다. 카타의 테스트 클래스는 각자 컨테이너를 띄우므로 이 회차의 행에 닿지 않는다."
+      }
+    ],
+    "instances_assumed": 1
+  },
+  "files": [
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/DispatchOrderBenchFixture.java",
+      "role": "fixture"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/DispatchOrderBenchmarkTest.java",
+      "role": "test"
+    }
+  ],
+  "test_class": "DispatchOrderBenchmarkTest"
+}
+```

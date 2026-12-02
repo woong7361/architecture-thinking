@@ -1,0 +1,138 @@
+```json
+{
+  "spec": {
+    "candidate_id": "cand-02",
+    "target": {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+      "method": "subscribe",
+      "lines": [14, 19]
+    },
+    "resource": "alert_subscriptions 에서 user_id, court_id, play_date, time_slot 이 같고 status 가 'WATCHING' 인 행 집합",
+    "lock_key": "user_id, court_id, play_date, time_slot",
+    "invariant": "같은 사용자가 같은 코트와 같은 날짜와 같은 시간대로 낸 WATCHING 신청은 한 건을 넘지 않는다",
+    "invariant_check": "status='WATCHING' 인 행을 user_id, court_id, play_date, time_slot 으로 묶어 COUNT(*) > 1 인 묶음을 가려내고, 묶음마다 한 건을 넘는 초과분을 더해 위반 건수로 돌려준다",
+    "key_index_changes": "user_id. court_id 와 play_date 와 time_slot 은 고정값이므로 keyIndex 가 다르면 가리키는 행 집합도 겹치지 않는다",
+    "evidence": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [16, 18],
+        "quote": "        return repository.findActive(command)\n                .orElseGet(() -> repository.save(new AlertSubscription(command)))\n                .id();"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [14, 14],
+        "quote": "@Transactional"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [16, 16],
+        "quote": "    public Optional<AlertSubscription> findActive(SubscribeCommand command) {"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [57, 57],
+        "quote": "entityManager.persist(subscription);"
+      },
+      {
+        "path": "src/test/resources/schema.sql",
+        "lines": [15, 15],
+        "quote": "INDEX idx_active_lookup (user_id, court_id, play_date, time_slot, status)"
+      }
+    ],
+    "out_of_scope": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+        "lines": [14, 20],
+        "reason": "같은 조회 후 저장 구간으로 같은 행 집합에 닿지만 사용자 행을 먼저 잠그는 변형이라 invoke 가 아니라 variant(PESSIMISTIC) 로만 불린다"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+        "lines": [16, 24],
+        "reason": "같은 행 집합에 닿지만 사용자 행의 판본을 올려 충돌을 감지하는 변형이라 invoke 가 아니라 variant(OPTIMISTIC) 로만 불린다"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticAlertService.java",
+        "lines": [37, 63],
+        "reason": "행 집합에는 OptimisticSubscriptionAttempt 를 통해서만 닿고 재시도와 집계만 더하는 겉면이라 invoke 가 아니라 variant(OPTIMISTIC) 가 회차마다 새 인스턴스로 부른다"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+        "lines": [22, 54],
+        "reason": "AlertService.subscribe 를 분산 락으로 감싸 같은 행 집합에 닿지만 락 키가 코트와 날짜와 시간대뿐이어서 불변식의 식별 열보다 넓고, 빈으로 등록되지 않아 픽스처가 만들지 않는다"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+        "lines": [15, 21],
+        "reason": "신청락 키를 쥐는 운영 코드지만 잠근 구간의 작업이 호출자가 넘긴 단계일 뿐 표를 읽거나 쓰지 않아 WATCHING 행을 늘리거나 줄이지 못한다"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java",
+        "lines": [16, 27],
+        "reason": "빈자리락을 쥔 뒤 신청락으로 올라서는 경로지만 잠근 구간에서 표를 읽거나 쓰지 않고, 만드는 신청락 키도 사용자를 가리지 않아 불변식의 식별 열보다 넓다"
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/AlertKataFixture.java",
+        "lines": [61, 98],
+        "reason": "같은 subscribe 경로를 감싸 같은 행 집합을 세고 회차 전에 같은 표를 지우고 다시 채우는 기존 픽스처지만, 이 픽스처가 고치지 않는 다른 벤치마크의 입력이며 그 테스트 클래스는 자기 데이터베이스 컨테이너를 따로 띄운다"
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/DispatchOrderBenchFixture.java",
+        "lines": [112, 145],
+        "reason": "두 락 순서를 재는 다른 후보의 픽스처로 같은 표의 WATCHING 행을 세고 지우지만, 자기 테스트 클래스의 컨테이너 안에서만 돌고 이 회차와 행을 나눠 쓰지 않는다"
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/AlertSubscriptionTest.java",
+        "lines": [125, 133],
+        "reason": "같은 불변식을 단언하는 카타 테스트로 WATCHING 행을 만들고 status 를 ENDED 로 바꾸기도 하지만, 자기 컨테이너의 데이터베이스를 써서 이 회차의 행에는 닿지 않는다"
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/LockComparisonTest.java",
+        "lines": [86, 108],
+        "reason": "전략별 결과를 비교하는 카타 테스트로 회차마다 표를 지우고 같은 조건의 신청을 동시에 넣어 행을 만들지만, 자기 컨테이너의 데이터베이스를 쓰고 이 회차의 격자와 묶여 돌지 않는다"
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/AlertWorkDurationTest.java",
+        "lines": [133, 144],
+        "reason": "임계 구역의 작업 시간을 재는 카타 테스트로 표를 비우고 분산 락 경로로 행을 만들지만, 자기 컨테이너의 데이터베이스를 써서 이 회차의 행과 겹치지 않는다"
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/RetryWaitCurveTest.java",
+        "lines": [116, 130],
+        "reason": "재시도 대기 곡선을 재는 카타 테스트로 회차마다 표를 지우고 같은 요청을 거듭 넣어 행을 만들지만, 자기 컨테이너의 데이터베이스를 써서 이 회차의 행과 겹치지 않는다"
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/RetryJitterComparisonTest.java",
+        "lines": [124, 132],
+        "reason": "지터 유무를 비교하는 카타 테스트로 회차마다 표를 지우고 같은 요청을 거듭 넣어 행을 만들지만, 자기 컨테이너의 데이터베이스를 써서 이 회차의 행과 겹치지 않는다"
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/TtlFirstCallTest.java",
+        "lines": [91, 104],
+        "reason": "첫 호출의 락 임차를 보는 카타 테스트로 분산 락 경로를 통해 행을 만들지만, 자기 컨테이너의 데이터베이스를 써서 이 회차의 행과 겹치지 않는다"
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/TtlOverrunTest.java",
+        "lines": [129, 140],
+        "reason": "임차 시간을 넘긴 보유자를 보는 카타 테스트로 같은 조건의 신청을 분산 락 경로로 거듭 넣어 WATCHING 행을 만들지만, 자기 컨테이너의 데이터베이스를 써서 이 회차의 행과 겹치지 않는다"
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/TtlUnderrunTest.java",
+        "lines": [159, 169],
+        "reason": "임차가 모자란 경우를 보는 카타 테스트로 같은 조건의 신청으로 WATCHING 행을 만들고 세기도 하지만, 자기 컨테이너의 데이터베이스를 써서 이 회차의 행과 겹치지 않는다"
+      }
+    ],
+    "instances_assumed": 1
+  },
+  "files": [
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/Cand02SubscribeFixture.java",
+      "role": "fixture"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/Cand02SubscribeBenchTest.java",
+      "role": "test"
+    }
+  ],
+  "test_class": "Cand02SubscribeBenchTest"
+}
+```

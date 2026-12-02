@@ -1,0 +1,31 @@
+```json
+{
+  "missed_sites": [
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+      "lines": [14, 19],
+      "why_same_resource": "한 코트·날짜·시간대의 신청 행 집합을 조회해 없으면 그 집합에 한 건을 삽입하므로, 발송 임계 구역이 지키는 같은 자리의 행을 읽고 쓴다."
+    },
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+      "lines": [14, 20],
+      "why_same_resource": "같은 코트·날짜·시간대의 신청 행 집합을 조회한 결과로 삽입을 결정하며, 잡는 행 락은 사용자 행이라 코트·날짜·시간대 자리와 범위가 다르다."
+    },
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+      "lines": [15, 24],
+      "why_same_resource": "사용자 버전을 올린 뒤 같은 코트·날짜·시간대의 신청 행 집합을 조회하고 그 결과로 같은 집합에 한 건을 삽입한다."
+    },
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+      "lines": [56, 59],
+      "why_same_resource": "코트·날짜·시간대를 담은 신청 행을 실제로 삽입하는 단일 쓰기 지점이고, 발송 경로를 거치지 않는 세 경로가 모두 이 자리를 통해 같은 행 집합을 늘린다."
+    },
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+      "lines": [16, 31],
+      "why_same_resource": "코트·날짜·시간대로 신청 행 집합을 조회하는 자리이고, 그 조회 결과가 같은 집합에 삽입할지 말지를 결정한다."
+    }
+  ]
+}
+```

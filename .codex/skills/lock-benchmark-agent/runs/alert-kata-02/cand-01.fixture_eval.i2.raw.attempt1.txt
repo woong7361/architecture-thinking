@@ -1,0 +1,24 @@
+```json
+{
+  "items": [
+    {
+      "id": "cand-01",
+      "axes": {
+        "invariant_meaning": {
+          "box": 4,
+          "basis": "불변식은 \"한 사용자는 한 코트·날짜·시간대에 대기 중인 신청을 하나만 갖는다\"이고, 깨지면 같은 자리에 WATCHING 행이 두 건 남아 한 사용자에게 알림이 중복 발송된다. 운영자 입장에서 장애로 보고할 상태이고 행 수 자체를 세는 구현 세부가 아니다. 규칙 좌표가 evidence에 있다. AlertService.java:16-18의 `repository.findActive(command).orElseGet(() -> repository.save(...))`가 그 규칙이고, AlertRepository.findActive는 userId·courtId·playDate·timeSlot에 `a.status = :status`(WATCHING)를 더해 조회하므로 불변식의 범위와 조회 범위가 같다. 테스트 좌표 AlertSubscriptionTest.java:102-106 `sequentialDuplicateReturnsTheExistingSubscription`이 같은 요청이 한 건으로 유지되는 것을 못박는다. 4칸 조건인 예외도 충족한다. 불변식 문장이 \"끝난 신청은 이 셈에 들어가지 않으므로 같은 자리에 끝난 신청이 여러 건 남아 있어도 위반이 아니다\"로 예외를 적고, 그 예외의 좌표 AlertSubscriptionTest.java:126-131 `endedSubscriptionDoesNotPreventANewSubscription`이 evidence에 있으며 check()의 `WHERE status = 'WATCHING'`이 같은 예외를 반영한다."
+        },
+        "boundary": {
+          "box": 3,
+          "basis": "좌표 2개 중 1개가 설명되지 않았다. AlertService.java:14-14(@Transactional subscribe)는 invoke 경로 안이다. invoke가 `dispatch.dispatch(subscription)` 또는 `refresh.refresh(...)`를 부르고, 두 경로 모두 보유 구간의 작업으로 steps.afterBothLocked()에서 `service.subscribe(inFlight.get())`를 호출하므로 이 좌표를 지난다. OptimisticAlertService.java:37-63은 어느 쪽도 아니다. 픽스처가 만드는 객체는 AlertDispatchService와 AvailabilityRefreshService뿐이고 steps가 부르는 것은 AlertService이므로 invoke 경로가 이 메서드를 부르지 않으며, 그 subscribe는 attempt.subscribe(command)로 같은 행 집합의 findActive/save에 닿는다. out_of_scope의 경로 목록은 PessimisticAlertService, OptimisticSubscriptionAttempt, DistributedAlertService, LockPaths, AlertKataFixture이고 OptimisticAlertService는 그 다섯 경로에 없다. 위임 대상인 OptimisticSubscriptionAttempt.java:16-23에만 이유가 적혀 있어 이 좌표 자체는 이유와 함께 적힌 좌표가 아니다. 설명되지 않은 지점이 1개이므로 0개 조건에서 멈춘다."
+        },
+        "key_scope": {
+          "box": 2,
+          "basis": "명세의 lock_key는 \"user_id + court_id + play_date + time_slot\"이라고 적지만 코드의 키에는 user_id가 없다. AlertLockKey.java:8은 `\"lock:alert:court\" + command.courtId() + \":\" + command.playDate() + \":\" + command.timeSlot()`을 돌려주어 userId를 키에 넣지 않는다. AvailabilityRefreshService.java:19가 `new SubscribeCommand(0L, courtId, playDate, foundTimeSlot)`으로 사용자 0을 넣고도 발송 경로와 같은 신청락을 집는 것이 그 증거이고, 픽스처 주석도 \"갱신 경로는 락 키에 사용자가 없는 명령을 쓰므로\"라고 같은 사실을 말한다. 불변식의 식별 열은 user_id를 포함하므로 키 범위가 불변식 범위보다 넓고, 같은 코트·날짜·시간대를 보는 서로 다른 사용자의 무관한 요청이 한 키에 직렬화된다. 함께 보유하는 lock:availability:court{courtId}:{playDate}는 시간대까지 빠져 더 넓다. 같은 불변식 묶음의 두 요청은 항상 같은 키를 받으므로 위반을 놓치지는 않아 1칸은 아니다. 그러나 넓다는 사실이 명세에 없고 lock_key 항목이 오히려 user_id를 포함한다고 적으며, 직렬화되는 무관 요청의 종류도 적혀 있지 않아 3칸의 기재 조건에서 멈춘다. 픽스처의 key(Call)는 `userId + \":\" + courtId + \":\" + playDate + \":\" + timeSlot`으로 사용자를 넣어 실제 락 키보다 좁은 단위를 자원으로 센다."
+        }
+      },
+      "unreadable": []
+    }
+  ]
+}
+```

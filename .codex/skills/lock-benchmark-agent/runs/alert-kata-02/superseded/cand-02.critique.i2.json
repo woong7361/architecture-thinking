@@ -1,0 +1,471 @@
+{
+  "counter": [
+    {
+      "claim_id": "claim-01",
+      "cells": [
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 19.5707
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 20.0711
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 18.3214
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 19.7553
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 27.4708
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 44.7753
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 29.4113
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "throughput_min",
+          "value": 153.5766
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "throughput_median",
+          "value": 416.3587
+        }
+      ],
+      "why": "충돌율을 한 단계 올리거나 내린 이웃 칸에서는 PESSIMISTIC 의 p95 가 REDIS 보다 낮아 순위가 뒤집히고, 경합 10 충돌율 0.1 에서 REDIS 와 OPTIMISTIC 의 간격은 0.6ms 로 사라지며 비교 대상 PESSIMISTIC 의 그 칸 p95 는 median 의 3분의 1 로 떨어진 한 라운드와 같이 나온 값이다."
+    },
+    {
+      "claim_id": "claim-02",
+      "cells": [
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 18.3214
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 19.7553
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 15.0422
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 21.9485
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 27.4708
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 44.7753
+        }
+      ],
+      "why": "뒤집힘을 충돌율 0.0 경합 2 한 칸에 가둔 서술과 달리 같은 뒤집힘이 경합 2 의 충돌율 0.5 와 1.0, 경합 10 의 충돌율 0.5 에서도 나타난다."
+    },
+    {
+      "claim_id": "claim-03",
+      "cells": [
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "throughput_min",
+          "value": 153.5766
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "throughput_median",
+          "value": 416.3587
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "max",
+          "value": 41.5686
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 20.4397
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "throughput_min",
+          "value": 48.0231
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p99",
+          "value": null
+        }
+      ],
+      "why": "p90 과 p95 사이 간격은 median 의 3분의 1 로 주저앉은 최저 라운드와 함께 나왔고, 경합을 한 단계 내린 이웃 칸도 p95 두 배가 넘는 max 와 median 의 3분의 1 인 최저 라운드를 같이 가지므로 칸의 성질이 아니라 회차 특유의 멈춤으로 읽힌다."
+    },
+    {
+      "claim_id": "claim-04",
+      "cells": [
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 29.4113
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 28.8125
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "failure_rate",
+          "value": 0.5
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "failure_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 21.2361
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 20.0711
+        }
+      ],
+      "why": "충돌율 0.1 칸에서 두 전략 차이는 0.6ms 로 사라지고 경합을 내린 충돌율 0.0 칸도 1.2ms 에 그치며, 충돌율 1.0 칸의 OPTIMISTIC p95 는 요청 절반이 실패한 표본에서 나온 값이라 같은 조건의 비교가 아니다."
+    },
+    {
+      "claim_id": "claim-05",
+      "cells": [
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "observed_conflict",
+          "value": 0.9
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "observed_conflict",
+          "value": 0.5
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "observed_conflict",
+          "value": 0.0
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "observed_conflict",
+          "value": 0.4
+        },
+        {
+          "strategy": "NONE",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "failure_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "NONE",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "violations",
+          "value": 270
+        }
+      ],
+      "why": "실패가 0.0 인 이웃 칸들은 설계 충돌율이 그대로 재현되지 않아 관측 충돌율이 0.0 에서 0.5 로 낮고, failure_rate 0.0 이면서 위반 270 인 칸이 있어 이 지표의 0.0 이 실패 없음을 뜻하지도 않는다."
+    },
+    {
+      "claim_id": "claim-06",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 18.7237
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 20.4397
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 28.8125
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 64.3599
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 27.496
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 35.713
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 19.7553
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 18.3214
+        }
+      ],
+      "why": "충돌율을 한 단계 내린 이웃 칸인 0.1 과 0.0 에서는 두 경합 모두 REDIS 의 p95 가 더 낮아 순위가 뒤집히고, 경계에 가장 가까운 경합 2 충돌율 0.5 칸에서는 차이가 1.4ms 로 사실상 사라진다."
+    },
+    {
+      "claim_id": "claim-07",
+      "cells": [
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "max",
+          "value": 756.8009
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "over_budget_rate",
+          "value": 0.0333
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "max",
+          "value": 673.3851
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "over_budget_rate",
+          "value": 0.0067
+        },
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "max",
+          "value": 268.8065
+        },
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "over_budget_rate",
+          "value": 0.0067
+        }
+      ],
+      "why": "같은 격자의 다른 칸들은 회차 하나에서 200ms 예산을 넘는 수백 ms 멈춤을 기록했으므로, 세 후보의 예산 초과 0.0 은 전략의 성질이라기보다 runs 1 에서 그 멈춤을 만나지 않은 조건의 산물로 읽힌다."
+    },
+    {
+      "claim_id": "claim-08",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "wait_share",
+          "value": 0.0566
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "wait_share",
+          "value": 0.0525
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "wait_share",
+          "value": 0.0759
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "observed_conflict",
+          "value": 0.0
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "observed_conflict",
+          "value": 0.4
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "observed_conflict",
+          "value": 0.0
+        }
+      ],
+      "why": "경합을 한 단계 내린 칸에서는 충돌율 0.5 에서도 wait_share 가 0.0566 에 머물러 상승이 사라지고, 그 칸의 관측 충돌율이 0.0 이라 상승의 기준은 좌표의 충돌율이 아니라 재현된 충돌율이다."
+    },
+    {
+      "claim_id": "claim-09",
+      "cells": [
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p50",
+          "value": 23.6764
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p50",
+          "value": 23.7635
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p50",
+          "value": 13.6794
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p50",
+          "value": 13.9621
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "throughput_min",
+          "value": 153.5766
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "throughput_median",
+          "value": 416.3587
+        }
+      ],
+      "why": "근거로 든 두 칸의 차이가 0.09ms 와 0.28ms 로 사실상 사라지고, 그 가운데 경합 10 칸은 최저 라운드가 median 의 3분의 1 로 떨어진 회차라 runs 1 에서 이 간격이 회차 산포와 구분되지 않는다."
+    }
+  ]
+}

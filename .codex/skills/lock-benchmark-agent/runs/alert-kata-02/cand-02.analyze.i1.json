@@ -1,0 +1,316 @@
+{
+  "claims": [
+    {
+      "id": "claim-01",
+      "sentence": "경합 2, 충돌율 0.1에서 다중 인스턴스에서 쓸 수 있는 세 전략의 예산 초과율은 모두 0.0이고, p95는 REDIS 18.7237ms, PESSIMISTIC 20.4397ms, OPTIMISTIC 21.7148ms 순이다.",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "over_budget_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "over_budget_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "over_budget_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 18.7237
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 20.4397
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 21.7148
+        }
+      ],
+      "caveats": [
+        "environment",
+        "sample"
+      ]
+    },
+    {
+      "id": "claim-02",
+      "sentence": "경합 10, 충돌율 0.1에서도 REDIS의 p95가 28.8125ms로 PESSIMISTIC의 64.3599ms와 OPTIMISTIC의 29.4113ms보다 낮다.",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 28.8125
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 64.3599
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 29.4113
+        }
+      ],
+      "caveats": [
+        "environment",
+        "sample"
+      ]
+    },
+    {
+      "id": "claim-03",
+      "sentence": "충돌율이 높아지면 순위가 뒤집혀, 경합 10, 충돌율 1.0에서 PESSIMISTIC의 p95는 23.3223ms이고 REDIS의 p95는 64.7651ms다.",
+      "cells": [
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 23.3223
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 64.7651
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "wait_share",
+          "value": 0.9207
+        }
+      ],
+      "caveats": [
+        "environment",
+        "sample"
+      ]
+    },
+    {
+      "id": "claim-04",
+      "sentence": "경합 10, 충돌율 1.0에서 OPTIMISTIC의 실패율은 0.5이고 같은 칸의 대기 비중은 0.8812다.",
+      "cells": [
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "failure_rate",
+          "value": 0.5
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "wait_share",
+          "value": 0.8812
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "wait_p50",
+          "value": 63.9917
+        }
+      ],
+      "caveats": [
+        "environment",
+        "sample"
+      ]
+    },
+    {
+      "id": "claim-05",
+      "sentence": "NONE은 충돌율 1.0에서 불변식을 어겨 경합 2에서 위반 150건, 경합 10에서 위반 270건을 낸다.",
+      "cells": [
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "violations",
+          "value": 150
+        },
+        {
+          "strategy": "NONE",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "violations",
+          "value": 270
+        },
+        {
+          "strategy": "NONE",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "violations",
+          "value": 120
+        }
+      ],
+      "caveats": [
+        "sample"
+      ]
+    },
+    {
+      "id": "claim-06",
+      "sentence": "예산 초과율이 0이 아닌 칸은 셋뿐이고 모두 충돌율 0.1 이하 구역에 있다.",
+      "cells": [
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "over_budget_rate",
+          "value": 0.0333
+        },
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "over_budget_rate",
+          "value": 0.0067
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "over_budget_rate",
+          "value": 0.0067
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "wait_p95",
+          "value": 0.0013
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "wait_p95",
+          "value": 0.0008
+        }
+      ],
+      "caveats": [
+        "environment",
+        "sample"
+      ]
+    }
+  ],
+  "recommendation": {
+    "kind": "single",
+    "strategy": "REDIS",
+    "conditions": [
+      "contention",
+      "conflict_rate",
+      "instances",
+      "environment"
+    ],
+    "based_on": [
+      "claim-01",
+      "claim-02",
+      "claim-03",
+      "claim-04",
+      "claim-05"
+    ],
+    "gives_up": "충돌율이 0.5 이상으로 올라가는 구역에서 비관적 락보다 꼬리가 길어지는 것을 치르고, 충돌이 없는 칸에서도 락 왕복 대기 p50 0.6953ms를 상시 지불한다."
+  },
+  "divergence": {
+    "general_claim": "같은 키에 충돌이 많아지면 직렬화가 심해져 응답 지연이 올라간다.",
+    "cells": [
+      {
+        "strategy": "SYNCHRONIZED",
+        "contention": 2,
+        "conflict_rate": 0.0,
+        "metric": "p95",
+        "value": 19.5036
+      },
+      {
+        "strategy": "SYNCHRONIZED",
+        "contention": 2,
+        "conflict_rate": 1.0,
+        "metric": "p95",
+        "value": 15.3602
+      },
+      {
+        "strategy": "SYNCHRONIZED",
+        "contention": 2,
+        "conflict_rate": 1.0,
+        "metric": "wait_p95",
+        "value": 12.7894
+      },
+      {
+        "strategy": "SYNCHRONIZED",
+        "contention": 2,
+        "conflict_rate": 1.0,
+        "metric": "wait_share",
+        "value": 0.4531
+      },
+      {
+        "strategy": "SYNCHRONIZED",
+        "contention": 2,
+        "conflict_rate": 1.0,
+        "metric": "observed_conflict",
+        "value": 0.5
+      },
+      {
+        "strategy": "PESSIMISTIC",
+        "contention": 2,
+        "conflict_rate": 0.0,
+        "metric": "p95",
+        "value": 19.5707
+      },
+      {
+        "strategy": "PESSIMISTIC",
+        "contention": 2,
+        "conflict_rate": 1.0,
+        "metric": "p95",
+        "value": 15.0422
+      },
+      {
+        "strategy": "REENTRANT_LOCK",
+        "contention": 2,
+        "conflict_rate": 1.0,
+        "metric": "p95",
+        "value": 14.0507
+      }
+    ],
+    "mechanism": "대기 분포는 충돌이 실제로 생겼음을 보여 준다. 경합 2, 충돌율 1.0의 SYNCHRONIZED 칸은 observed_conflict 0.5, wait_p95 12.7894ms, 대기 비중 0.4531로 응답의 절반 가까이가 락 대기다. 그런데도 같은 칸의 p95는 15.3602ms로 대기가 사실상 0인 충돌율 0.0 칸의 19.5036ms보다 낮다. 충돌한 요청은 선행 요청이 이미 만든 행을 찾아 조회만 하고 끝나므로 임계 구역에서 치르는 쓰기가 사라지고, 줄어든 작업량이 늘어난 대기보다 크다. 실패율은 두 칸 모두 0.0이라 이 이득이 요청을 떨어뜨려 얻은 것은 아니다. 같은 역전이 PESSIMISTIC의 19.5707ms에서 15.0422ms, REENTRANT_LOCK의 17.7297ms에서 14.0507ms로 반복된다.",
+    "holds_when": "충돌이 임계 구역의 작업을 줄여 주지 않는 전략에서는 일반론이 그대로 참이다. 경합 10의 REDIS는 충돌율 0.0의 p95 27.496ms에서 충돌율 1.0의 64.7651ms로, 같은 경합의 OPTIMISTIC은 34.0048ms에서 78.6793ms로 오른다. 락 왕복이나 재시도가 충돌마다 일을 더 만들기 때문이다. 조회가 쓰기를 대신하지 못하는 작업, 즉 충돌한 요청도 끝까지 써야 하는 작업에서도 마찬가지다."
+  },
+  "limits": [
+    "무대가 단일 JVM이므로 SYNCHRONIZED와 REENTRANT_LOCK의 값은 인스턴스 둘 이상을 전제한 프로필로 옮길 수 없다.",
+    "지연과 처리량의 절대값은 이 하드웨어와 컨테이너와 MySQL 8.4.8, REPEATABLE-READ, 풀 40에서 나온 값이라 다른 환경으로 옮길 수 없다. 전략 사이의 상대 순서만 읽는다.",
+    "불변식 판정은 추정이다. 위반 0으로 기록된 칸이 그 전략의 안전을 증명하지는 않는다.",
+    "48칸 전부에서 p99와 tail_ratio가 표본 부족으로 비어 있다. 꼬리 순위는 예산 초과율과 p95까지만 매길 수 있고 p99로는 확인하지 못했다.",
+    "runs가 1이라 칸별 산포를 측정하지 못했다. spread_pct가 모두 0.0인 것은 산포가 작다는 뜻이 아니라 반복이 없었다는 뜻이다.",
+    "프로필 지점인 경합 3은 격자에 없다. 경합 2와 경합 10 칸 사이에서 읽은 결론이다.",
+    "경합 2의 충돌율 0.1과 0.5 칸은 모든 전략에서 observed_conflict가 0.0이다. 권장의 근거가 된 칸에서 설계한 충돌이 실현되지 않았으므로, 그 칸은 충돌 없는 상태의 측정에 가깝다.",
+    "충돌율 1.0 칸에서도 observed_conflict는 경합 2에서 0.5, 경합 10에서 0.9로 설계값에 못 미친다.",
+    "프로필이 전제한 인스턴스 2는 격자 어디에서도 측정되지 않았다. 인스턴스가 둘일 때 REDIS가 치르는 락 왕복과 네트워크 비용은 이 표에 없다."
+  ]
+}

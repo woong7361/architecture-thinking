@@ -1,0 +1,88 @@
+{
+  "sites": [
+    {
+      "site": "src/main/java/com/thinking/tennis/kata/AlertRepository.java:34",
+      "rule": "entity_manager_op",
+      "api": "find",
+      "line": "entityManager.find(KataUser.class, userId, LockModeType.PESSIMISTIC_WRITE);",
+      "id": "site-01"
+    },
+    {
+      "site": "src/main/java/com/thinking/tennis/kata/AlertRepository.java:34",
+      "rule": "lock_mode",
+      "api": "PESSIMISTIC_WRITE",
+      "line": "entityManager.find(KataUser.class, userId, LockModeType.PESSIMISTIC_WRITE);",
+      "id": "site-02"
+    },
+    {
+      "site": "src/main/java/com/thinking/tennis/kata/AlertRepository.java:38",
+      "rule": "entity_manager_op",
+      "api": "createNativeQuery",
+      "line": "Number version = (Number) entityManager.createNativeQuery(\"SELECT version FROM kata_users WHERE id = ?\")",
+      "id": "site-03"
+    },
+    {
+      "site": "src/main/java/com/thinking/tennis/kata/AlertRepository.java:57",
+      "rule": "entity_manager_op",
+      "api": "persist",
+      "line": "entityManager.persist(subscription);",
+      "id": "site-04"
+    },
+    {
+      "site": "src/main/java/com/thinking/tennis/kata/AlertService.java:14",
+      "rule": "transactional",
+      "api": "Transactional",
+      "line": "@Transactional",
+      "id": "site-05"
+    },
+    {
+      "site": "src/main/java/com/thinking/tennis/kata/KataUser.java:15",
+      "rule": "jpa_version",
+      "api": "Version",
+      "line": "@Version",
+      "id": "site-06"
+    },
+    {
+      "site": "src/main/java/com/thinking/tennis/kata/OptimisticAlertService.java:39",
+      "rule": "retry_budget",
+      "api": "maxAttempts",
+      "line": "for (int attemptNumber = 1; attemptNumber <= policy.maxAttempts(); attemptNumber++) {",
+      "id": "site-07"
+    },
+    {
+      "site": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java:15",
+      "rule": "propagation_value",
+      "api": "REQUIRES_NEW",
+      "line": "@Transactional(propagation = Propagation.REQUIRES_NEW)",
+      "id": "site-08"
+    },
+    {
+      "site": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java:15",
+      "rule": "transaction_attribute",
+      "api": "propagation",
+      "line": "@Transactional(propagation = Propagation.REQUIRES_NEW)",
+      "id": "site-09"
+    },
+    {
+      "site": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java:15",
+      "rule": "transactional",
+      "api": "Transactional",
+      "line": "@Transactional(propagation = Propagation.REQUIRES_NEW)",
+      "id": "site-10"
+    },
+    {
+      "site": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java:14",
+      "rule": "transactional",
+      "api": "Transactional",
+      "line": "@Transactional",
+      "id": "site-11"
+    },
+    {
+      "site": "src/main/java/com/thinking/tennis/kata/RetryPolicy.java:6",
+      "rule": "retry_budget",
+      "api": "maxAttempts",
+      "line": "public record RetryPolicy(RetryBackoff backoff, Duration base, Duration cap, Duration budget, int maxAttempts) {",
+      "id": "site-12"
+    }
+  ]
+}

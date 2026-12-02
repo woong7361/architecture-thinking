@@ -1,0 +1,12 @@
+{
+  "missed_sites": [
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/OptimisticAlertService.java",
+      "lines": [
+        37,
+        63
+      ],
+      "why_same_resource": "이 메서드는 OptimisticSubscriptionAttempt.subscribe 를 회차마다 다시 불러 같은 (user_id, court_id, play_date, time_slot) 의 WATCHING 행 집합을 조회하고 없으면 삽입하는 구간을 반복 실행한다."
+    }
+  ]
+}

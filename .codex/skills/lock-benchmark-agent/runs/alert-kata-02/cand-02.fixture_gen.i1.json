@@ -1,0 +1,90 @@
+{
+  "spec": {
+    "candidate_id": "cand-02",
+    "target": {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+      "method": "subscribe",
+      "lines": [
+        14,
+        19
+      ]
+    },
+    "resource": "alert_subscriptions 에서 user_id, court_id, play_date, time_slot 이 같고 status 가 'WATCHING' 인 행 집합",
+    "lock_key": "user_id, court_id, play_date, time_slot",
+    "invariant": "같은 사용자가 같은 코트와 같은 날짜와 같은 시간대로 낸 WATCHING 신청은 한 건을 넘지 않는다",
+    "invariant_check": "status='WATCHING' 인 행을 user_id, court_id, play_date, time_slot 으로 묶어 COUNT(*) > 1 인 묶음을 가려내고, 묶음마다 한 건을 넘는 초과분을 더해 위반 건수로 돌려준다",
+    "key_index_changes": "user_id. court_id 와 play_date 와 time_slot 은 고정값이므로 keyIndex 가 다르면 가리키는 행 집합도 겹치지 않는다",
+    "evidence": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [
+          16,
+          18
+        ],
+        "quote": "        return repository.findActive(command)\n                .orElseGet(() -> repository.save(new AlertSubscription(command)))\n                .id();"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [
+          14,
+          14
+        ],
+        "quote": "@Transactional"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          57,
+          57
+        ],
+        "quote": "entityManager.persist(subscription);"
+      },
+      {
+        "path": "src/test/resources/schema.sql",
+        "lines": [
+          15,
+          15
+        ],
+        "quote": "INDEX idx_active_lookup (user_id, court_id, play_date, time_slot, status)"
+      }
+    ],
+    "out_of_scope": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+        "lines": [
+          14,
+          20
+        ],
+        "reason": "같은 조회 후 저장 구간으로 같은 행 집합에 닿지만 데이터 접근 코드가 다른 변형이라 invoke 가 아니라 variant(PESSIMISTIC) 로만 불린다"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+        "lines": [
+          16,
+          24
+        ],
+        "reason": "같은 행 집합에 닿지만 사용자 행의 판본을 올려 충돌을 감지하는 변형이라 invoke 가 아니라 variant(OPTIMISTIC) 로만 불린다"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+        "lines": [
+          22,
+          54
+        ],
+        "reason": "AlertService.subscribe 를 분산 락으로 감싸 같은 행 집합에 닿지만 락 키가 코트와 날짜와 시간대뿐이어서 불변식의 식별 열보다 넓고, 빈으로 등록되지 않아 픽스처가 만들지 않는다"
+      }
+    ],
+    "instances_assumed": 1
+  },
+  "files": [
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/Cand02SubscribeFixture.java",
+      "role": "fixture"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/Cand02SubscribeBenchTest.java",
+      "role": "test"
+    }
+  ],
+  "test_class": "Cand02SubscribeBenchTest"
+}

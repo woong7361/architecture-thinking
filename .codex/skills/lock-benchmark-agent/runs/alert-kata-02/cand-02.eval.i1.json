@@ -1,0 +1,42 @@
+{
+  "inference": [
+    {
+      "claim_id": "claim-01",
+      "box": 2,
+      "basis": "인용한 칸은 결론 방향이다. 경합 2·충돌율 0.1의 over_budget_rate 는 REDIS·PESSIMISTIC·OPTIMISTIC 모두 0.0, p95 는 REDIS 18.7237 < PESSIMISTIC 20.4397 < OPTIMISTIC 21.7148 로 REDIS 가 가장 낮다. 그러나 같은 경합의 이웃 칸이 반대다. 충돌율 0.5 의 p95 는 PESSIMISTIC 18.3214 < REDIS 19.7553, 충돌율 1.0 의 p95 는 PESSIMISTIC 15.0422 < REDIS 21.9485 로 순서가 뒤집힌다. 게다가 인용한 칸의 observed_conflict 는 세 전략 모두 0.0 이어서 설계한 충돌이 실현되지 않은 칸이다. 이웃 칸이 반대라는 조건에서 멈춘다."
+    },
+    {
+      "claim_id": "claim-02",
+      "box": 2,
+      "basis": "인용한 경합 10·충돌율 0.1 칸은 결론을 받친다. p95 가 REDIS 28.8125, OPTIMISTIC 29.4113, PESSIMISTIC 64.3599 로 REDIS 가 가장 낮고, 같은 칸의 p90 도 REDIS 26.5819 < PESSIMISTIC 29.9391, throughput_min 도 REDIS 340.9478 > PESSIMISTIC 153.5766 으로 같은 방향이다. 반면 같은 경합의 충돌율 0.5 칸은 p95 가 PESSIMISTIC 27.4708 < REDIS 44.7753 으로 반대이고, 인용한 칸의 throughput_median 은 PESSIMISTIC 416.3587 > REDIS 409.7679 이며 observed_conflict 는 0.0 이다. 이웃 칸의 역전에서 멈춘다."
+    },
+    {
+      "claim_id": "claim-03",
+      "box": 3,
+      "basis": "인용한 경합 10·충돌율 1.0 칸의 p95 는 PESSIMISTIC 23.3223, REDIS 64.7651 이고 REDIS 의 wait_share 0.9207, observed_conflict 0.9 로 충돌이 실제로 실현된 칸이다. 이웃 칸도 역전 주장과 같은 방향이다. 충돌율 0.0 에서는 p95 가 REDIS 27.496 < PESSIMISTIC 35.713, 충돌율 0.1 의 p90 도 REDIS 26.5819 < PESSIMISTIC 29.9391 이다. 다만 역전이 시작되는 지점은 지목되지 않았다. 충돌율 0.5 에서 이미 PESSIMISTIC 27.4708 < REDIS 44.7753 인데 인용은 1.0 뿐이고, 같은 칸의 over_budget_rate 는 REDIS 0.0, PESSIMISTIC 0.0 으로 예산 지표에서는 차이가 나타나지 않는다. 역전 조건을 표에서 지목했는가에서 멈춘다."
+    },
+    {
+      "claim_id": "claim-04",
+      "box": 3,
+      "basis": "인용한 경합 10·충돌율 1.0 의 OPTIMISTIC 칸은 failure_rate 0.5, by_kind 의 exhausted 150, wait_share 0.8812, wait_p50 63.9917 로 결론 방향이고 반대 방향 이웃이 없다. 이웃 칸은 경계를 보여 준다. 같은 경합의 충돌율 0.5 는 failure_rate 0.0, wait_share 0.4625 이고 경합 2 의 충돌율 1.0 도 failure_rate 0.0, wait_share 0.3558 이다. 그 경계가 주장 문장에 지목되지 않았고 인용한 칸의 over_budget_rate 는 0.0 이다. 실패가 사라지는 조건을 지목했는가에서 멈춘다."
+    },
+    {
+      "claim_id": "claim-05",
+      "box": 3,
+      "basis": "인용한 NONE 칸은 violations 가 경합 2·충돌율 1.0 에서 150, 경합 10·충돌율 1.0 에서 270 이고 이웃인 경합 10·충돌율 0.5 도 120 으로 같은 방향이며 반대 방향 칸이 없다. 경합 2·충돌율 0.5 는 violations 0, observed_conflict 0.0 으로 경계에 해당한다. 다만 문장은 \"충돌율 1.0 에서\"라고만 묶는데 같은 cells 의 경합 10·충돌율 0.5 가 이미 120 이므로 위반이 시작되는 충돌율이 경합에 따라 다르다는 조건은 지목되지 않았다. 또 두 칸의 observed_conflict 는 0.0 이고 failure.rate 도 0.0 이어서 위반이 충돌 신호나 실패율로는 드러나지 않는다. 역전 조건 지목에서 멈춘다."
+    },
+    {
+      "claim_id": "claim-06",
+      "box": 3,
+      "basis": "over_budget_rate 가 0 이 아닌 칸은 SYNCHRONIZED 경합 10·충돌율 0.0 의 0.0333, NONE 경합 2·충돌율 0.0 의 0.0067, REENTRANT_LOCK 경합 2·충돌율 0.1 의 0.0067 뿐이고 모두 충돌율 0.1 이하다. 이웃 칸도 같은 방향이다. SYNCHRONIZED 경합 10·충돌율 0.1 과 REENTRANT_LOCK 경합 2·충돌율 0.0 과 NONE 경합 2·충돌율 0.1 의 over_budget_rate 는 모두 0.0 이고, 세 칸의 max 는 756.8009, 268.8065, 673.3851 에 throughput_min 은 13.2126, 7.4391, 2.9699 로 단발 지연이 원인임을 가리키며 wait_p95 는 0.0013 과 0.0008 로 락 대기가 아니다. 결론이 뒤집히는 조건은 지목되지 않아 거기서 멈춘다."
+    }
+  ],
+  "scope": {
+    "box": 4,
+    "basis": "권장은 REDIS 단일이고 conditions 네 개가 모두 서술에 반영돼 있다. 충돌율은 gives_up 이 \"충돌율이 0.5 이상으로 올라가는 구역에서 비관적 락보다 꼬리가 길어지는 것을 치르고\"로 받고, 실제로 경합 10·충돌율 0.5 의 p95 는 REDIS 44.7753 대 PESSIMISTIC 27.4708 이다. 경합 수는 \"프로필 지점인 경합 3 은 격자에 없다. 경합 2 와 경합 10 칸 사이에서 읽은 결론이다\"로 붙었다. 인스턴스 수는 \"무대가 단일 JVM\"과 \"프로필이 전제한 인스턴스 2 는 격자 어디에서도 측정되지 않았다\"로 붙었다. 환경 종속은 \"이 하드웨어와 컨테이너와 MySQL 8.4.8, REPEATABLE-READ, 풀 40 에서 나온 값이라 다른 환경으로 옮길 수 없다. 전략 사이의 상대 순서만 읽는다\"로 붙었다. 네 조건 모두 적히기만 한 것이 아니라 권장이 치르는 값과 구역 서술에 반영됐다."
+  },
+  "divergence": {
+    "box": 4,
+    "basis": "지목한 칸이 일반론과 어긋난다. SYNCHRONIZED 경합 2 는 충돌율 0.0 의 p95 19.5036 에서 충돌율 1.0 의 15.3602 로 내려가고, 같은 역전이 PESSIMISTIC 19.5707→15.0422, REENTRANT_LOCK 17.7297→14.0507 에서 반복된다. 메커니즘이 측정된 값에 걸려 있다. 충돌이 실제로 생겼음은 경합 2·충돌율 1.0 SYNCHRONIZED 칸의 observed_conflict 0.5, wait_p95 12.7894, wait_share 0.4531 이 보여 주고, 이득이 요청을 떨어뜨려 얻은 것이 아님은 두 칸의 failure.rate 0.0 과 by_kind 전부 0 이 보여 준다. 일반론이 참이 되는 조건도 표에서 지목했다. 경합 10 의 REDIS 는 p95 27.496 에서 64.7651 로, OPTIMISTIC 은 34.0048 에서 78.6793 으로 오르며 각각 wait_share 가 0.0464 에서 0.9207, 0.0 에서 0.8812 로 커진다. 여기에 조회가 쓰기를 대신하지 못하는 작업이라는 무대 밖 조건이 덧붙었다."
+  }
+}

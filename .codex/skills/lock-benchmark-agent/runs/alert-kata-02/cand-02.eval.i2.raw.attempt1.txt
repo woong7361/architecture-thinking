@@ -1,0 +1,49 @@
+```json
+{
+  "inference": [
+    {
+      "claim_id": "claim-01",
+      "box": 3,
+      "basis": "인용한 경합 2 충돌율 0.0 칸의 p95 는 PESSIMISTIC 19.5707, REDIS 20.0711, OPTIMISTIC 21.2361 이고 충돌율 0.1 칸은 REDIS 18.7237, PESSIMISTIC 20.4397, OPTIMISTIC 21.7148 로 최저가 바뀐다는 서술과 맞는다. 반대 칸으로 든 경합 2 충돌율 0.1 의 observed_conflict 는 REDIS 0.0, PESSIMISTIC 0.0 이라 두 칸의 실현 충돌이 같아 값이 모여 있다는 결론과 같은 방향이다. 경합 2 충돌율 0.5 칸도 PESSIMISTIC 18.3214, REDIS 19.7553, OPTIMISTIC 20.3468 로 모여 있어 반대가 아니다. 다만 경합 2 충돌율 1.0 칸은 PESSIMISTIC 15.0422, REDIS 21.9485, OPTIMISTIC 25.8154 로 흩어지고 최저가 고정되는데, 문장이 범위를 두 칸으로 한정하면서도 모임이 풀리는 충돌율을 지목하지는 않아 거기서 멈춘다."
+    },
+    {
+      "claim_id": "claim-02",
+      "box": 3,
+      "basis": "경합 10 충돌율 0.0 의 p95 는 REDIS 27.496, OPTIMISTIC 34.0048, PESSIMISTIC 35.713 이고 충돌율 0.1 은 REDIS 28.8125, OPTIMISTIC 29.4113, PESSIMISTIC 64.3599 다. 같은 조건의 이웃 지표도 같은 방향으로, 경합 10 충돌율 0.1 의 p90 은 REDIS 26.5819 가 OPTIMISTIC 27.6447 과 PESSIMISTIC 29.9391 보다 낮고 throughput_min 은 PESSIMISTIC 153.5766 으로 내려앉는다. 경합 10 충돌율 0.0 의 REDIS observed_conflict 0.0 은 설계 충돌 0.0 과 어긋나지 않는다. 경합 2 충돌율 0.0 에서는 PESSIMISTIC 19.5707 이 REDIS 20.0711 보다 낮고 경합 10 충돌율 0.5 에서는 PESSIMISTIC 27.4708 이 REDIS 44.7753 보다 낮아 반대지만, 문장이 경합 10 과 충돌율 0.0·0.1 로 범위를 묶었다. 최저가 되돌아가는 충돌율은 이 문장에서 지목하지 않는다."
+    },
+    {
+      "claim_id": "claim-03",
+      "box": 3,
+      "basis": "인용한 네 쌍은 경합 10 충돌율 0.5 의 PESSIMISTIC 27.4708 대 REDIS 44.7753, 충돌율 1.0 의 23.3223 대 64.7651, 경합 2 충돌율 0.5 의 18.3214 대 19.7553, 충돌율 1.0 의 15.0422 대 21.9485 로 모두 결론 방향이다. 반대 칸인 충돌율 0.1 은 경합 2 에서 REDIS 18.7237 대 PESSIMISTIC 20.4397, 경합 10 에서 28.8125 대 64.3599 로 뒤바뀌는데, 이는 경계가 0.5 라는 결론이 예측하는 방향이다. 그런데 경합 2 충돌율 0.5 칸의 observed_conflict 는 REDIS 0.0, PESSIMISTIC 0.0 이고 충돌율 0.1 칸도 둘 다 0.0 이어서, 경합 2 쪽 경계는 실현된 충돌 신호가 같은 두 칸 사이에서 갈린다. 경계를 충돌율로 지목한 근거가 그 경합 수에서는 표에 서지 않는다."
+    },
+    {
+      "claim_id": "claim-04",
+      "box": 2,
+      "basis": "경합 10 충돌율 1.0 의 OPTIMISTIC 은 failure.rate 0.5, by_kind.exhausted 150 이고 경합 2 충돌율 1.0 과 경합 10 충돌율 0.5 는 0.0 이라 실패가 그 칸에만 있다는 부분은 받쳐진다. 그러나 같이 인용한 대기 지표는 반대 칸에서 뒤집힌다. 같은 조건의 REDIS 는 wait.share 0.9207 로 더 높은데 failure.rate 0.0 이고 REENTRANT_LOCK 은 0.8594 에 0.0 이다. OPTIMISTIC 자신의 경합 10 충돌율 0.5 칸도 wait.max 71.4805 인데 failure.rate 0.0 이다. 대기 비중과 대기 p50 을 실패의 근거로 든 것은 선택적 인용이다. 더하여 문장은 대기 비중이 0.9 를 넘는다고 적었으나 인용한 칸의 wait.share 는 0.8812 이고, 같은 칸의 observed_conflict 는 0.9 다."
+    },
+    {
+      "claim_id": "claim-05",
+      "box": 3,
+      "basis": "인용한 칸은 NONE 경합 2 충돌율 1.0 의 violations 150, 경합 10 충돌율 0.5 의 120, 충돌율 1.0 의 270 이고 세 칸 모두 invariant.disqualified true 다. 반대 칸인 NONE 경합 2 충돌율 0.5 와 경합 10 충돌율 0.1 은 violations 0, disqualified false 로 격자 축을 따라 올라갈 때만 위반이 난다는 결론과 같은 방향이다. 위반 칸의 detail 도 2 행, 5 행, 10 행으로 경합 수에 따라 늘어난다. 한편 같은 칸의 observed_conflict 는 경합 2 충돌율 1.0 에서 0.0, 경합 10 충돌율 0.5 에서 0.0 이라 충돌 신호가 위반을 뒷받침해 주지는 않는다. 위반이 시작되는 충돌율이 경합 2 와 경합 10 에서 다르다는 경계를 문장이 적지 않아 거기서 멈춘다."
+    },
+    {
+      "claim_id": "claim-06",
+      "box": 3,
+      "basis": "over_budget_rate 가 0 이 아닌 칸은 SYNCHRONIZED 경합 10 충돌율 0.0 의 0.0333, NONE 경합 2 충돌율 0.0 의 0.0067, REENTRANT_LOCK 경합 2 충돌율 0.1 의 0.0067 로 48 칸 가운데 셋뿐이다. 반대 칸도 같은 방향으로, SYNCHRONIZED 경합 10 충돌율 0.1 은 max 28.2741 에 over_budget_rate 0.0 이고 REENTRANT_LOCK 경합 2 충돌율 0.5 는 max 27.0499 에 0.0 이다. 초과가 난 세 칸은 max 756.8009, 268.8065, 673.3851 과 throughput_rps.min_round 13.2126, 7.4391, 2.9699 로 라운드 하나가 멈춘 모양이고, 그 칸의 wait_ms.p95 는 0.0013 과 0.0008 이며 NONE 칸은 wait_ms 가 없어 근거에서 빠진다. 락 대기가 원인이 아니라는 결론이 이웃 칸과 어긋나지 않는다. 초과가 락 대기에서 나오는 조건은 지목되지 않았다."
+    },
+    {
+      "claim_id": "claim-07",
+      "box": 2,
+      "basis": "인용한 over_budget_rate 0.0 은 OPTIMISTIC 경합 10 충돌율 1.0, REDIS 경합 10 충돌율 1.0, PESSIMISTIC 경합 10 충돌율 0.1 세 칸에서 값 그대로다. 그러나 반대 칸으로 든 OPTIMISTIC 경합 10 충돌율 1.0 의 failure.rate 는 0.5, by_kind.exhausted 150 이어서, 그 칸의 초과율 0.0 은 요청 절반이 떨어진 뒤 남은 응답에서 나온 값이다. 가장 긴 p95 칸에서도 예산을 지켰다는 결론과 반대 방향이다. 또 SYNCHRONIZED 경합 10 충돌율 0.0 은 p95 34.9348 로 훨씬 짧은데 over_budget_rate 0.0333 이고, REENTRANT_LOCK 경합 2 충돌율 0.1 은 p95 18.3238 에 0.0067, NONE 경합 2 충돌율 0.0 은 p95 14.3979 에 0.0067 이다. 초과율은 p95 길이를 따라가지 않으므로 긴 p95 와 0.0 을 묶은 것이 꼬리 안전을 보이지 못한다."
+    }
+  ],
+  "scope": {
+    "box": 4,
+    "basis": "conditions 에 적힌 넷이 모두 서술에 반영된다. 충돌율은 gives_up 의 \"충돌율이 0.5 이상으로 올라가는 구역에서 PESSIMISTIC 보다 p95 가 길어진다\"와 limits 의 뒤집힘 조건 0.5 로 반영됐고, 경합 수는 gives_up 의 \"경합 2 충돌율 0.1 칸\" 과 limits 의 경합 3 이 격자에 없다, 경합 30 은 격자 밖이고 경합 10 까지만 측정했다로 반영됐다. 인스턴스 수는 limits 의 인스턴스 2 가 격자 어디에서도 측정되지 않았다와 무대가 단일 JVM 이라 SYNCHRONIZED 와 REENTRANT_LOCK 을 후보에서 뺐다로 반영되고, gives_up 도 외부 구성 요소를 하나 더 운영해야 한다를 값으로 치른다. 환경 종속은 limits 의 절대값은 이 하드웨어와 컨테이너와 MySQL 8.4.8, REPEATABLE-READ, 풀 40 에서 나온 값이라 옮길 수 없고 상대 순서만 읽는다로 반영됐다. 적혀만 있고 서술에 닿지 않은 조건은 없다."
+  },
+  "divergence": {
+    "box": 4,
+    "basis": "지목한 칸은 일반론과 반대 방향이다. SYNCHRONIZED 경합 2 는 충돌율 0.0 의 p95 19.5036 에서 충돌율 1.0 의 15.3602 로 내려가고, 같은 역전이 PESSIMISTIC 19.5707 에서 15.0422, REENTRANT_LOCK 17.7297 에서 14.0507 로 반복된다. 메커니즘이 측정된 값에 걸려 있다. 경합 2 충돌율 1.0 의 SYNCHRONIZED 칸은 observed_conflict 0.5, wait_ms.p95 12.7894, wait_ms.share 0.4531 로 직렬화가 실제로 일어났음을 대기 분포와 충돌 신호로 보이고, failure.rate 0.0 과 by_kind 가 모두 0 이라 요청을 떨어뜨려 얻은 이득이 아님을 실패 종류로 배제한다. 일반론이 참이 되는 조건도 표의 다른 칸으로 지목했다. 경합 10 의 REDIS 는 p95 27.496 에서 64.7651, OPTIMISTIC 은 34.0048 에서 78.6793 으로 오른다. 더하여 충돌한 요청도 끝까지 써야 하는 작업이라는 무대 밖 조건을 함께 들었다."
+  }
+}
+```

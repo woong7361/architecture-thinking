@@ -1,0 +1,717 @@
+{
+  "claims": [
+    {
+      "id": "claim-01",
+      "sentence": "경합 10, 충돌율 0.1 칸에서 REDIS의 p95 28.8125ms가 PESSIMISTIC 64.3599ms와 OPTIMISTIC 29.4113ms보다 낮아 세 후보 가운데 가장 낮고, 같은 경합에서 충돌율이 0.5로 오르면 REDIS 44.7753ms가 PESSIMISTIC 27.4708ms보다 높아져 순위가 뒤집힌다. 그 칸의 OPTIMISTIC은 68.7456ms로 여전히 가장 높다.",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 28.8125
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 64.3599
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 29.4113
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 44.7753
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 27.4708
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 68.7456
+        }
+      ],
+      "caveats": [
+        "environment",
+        "sample",
+        "single_jvm"
+      ]
+    },
+    {
+      "id": "claim-02",
+      "sentence": "경합 2, 충돌율 0.1 칸에서도 REDIS의 p95 18.7237ms가 PESSIMISTIC 20.4397ms와 OPTIMISTIC 21.7148ms보다 낮지만, 이 경합에서 순위는 양쪽 이웃 칸에서 모두 뒤집힌다. 충돌율 0.0에서는 REDIS 20.0711ms가 PESSIMISTIC 19.5707ms보다 높고, 충돌율 0.5에서는 REDIS 19.7553ms가 PESSIMISTIC 18.3214ms보다 높다.",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 18.7237
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 20.4397
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 21.7148
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 20.0711
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 19.5707
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 19.7553
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 18.3214
+        }
+      ],
+      "caveats": [
+        "environment",
+        "sample",
+        "single_jvm"
+      ]
+    },
+    {
+      "id": "claim-03",
+      "sentence": "경합 10, 충돌율 0.1의 PESSIMISTIC p95 64.3599ms는 같은 칸 p90 29.9391ms의 두 배를 넘지만, 이웃 칸에는 그만한 간격이 없다. 충돌율 0.0은 p90 30.322ms에 p95 35.713ms이고 충돌율 0.5는 p90 25.6823ms에 p95 27.4708ms다.",
+      "cells": [
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p90",
+          "value": 29.9391
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 64.3599
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p90",
+          "value": 30.322
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 35.713
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "p90",
+          "value": 25.6823
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 27.4708
+        }
+      ],
+      "caveats": [
+        "environment",
+        "sample",
+        "single_jvm"
+      ]
+    },
+    {
+      "id": "claim-04",
+      "sentence": "경합 10의 네 충돌율 칸 모두에서 OPTIMISTIC의 p95가 REDIS보다 높고 뒤집히는 칸이 없다. 충돌율 0.0은 34.0048ms 대 27.496ms, 0.1은 29.4113ms 대 28.8125ms, 0.5는 68.7456ms 대 44.7753ms, 1.0은 78.6793ms 대 64.7651ms다.",
+      "cells": [
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 34.0048
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 27.496
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 29.4113
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 28.8125
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 68.7456
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 44.7753
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 78.6793
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 64.7651
+        }
+      ],
+      "caveats": [
+        "environment",
+        "sample",
+        "single_jvm"
+      ]
+    },
+    {
+      "id": "claim-05",
+      "sentence": "OPTIMISTIC의 failure_rate가 0이 아닌 칸은 경합 10과 충돌율 1.0이 겹친 한 칸뿐으로 0.5이고, 이웃 칸인 경합 10 충돌율 0.5와 경합 10 충돌율 0.1과 경합 2 충돌율 1.0은 모두 0.0이며 같은 코너의 REDIS와 PESSIMISTIC도 0.0이다.",
+      "cells": [
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "failure_rate",
+          "value": 0.5
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "failure_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "failure_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "failure_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "failure_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "failure_rate",
+          "value": 0.0
+        }
+      ],
+      "caveats": [
+        "environment",
+        "sample",
+        "single_jvm"
+      ]
+    },
+    {
+      "id": "claim-06",
+      "sentence": "경합 10에서 REDIS와 PESSIMISTIC의 p95 순위는 충돌율 0.1과 0.5 사이에서 바뀐다. 충돌율 0.0은 27.496ms 대 35.713ms, 0.1은 28.8125ms 대 64.3599ms로 REDIS가 낮고, 0.5는 44.7753ms 대 27.4708ms, 1.0은 64.7651ms 대 23.3223ms로 REDIS가 높다.",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 27.496
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 35.713
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 28.8125
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 64.3599
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 44.7753
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 27.4708
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 64.7651
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 23.3223
+        }
+      ],
+      "caveats": [
+        "environment",
+        "sample",
+        "single_jvm"
+      ]
+    },
+    {
+      "id": "claim-07",
+      "sentence": "경합 2에서는 REDIS의 p95가 PESSIMISTIC보다 낮은 칸이 충돌율 0.1 하나뿐이고 나머지 세 칸은 모두 REDIS가 높아, 충돌율이 오를 때 한 방향으로 바뀌지 않는다. 충돌율 0.0은 20.0711ms 대 19.5707ms, 0.1은 18.7237ms 대 20.4397ms, 0.5는 19.7553ms 대 18.3214ms, 1.0은 21.9485ms 대 15.0422ms다.",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 20.0711
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 19.5707
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 18.7237
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 20.4397
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 19.7553
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 18.3214
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 21.9485
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 15.0422
+        }
+      ],
+      "caveats": [
+        "environment",
+        "sample",
+        "single_jvm"
+      ]
+    },
+    {
+      "id": "claim-08",
+      "sentence": "세 후보가 격자에서 기록한 칸별 max 가운데 가장 큰 값은 OPTIMISTIC 84.6903ms, REDIS 71.0353ms, PESSIMISTIC 65.0043ms이고 그 세 칸의 over_budget_rate는 모두 0.0이다.",
+      "cells": [
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "max",
+          "value": 84.6903
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "over_budget_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "max",
+          "value": 71.0353
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "over_budget_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "max",
+          "value": 65.0043
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "over_budget_rate",
+          "value": 0.0
+        }
+      ],
+      "caveats": [
+        "environment",
+        "sample",
+        "single_jvm"
+      ]
+    },
+    {
+      "id": "claim-09",
+      "sentence": "REDIS에서 지연이 락 대기로 채워지는 몫은 충돌율 0.1 위에서 커지고, 0.0에서 0.1로 갈 때는 두 경합 모두 오히려 줄어 방향이 뒤집힌다. 경합 10의 wait_share는 0.0에서 0.0464, 0.1에서 0.0402, 0.5에서 0.5148, 1.0에서 0.9207이고, 경합 2는 0.0에서 0.0759, 0.1에서 0.0525, 0.5에서 0.0566, 1.0에서 0.5252다.",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "wait_share",
+          "value": 0.0464
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "wait_share",
+          "value": 0.0402
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "wait_share",
+          "value": 0.5148
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "wait_share",
+          "value": 0.9207
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "wait_share",
+          "value": 0.0759
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "wait_share",
+          "value": 0.0525
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "wait_share",
+          "value": 0.0566
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "wait_share",
+          "value": 0.5252
+        }
+      ],
+      "caveats": [
+        "environment",
+        "sample",
+        "single_jvm"
+      ]
+    },
+    {
+      "id": "claim-10",
+      "sentence": "중앙값에서는 REDIS가 아니라 PESSIMISTIC이 낮고, 뒤집히는 칸은 경합 10 충돌율 0.0 하나다. 충돌율 0.1은 경합 2에서 13.6794ms 대 13.9621ms, 경합 10에서 23.6764ms 대 23.7635ms이고 경합 10 충돌율 1.0은 17.8609ms 대 38.3153ms인데, 경합 10 충돌율 0.0에서는 25.2062ms 대 22.9613ms로 PESSIMISTIC이 높다.",
+      "cells": [
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p50",
+          "value": 13.6794
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p50",
+          "value": 13.9621
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p50",
+          "value": 23.6764
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p50",
+          "value": 23.7635
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "p50",
+          "value": 17.8609
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "p50",
+          "value": 38.3153
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p50",
+          "value": 25.2062
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p50",
+          "value": 22.9613
+        }
+      ],
+      "caveats": [
+        "environment",
+        "sample",
+        "single_jvm"
+      ]
+    }
+  ],
+  "recommendation": {
+    "kind": "conditional",
+    "regions": [
+      {
+        "when": "인스턴스 둘 이상, 충돌율 0.1 지점, 경합 2와 10 사이, MySQL 8.4.8 REPEATABLE-READ 풀 40 무대",
+        "strategy": "REDIS"
+      },
+      {
+        "when": "인스턴스 둘 이상, 충돌율 0.5 이상, 경합 2와 10 사이, MySQL 8.4.8 REPEATABLE-READ 풀 40 무대",
+        "strategy": "PESSIMISTIC"
+      }
+    ],
+    "conditions": [
+      "contention",
+      "conflict_rate",
+      "instances",
+      "environment"
+    ],
+    "based_on": [
+      "claim-01",
+      "claim-02",
+      "claim-03",
+      "claim-04",
+      "claim-05",
+      "claim-06",
+      "claim-07",
+      "claim-08",
+      "claim-10"
+    ],
+    "gives_up": "충돌율 0.1 구역에서 REDIS를 두는 대가로 중앙값은 PESSIMISTIC보다 높고 경합 2 충돌율 0.0 칸에서는 p95 이득도 20.0711ms 대 19.5707ms로 사라지며, 구역 경계를 넘어 충돌이 같은 키로 몰리면 경합 10 충돌율 1.0에서 p95가 64.7651ms로 PESSIMISTIC 23.3223ms의 두 배를 넘는다."
+  },
+  "divergence": {
+    "general_claim": "같은 프로세스 안의 로컬 락이 네트워크를 타는 분산 락보다 빠르다.",
+    "cells": [
+      {
+        "strategy": "SYNCHRONIZED",
+        "contention": 10,
+        "conflict_rate": 0.0,
+        "metric": "over_budget_rate",
+        "value": 0.0333
+      },
+      {
+        "strategy": "SYNCHRONIZED",
+        "contention": 10,
+        "conflict_rate": 0.0,
+        "metric": "max",
+        "value": 756.8009
+      },
+      {
+        "strategy": "SYNCHRONIZED",
+        "contention": 10,
+        "conflict_rate": 0.0,
+        "metric": "wait_p95",
+        "value": 0.0013
+      },
+      {
+        "strategy": "SYNCHRONIZED",
+        "contention": 10,
+        "conflict_rate": 0.0,
+        "metric": "wait_share",
+        "value": 0.0
+      },
+      {
+        "strategy": "SYNCHRONIZED",
+        "contention": 10,
+        "conflict_rate": 0.0,
+        "metric": "observed_conflict",
+        "value": 0.0
+      },
+      {
+        "strategy": "REDIS",
+        "contention": 10,
+        "conflict_rate": 0.0,
+        "metric": "over_budget_rate",
+        "value": 0.0
+      },
+      {
+        "strategy": "REDIS",
+        "contention": 10,
+        "conflict_rate": 0.0,
+        "metric": "max",
+        "value": 28.0686
+      },
+      {
+        "strategy": "REDIS",
+        "contention": 10,
+        "conflict_rate": 0.0,
+        "metric": "wait_share",
+        "value": 0.0464
+      }
+    ],
+    "mechanism": "이 칸에서 SYNCHRONIZED의 대기 분포는 wait_p95 0.0013ms, wait_share 0.0으로 사실상 비어 있는데도 over_budget_rate가 0.0333이고 max가 756.8009ms다. 긴 꼬리를 만든 것이 락 대기가 아니라는 뜻이고, observed_conflict가 0.0이라 임계 구역이 겹치지도 않았다. 같은 칸의 REDIS는 wait_share 0.0464로 락 왕복 비용을 꾸준히 내는 대신 max가 28.0686ms에 머물러 예산을 넘긴 요청이 없다. 키마다 왕복 비용을 고정으로 내는 쪽이 꼬리를 좁혔고, 대기가 거의 없는 로컬 락 쪽에서 예산 초과가 났다.",
+    "holds_when": "대기가 실제로 쌓이는 구역에서는 일반론이 참이다. 경합 10, 충돌율 1.0에서 SYNCHRONIZED의 p95는 26.9656ms이고 REDIS는 64.7651ms다. 다만 이 비교는 인스턴스가 하나일 때만 선택지로 성립하고, 인스턴스가 둘 이상이면 로컬 락은 후보가 아니다."
+  },
+  "limits": [
+    "단일 JVM 한 대 위에서 여섯 전략을 돌린 무대다. 인스턴스를 둘 이상 띄운 배치는 재지 않았고, 한 JVM 안에서만 효력이 있는 전략의 값도 그 무대에서 나온 값이다.",
+    "지연 값은 이 하드웨어와 컨테이너와 MySQL 8.4.8, REPEATABLE-READ, 풀 40의 값이다. 절대값을 다른 환경으로 옮길 수 없고 전략 사이의 차이만 같은 무대 안에서 읽을 수 있다.",
+    "불변식 위반 집계는 측정된 값이지만 그 불변식이 무엇인가는 후보 사양의 추정이다. 식별 열이 다르게 정의되면 위반 수와 탈락 여부가 달라진다.",
+    "모든 칸의 p99가 표본 부족으로 비어 있다. 꼬리 순위를 p95까지만 말할 수 있고 p99 이상의 거동은 이 표가 말하지 않는다.",
+    "칸마다 runs 1이라 회차 간 산포를 비교할 수 없다. spread_pct가 0.0인 것은 산포가 작다는 뜻이 아니라 비교할 다른 회차가 없다는 뜻이다. 경합 10 충돌율 0.1의 PESSIMISTIC p95 솟음이 회차 특유의 사건인지 구분할 수 없고, 그 칸이 권장의 근거 가운데 하나다.",
+    "격자의 경합은 2와 10뿐이어서 프로필 지점의 경합 3을 직접 잰 칸이 없다. 경합 2 칸과 경합 10 칸 사이를 보간하지 않고 둘을 따로 읽었으며, 두 경합에서 순위가 바뀌는 충돌율 지점도 서로 다르다.",
+    "순위가 바뀌는 자리는 격자에 있는 좌표 사이로만 좁혔다. 경합 10에서는 충돌율 0.1과 0.5 사이이고, 그 구간 안에서 실제로 바뀌는 값은 재지 않았다.",
+    "경합 2에서는 REDIS와 PESSIMISTIC의 p95 차이가 두 ms 안쪽이고 충돌율에 따라 한 방향으로 움직이지 않는다. 그 경합의 구역 경계는 이 격자로 정하지 못한다.",
+    "설계 충돌율과 관측 충돌율이 어긋난 칸이 있다. NONE은 충돌율 1.0 설계에서 관측 0.0이고 여러 전략이 충돌율 1.0 설계에서 관측 0.5 또는 0.9다. 좌표의 충돌율이 그대로 재현된 것이 아니다.",
+    "대기 계측이 없는 전략이 있다. NONE과 PESSIMISTIC의 wait_ms가 비어 있어 그 전략의 지연에서 대기가 차지하는 몫을 다른 전략과 같은 방식으로 비교할 수 없다."
+  ]
+}

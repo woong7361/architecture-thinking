@@ -1,0 +1,1037 @@
+{
+  "candidate_id": "cand-02",
+  "status": "READY",
+  "iteration": 3,
+  "analysis": {
+    "claims": [
+      {
+        "id": "claim-01",
+        "sentence": "프로필 지점에 가장 가까운 경합 2 구역에서 다중 인스턴스 후보 세 전략의 p95 최저는 충돌율 0.0 칸에서 PESSIMISTIC 19.5707ms, 충돌율 0.1 칸에서 REDIS 18.7237ms로 서로 바뀌고, 두 칸의 여섯 값은 모두 18.7237ms와 21.7148ms 사이에 모여 있다.",
+        "cells": [
+          {
+            "strategy": "PESSIMISTIC",
+            "contention": 2,
+            "conflict_rate": 0.0,
+            "metric": "p95",
+            "value": 19.5707
+          },
+          {
+            "strategy": "REDIS",
+            "contention": 2,
+            "conflict_rate": 0.0,
+            "metric": "p95",
+            "value": 20.0711
+          },
+          {
+            "strategy": "OPTIMISTIC",
+            "contention": 2,
+            "conflict_rate": 0.0,
+            "metric": "p95",
+            "value": 21.2361
+          },
+          {
+            "strategy": "REDIS",
+            "contention": 2,
+            "conflict_rate": 0.1,
+            "metric": "p95",
+            "value": 18.7237
+          },
+          {
+            "strategy": "PESSIMISTIC",
+            "contention": 2,
+            "conflict_rate": 0.1,
+            "metric": "p95",
+            "value": 20.4397
+          },
+          {
+            "strategy": "OPTIMISTIC",
+            "contention": 2,
+            "conflict_rate": 0.1,
+            "metric": "p95",
+            "value": 21.7148
+          }
+        ],
+        "caveats": [
+          "environment",
+          "sample"
+        ]
+      },
+      {
+        "id": "claim-02",
+        "sentence": "경합이 10으로 오르면 충돌율 0.0과 0.1 두 칸 모두에서 REDIS의 p95가 27.496ms와 28.8125ms로 최저이고, PESSIMISTIC은 35.713ms와 64.3599ms, OPTIMISTIC은 34.0048ms와 29.4113ms다.",
+        "cells": [
+          {
+            "strategy": "REDIS",
+            "contention": 10,
+            "conflict_rate": 0.0,
+            "metric": "p95",
+            "value": 27.496
+          },
+          {
+            "strategy": "PESSIMISTIC",
+            "contention": 10,
+            "conflict_rate": 0.0,
+            "metric": "p95",
+            "value": 35.713
+          },
+          {
+            "strategy": "OPTIMISTIC",
+            "contention": 10,
+            "conflict_rate": 0.0,
+            "metric": "p95",
+            "value": 34.0048
+          },
+          {
+            "strategy": "REDIS",
+            "contention": 10,
+            "conflict_rate": 0.1,
+            "metric": "p95",
+            "value": 28.8125
+          },
+          {
+            "strategy": "PESSIMISTIC",
+            "contention": 10,
+            "conflict_rate": 0.1,
+            "metric": "p95",
+            "value": 64.3599
+          },
+          {
+            "strategy": "OPTIMISTIC",
+            "contention": 10,
+            "conflict_rate": 0.1,
+            "metric": "p95",
+            "value": 29.4113
+          }
+        ],
+        "caveats": [
+          "environment",
+          "sample"
+        ]
+      },
+      {
+        "id": "claim-03",
+        "sentence": "충돌율 0.5부터는 두 경합 수 모두에서 PESSIMISTIC의 p95가 REDIS보다 낮아, 경합 10에서 27.4708ms 대 44.7753ms와 23.3223ms 대 64.7651ms, 경합 2에서 18.3214ms 대 19.7553ms와 15.0422ms 대 21.9485ms다.",
+        "cells": [
+          {
+            "strategy": "PESSIMISTIC",
+            "contention": 10,
+            "conflict_rate": 0.5,
+            "metric": "p95",
+            "value": 27.4708
+          },
+          {
+            "strategy": "REDIS",
+            "contention": 10,
+            "conflict_rate": 0.5,
+            "metric": "p95",
+            "value": 44.7753
+          },
+          {
+            "strategy": "PESSIMISTIC",
+            "contention": 10,
+            "conflict_rate": 1.0,
+            "metric": "p95",
+            "value": 23.3223
+          },
+          {
+            "strategy": "REDIS",
+            "contention": 10,
+            "conflict_rate": 1.0,
+            "metric": "p95",
+            "value": 64.7651
+          },
+          {
+            "strategy": "PESSIMISTIC",
+            "contention": 2,
+            "conflict_rate": 0.5,
+            "metric": "p95",
+            "value": 18.3214
+          },
+          {
+            "strategy": "REDIS",
+            "contention": 2,
+            "conflict_rate": 0.5,
+            "metric": "p95",
+            "value": 19.7553
+          },
+          {
+            "strategy": "PESSIMISTIC",
+            "contention": 2,
+            "conflict_rate": 1.0,
+            "metric": "p95",
+            "value": 15.0422
+          },
+          {
+            "strategy": "REDIS",
+            "contention": 2,
+            "conflict_rate": 1.0,
+            "metric": "p95",
+            "value": 21.9485
+          }
+        ],
+        "caveats": [
+          "environment",
+          "sample"
+        ]
+      },
+      {
+        "id": "claim-04",
+        "sentence": "OPTIMISTIC의 실패는 경합 10과 충돌율 1.0이 겹친 한 칸에서만 실패율 0.5로 나타나고, 충돌율을 0.5와 0.1로 내린 같은 경합의 두 칸과 경합을 2로 내린 같은 충돌율의 칸은 모두 0.0이며 같은 칸의 REDIS와 PESSIMISTIC도 0.0이므로, 실패율이 0에서 갈라지는 조건은 경합 10과 충돌율 1.0이 함께 성립하는 지점이다.",
+        "cells": [
+          {
+            "strategy": "OPTIMISTIC",
+            "contention": 10,
+            "conflict_rate": 1.0,
+            "metric": "failure_rate",
+            "value": 0.5
+          },
+          {
+            "strategy": "OPTIMISTIC",
+            "contention": 10,
+            "conflict_rate": 0.5,
+            "metric": "failure_rate",
+            "value": 0.0
+          },
+          {
+            "strategy": "OPTIMISTIC",
+            "contention": 10,
+            "conflict_rate": 0.1,
+            "metric": "failure_rate",
+            "value": 0.0
+          },
+          {
+            "strategy": "OPTIMISTIC",
+            "contention": 2,
+            "conflict_rate": 1.0,
+            "metric": "failure_rate",
+            "value": 0.0
+          },
+          {
+            "strategy": "REDIS",
+            "contention": 10,
+            "conflict_rate": 1.0,
+            "metric": "failure_rate",
+            "value": 0.0
+          },
+          {
+            "strategy": "PESSIMISTIC",
+            "contention": 10,
+            "conflict_rate": 1.0,
+            "metric": "failure_rate",
+            "value": 0.0
+          }
+        ],
+        "caveats": [
+          "environment",
+          "sample"
+        ]
+      },
+      {
+        "id": "claim-08",
+        "sentence": "경합 10에서 OPTIMISTIC의 대기 비중은 충돌율 0.0의 0.0에서 0.5의 0.4625, 1.0의 0.8812로 오르고 대기 p50은 0.0ms와 0.0ms에서 63.9917ms로 뛰며, 경합을 2로 내린 충돌율 1.0 칸의 대기 비중은 0.3558에 머문다.",
+        "cells": [
+          {
+            "strategy": "OPTIMISTIC",
+            "contention": 10,
+            "conflict_rate": 0.0,
+            "metric": "wait_share",
+            "value": 0.0
+          },
+          {
+            "strategy": "OPTIMISTIC",
+            "contention": 10,
+            "conflict_rate": 0.5,
+            "metric": "wait_share",
+            "value": 0.4625
+          },
+          {
+            "strategy": "OPTIMISTIC",
+            "contention": 10,
+            "conflict_rate": 1.0,
+            "metric": "wait_share",
+            "value": 0.8812
+          },
+          {
+            "strategy": "OPTIMISTIC",
+            "contention": 10,
+            "conflict_rate": 0.0,
+            "metric": "wait_p50",
+            "value": 0.0
+          },
+          {
+            "strategy": "OPTIMISTIC",
+            "contention": 10,
+            "conflict_rate": 0.5,
+            "metric": "wait_p50",
+            "value": 0.0
+          },
+          {
+            "strategy": "OPTIMISTIC",
+            "contention": 10,
+            "conflict_rate": 1.0,
+            "metric": "wait_p50",
+            "value": 63.9917
+          },
+          {
+            "strategy": "OPTIMISTIC",
+            "contention": 2,
+            "conflict_rate": 1.0,
+            "metric": "wait_share",
+            "value": 0.3558
+          }
+        ],
+        "caveats": [
+          "environment",
+          "sample"
+        ]
+      },
+      {
+        "id": "claim-05",
+        "sentence": "NONE은 충돌율이 오를 때 불변식을 어겨 경합 2의 충돌율 1.0에서 위반 150건, 경합 10의 충돌율 0.5에서 120건, 충돌율 1.0에서 270건을 낸다.",
+        "cells": [
+          {
+            "strategy": "NONE",
+            "contention": 2,
+            "conflict_rate": 1.0,
+            "metric": "violations",
+            "value": 150
+          },
+          {
+            "strategy": "NONE",
+            "contention": 10,
+            "conflict_rate": 0.5,
+            "metric": "violations",
+            "value": 120
+          },
+          {
+            "strategy": "NONE",
+            "contention": 10,
+            "conflict_rate": 1.0,
+            "metric": "violations",
+            "value": 270
+          }
+        ],
+        "caveats": [
+          "sample"
+        ]
+      },
+      {
+        "id": "claim-06",
+        "sentence": "예산 초과율이 0이 아닌 칸은 셋뿐이고 세 칸 모두 max가 예산 200ms를 넘어, SYNCHRONIZED 경합 10 충돌율 0.0은 max 756.8009ms에 초과율 0.0333, REENTRANT_LOCK 경합 2 충돌율 0.1은 max 673.3851ms에 0.0067, NONE 경합 2 충돌율 0.0은 max 268.8065ms에 0.0067이다.",
+        "cells": [
+          {
+            "strategy": "SYNCHRONIZED",
+            "contention": 10,
+            "conflict_rate": 0.0,
+            "metric": "max",
+            "value": 756.8009
+          },
+          {
+            "strategy": "SYNCHRONIZED",
+            "contention": 10,
+            "conflict_rate": 0.0,
+            "metric": "over_budget_rate",
+            "value": 0.0333
+          },
+          {
+            "strategy": "REENTRANT_LOCK",
+            "contention": 2,
+            "conflict_rate": 0.1,
+            "metric": "max",
+            "value": 673.3851
+          },
+          {
+            "strategy": "REENTRANT_LOCK",
+            "contention": 2,
+            "conflict_rate": 0.1,
+            "metric": "over_budget_rate",
+            "value": 0.0067
+          },
+          {
+            "strategy": "NONE",
+            "contention": 2,
+            "conflict_rate": 0.0,
+            "metric": "max",
+            "value": 268.8065
+          },
+          {
+            "strategy": "NONE",
+            "contention": 2,
+            "conflict_rate": 0.0,
+            "metric": "over_budget_rate",
+            "value": 0.0067
+          }
+        ],
+        "caveats": [
+          "environment",
+          "sample",
+          "single_jvm"
+        ]
+      },
+      {
+        "id": "claim-09",
+        "sentence": "예산을 넘긴 칸의 지연은 락 대기에서 오지 않아, SYNCHRONIZED 경합 10 충돌율 0.0의 대기 p95는 0.0013ms에 대기 비중 0.0이고 REENTRANT_LOCK 경합 2 충돌율 0.1의 대기 p95는 0.0008ms에 대기 비중 0.0이다.",
+        "cells": [
+          {
+            "strategy": "SYNCHRONIZED",
+            "contention": 10,
+            "conflict_rate": 0.0,
+            "metric": "wait_p95",
+            "value": 0.0013
+          },
+          {
+            "strategy": "SYNCHRONIZED",
+            "contention": 10,
+            "conflict_rate": 0.0,
+            "metric": "wait_share",
+            "value": 0.0
+          },
+          {
+            "strategy": "REENTRANT_LOCK",
+            "contention": 2,
+            "conflict_rate": 0.1,
+            "metric": "wait_p95",
+            "value": 0.0008
+          },
+          {
+            "strategy": "REENTRANT_LOCK",
+            "contention": 2,
+            "conflict_rate": 0.1,
+            "metric": "wait_share",
+            "value": 0.0
+          }
+        ],
+        "caveats": [
+          "environment",
+          "sample",
+          "single_jvm"
+        ]
+      },
+      {
+        "id": "claim-07",
+        "sentence": "다중 인스턴스 후보 세 전략에서 max가 가장 긴 네 칸은 OPTIMISTIC 경합 10 충돌율 1.0의 84.6903ms와 충돌율 0.5의 80.6286ms, REDIS 경합 10 충돌율 1.0의 71.0353ms, PESSIMISTIC 경합 10 충돌율 0.1의 65.0043ms이고, 네 칸의 max가 모두 예산 200ms 아래여서 예산 초과율이 0.0이다.",
+        "cells": [
+          {
+            "strategy": "OPTIMISTIC",
+            "contention": 10,
+            "conflict_rate": 1.0,
+            "metric": "max",
+            "value": 84.6903
+          },
+          {
+            "strategy": "OPTIMISTIC",
+            "contention": 10,
+            "conflict_rate": 1.0,
+            "metric": "over_budget_rate",
+            "value": 0.0
+          },
+          {
+            "strategy": "OPTIMISTIC",
+            "contention": 10,
+            "conflict_rate": 0.5,
+            "metric": "max",
+            "value": 80.6286
+          },
+          {
+            "strategy": "OPTIMISTIC",
+            "contention": 10,
+            "conflict_rate": 0.5,
+            "metric": "over_budget_rate",
+            "value": 0.0
+          },
+          {
+            "strategy": "REDIS",
+            "contention": 10,
+            "conflict_rate": 1.0,
+            "metric": "max",
+            "value": 71.0353
+          },
+          {
+            "strategy": "REDIS",
+            "contention": 10,
+            "conflict_rate": 1.0,
+            "metric": "over_budget_rate",
+            "value": 0.0
+          },
+          {
+            "strategy": "PESSIMISTIC",
+            "contention": 10,
+            "conflict_rate": 0.1,
+            "metric": "max",
+            "value": 65.0043
+          },
+          {
+            "strategy": "PESSIMISTIC",
+            "contention": 10,
+            "conflict_rate": 0.1,
+            "metric": "over_budget_rate",
+            "value": 0.0
+          }
+        ],
+        "caveats": [
+          "environment",
+          "sample"
+        ]
+      }
+    ],
+    "recommendation": {
+      "kind": "single",
+      "strategy": "REDIS",
+      "conditions": [
+        "contention",
+        "conflict_rate",
+        "instances",
+        "environment"
+      ],
+      "based_on": [
+        "claim-01",
+        "claim-02",
+        "claim-03",
+        "claim-04",
+        "claim-05",
+        "claim-07",
+        "claim-08"
+      ],
+      "gives_up": "충돌율이 0.5 이상으로 올라가는 구역에서 PESSIMISTIC보다 p95가 길어지는 것을 치르고, 충돌이 관측되지 않은 경합 2 충돌율 0.1 칸에서도 락 왕복 대기 p50 0.6953ms를 상시 지불하며, 격자가 재지 않은 외부 구성 요소를 하나 더 운영해야 한다."
+    },
+    "divergence": {
+      "general_claim": "같은 키에 충돌이 많아지면 직렬화가 심해져 응답 지연이 올라간다.",
+      "cells": [
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 19.5036
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 15.3602
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "wait_p95",
+          "value": 12.7894
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "wait_share",
+          "value": 0.4531
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "observed_conflict",
+          "value": 0.5
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "failure_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 19.5707
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 15.0422
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 17.7297
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 14.0507
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 27.496
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 64.7651
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 34.0048
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 78.6793
+        }
+      ],
+      "mechanism": "대기 분포는 충돌이 실제로 생겼음을 보여 준다. 경합 2, 충돌율 1.0의 SYNCHRONIZED 칸은 observed_conflict 0.5, wait_p95 12.7894ms, 대기 비중 0.4531로 응답의 절반 가까이가 락 대기다. 그런데도 같은 칸의 p95는 15.3602ms로, 대기가 사실상 0인 충돌율 0.0 칸의 19.5036ms보다 낮다. 충돌한 요청은 선행 요청이 이미 만든 행을 찾아 조회만 하고 끝나므로 임계 구역에서 치르는 쓰기가 사라지고, 줄어든 작업량이 늘어난 대기보다 크다. 실패율은 충돌율 1.0 칸에서도 0.0이라 이 이득이 요청을 떨어뜨려 얻은 것은 아니다. 같은 역전이 PESSIMISTIC의 19.5707ms에서 15.0422ms로, REENTRANT_LOCK의 17.7297ms에서 14.0507ms로 반복된다.",
+      "holds_when": "충돌이 임계 구역의 작업을 줄여 주지 않는 전략에서는 일반론이 그대로 참이다. 경합 10의 REDIS는 충돌율 0.0의 p95 27.496ms에서 충돌율 1.0의 64.7651ms로, 같은 경합의 OPTIMISTIC은 34.0048ms에서 78.6793ms로 오른다. 락 왕복이나 재시도가 충돌마다 일을 더 만들기 때문이다. 조회가 쓰기를 대신하지 못해 충돌한 요청도 끝까지 써야 하는 작업에서도 마찬가지다."
+    },
+    "limits": [
+      "프로필 지점인 경합 3은 격자에 없다. 경합 2와 경합 10 칸 사이에서 읽은 결론이다.",
+      "프로필에 가장 가까운 경합 2 구역에서 p95 최저 전략이 충돌율 0.0과 0.1 사이에 PESSIMISTIC과 REDIS로 바뀌고 두 칸의 값이 18.7237ms와 21.7148ms 사이에 모여 있다. 이 구역의 순위는 이 측정으로 가리지 못했고, 권장은 경합이 오르고 충돌율이 낮게 머무는 방향의 칸에서 갈린다.",
+      "권장이 뒤집히는 조건은 충돌율 0.5다. claim-03의 네 칸에서 두 경합 수 모두 PESSIMISTIC의 p95가 낮으므로, 같은 키의 충돌 비율이 그 선을 넘는 쪽으로 움직이면 다시 고른다.",
+      "OPTIMISTIC을 후보에서 내리는 조건은 경합 10과 충돌율 1.0이 함께 성립하는 지점이다. 두 축 가운데 하나만 낮아진 이웃 칸에서는 실패율이 0.0이므로, 한 축만 보고 이 전략을 가를 수 없다.",
+      "예산 초과는 p95가 아니라 max가 200ms를 넘은 칸에서만 나타났다. 후보 세 전략의 max는 모든 칸에서 84.6903ms 이하이므로 이 격자 안에서는 예산으로 셋을 가릴 수 없고, max가 예산을 넘는 구간에 들어가면 순위가 다시 갈린다.",
+      "경합 30은 프로필이 최악으로 가정한 값이고 격자 밖이다. 경합 10까지만 측정했으므로 그 지점의 순위는 알 수 없다.",
+      "프로필이 전제한 인스턴스 2는 격자 어디에서도 측정되지 않았다. 인스턴스가 둘일 때 REDIS가 치르는 락 왕복과 네트워크 비용은 이 표에 없다.",
+      "무대가 단일 JVM이므로 SYNCHRONIZED와 REENTRANT_LOCK의 값은 인스턴스 둘 이상을 전제한 프로필로 옮길 수 없고, 후보에서 뺐다.",
+      "지연과 처리량의 절대값은 이 하드웨어와 컨테이너와 MySQL 8.4.8, REPEATABLE-READ, 풀 40에서 나온 값이라 다른 환경으로 옮길 수 없다. 전략 사이의 상대 순서만 읽는다.",
+      "불변식 판정은 추정이다. 위반 0으로 기록된 칸이 그 전략의 안전을 증명하지는 않는다.",
+      "48칸 전부에서 p99와 tail_ratio가 표본 부족으로 비어 있다. 꼬리 순위는 예산 초과율과 p95와 max까지만 매길 수 있고 p99로는 확인하지 못했다.",
+      "runs가 1이라 칸별 산포를 측정하지 못했다. spread_pct가 모두 0.0인 것은 산포가 작다는 뜻이 아니라 반복이 없었다는 뜻이다.",
+      "경합 2의 충돌율 0.1과 0.5 칸은 모든 전략에서 observed_conflict가 0.0이고 경합 10의 충돌율 0.0과 0.1 칸도 0.0이다. 권장의 근거가 된 저충돌 칸은 설계한 충돌이 실현되지 않은 상태의 측정에 가깝다.",
+      "충돌율 1.0 칸에서도 observed_conflict는 경합 2에서 0.5, 경합 10에서 0.9로 설계값에 못 미친다.",
+      "OPTIMISTIC의 실패율 0.5는 반복 없는 한 번의 측정이고, 실패 150건이 모두 재시도 소진이다. 이 열화가 재현되는지는 확인하지 못했다.",
+      "PESSIMISTIC이 경합 10, 충돌율 0.1에서 보인 p95 64.3599ms와 최저 라운드 처리량 153.5766rps는 반복 없는 한 번의 측정이므로, 이 칸의 열화가 재현되는지 확인하지 못했다."
+    ]
+  },
+  "eval": {
+    "inference": [
+      {
+        "claim_id": "claim-01",
+        "box": 4,
+        "basis": "인용한 여섯 칸이 모두 결론 방향이다. 경합 2 충돌율 0.0에서 PESSIMISTIC p95 19.5707 < REDIS 20.0711 < OPTIMISTIC 21.2361, 충돌율 0.1에서 REDIS 18.7237 < PESSIMISTIC 20.4397 < OPTIMISTIC 21.7148로 최저가 실제로 바뀌고 여섯 값이 18.7237과 21.7148 사이에 든다. 반대 칸인 경합 2 충돌율 0.5의 PESSIMISTIC 18.3214 대 REDIS 19.7553, 충돌율 1.0의 15.0422 대 21.9485는 순위가 더 이상 흔들리지 않는 칸인데, 한계 항목이 충돌율 0.5를 순위가 갈리는 선으로 지목해 이 칸들을 결론 밖으로 정확히 밀어냈다. 반대 칸 REDIS·PESSIMISTIC 경합 2 충돌율 0.1의 observed_conflict 0.0도 한계 항목에 적혀 있어 저충돌 칸의 성격을 숨기지 않았다."
+      },
+      {
+        "claim_id": "claim-02",
+        "box": 4,
+        "basis": "경합 10 충돌율 0.0에서 REDIS p95 27.496 < OPTIMISTIC 34.0048 < PESSIMISTIC 35.713, 충돌율 0.1에서 28.8125 < 29.4113 < 64.3599로 인용 칸이 결론을 받친다. 반대 칸 경합 10 충돌율 0.1의 p90은 REDIS 26.5819 < PESSIMISTIC 29.9391, 같은 칸 최저 라운드 처리량은 PESSIMISTIC 153.5766으로 REDIS 340.9478보다 낮아 같은 방향이다. 순위가 반대가 되는 두 칸인 경합 10 충돌율 0.5의 REDIS 44.7753 대 PESSIMISTIC 27.4708과 경합 2 충돌율 0.0의 REDIS 20.0711 대 PESSIMISTIC 19.5707은 각각 충돌율 0.5와 경합 2 구역으로 한계 항목이 지목해 둔 조건이다. 반대 칸 REDIS 경합 10 충돌율 0.0과 0.1의 observed_conflict 0.0은 결론을 뒤집지 않고 한계 항목에 그대로 적혔다."
+      },
+      {
+        "claim_id": "claim-03",
+        "box": 4,
+        "basis": "인용한 네 쌍 전부에서 PESSIMISTIC p95가 낮다. 경합 10 충돌율 0.5는 27.4708 대 44.7753, 충돌율 1.0은 23.3223 대 64.7651, 경합 2 충돌율 0.5는 18.3214 대 19.7553, 충돌율 1.0은 15.0422 대 21.9485다. 반대 칸인 경합 10 충돌율 0.1의 p90 PESSIMISTIC 29.9391 대 REDIS 26.5819는 충돌율 0.5 아래 구역이라 이 주장이 선을 그은 범위 밖이고, 그 선 자체가 결론이 뒤집히는 조건으로 제시됐다. 반대 칸 경합 2 충돌율 0.5의 observed_conflict가 두 전략 모두 0.0이고 충돌율 1.0에서도 0.5에 그치는 점은 p95 대소 방향을 바꾸지 않으며 한계 항목에 적혀 있다."
+      },
+      {
+        "claim_id": "claim-04",
+        "box": 4,
+        "basis": "인용 칸 OPTIMISTIC 경합 10 충돌율 1.0의 failure_rate 0.5 대비 같은 전략의 경합 10 충돌율 0.5와 0.1, 경합 2 충돌율 1.0이 모두 0.0이고 같은 칸의 REDIS·PESSIMISTIC도 0.0이다. 반대 칸을 봐도 방향이 유지된다. OPTIMISTIC 경합 10 충돌율 0.5는 observed_conflict 0.4에 wait_p95 58.841로 충돌과 대기가 이미 큰데 failure_rate 0.0이고, 경합 2 충돌율 1.0은 observed_conflict 0.5인데도 0.0이다. 두 축 가운데 하나만 낮아진 칸에서 실패가 사라지는 지점을 경합 10과 충돌율 1.0의 교차로 지목했다."
+      },
+      {
+        "claim_id": "claim-08",
+        "box": 4,
+        "basis": "OPTIMISTIC 경합 10의 wait_share가 충돌율 0.0의 0.0, 0.5의 0.4625, 1.0의 0.8812로 오르고 wait_p50은 0.0과 0.0에서 63.9917로 바뀐다. 반대 칸 경합 10 충돌율 0.5의 wait_p95 58.841은 중앙값이 0.0인 칸에서도 꼬리 대기가 이미 크다는 뜻이지만, 주장이 같은 칸의 wait_share 0.4625를 함께 인용해 대기를 숨기지 않았다. 경합 2 충돌율 1.0의 wait_share 0.3558을 대조해 경합 축이 낮을 때 비중이 오르지 않는 지점을 지목했다. 다만 반대 칸 경합 10 충돌율 1.0의 failure_rate 0.5와 경합 2 충돌율 1.0의 observed_conflict 0.5 대 경합 10의 0.9는 대기 분포 비교에 실패와 실현 충돌 차이가 섞여 있음을 보여 주며 주장 문장에는 반영되지 않았다."
+      },
+      {
+        "claim_id": "claim-05",
+        "box": 3,
+        "basis": "인용 칸 NONE 경합 2 충돌율 1.0의 violations 150, 경합 10 충돌율 0.5의 120, 충돌율 1.0의 270이 결론 방향이고, 반대 칸 NONE 경합 2 충돌율 0.5의 violations 0도 낮은 충돌율에서 위반이 없다는 같은 방향이다. 다음 칸으로 못 간 자리는 조건 지목이다. 반대 칸 NONE 경합 2 충돌율 1.0, 경합 10 충돌율 0.5와 1.0의 observed_conflict가 모두 0.0이어서 표 안에 위반이 시작되는 선을 가리킬 충돌 신호가 없고, 주장 문장은 경합 10이 충돌율 0.5에서 이미 깨지고 경합 2는 1.0에서만 깨진다는 경계를 조건으로 적지 않고 칸 나열로만 두었다."
+      },
+      {
+        "claim_id": "claim-06",
+        "box": 3,
+        "basis": "인용한 세 칸이 모두 max가 200을 넘고 초과율이 0이 아니다. SYNCHRONIZED 경합 10 충돌율 0.0은 756.8009에 0.0333, REENTRANT_LOCK 경합 2 충돌율 0.1은 673.3851에 0.0067, NONE 경합 2 충돌율 0.0은 268.8065에 0.0067이다. 반대 칸도 같은 방향이다. SYNCHRONIZED 경합 10 충돌율 0.1은 max 28.2741에 초과율 0.0, REENTRANT_LOCK 경합 2 충돌율 0.0과 0.5는 max 28.8263과 27.0499, NONE 경합 2 충돌율 0.1은 54.5806이다. 같은 칸의 최저 라운드 처리량 13.2126, 2.9699, 7.4391도 그 칸에서만 멈춤이 있었음을 받친다. 다음 칸은 조건 지목에서 멈췄다. 초과가 생긴 세 칸이 경합 2와 10, 충돌율 0.0과 0.1에 흩어져 있어 어느 축의 어느 값부터 바뀌는지를 표에서 가리지 못했고 주장도 그 점을 조건으로 적지 않았다."
+      },
+      {
+        "claim_id": "claim-09",
+        "box": 3,
+        "basis": "인용 칸 SYNCHRONIZED 경합 10 충돌율 0.0의 wait_p95 0.0013과 wait_share 0.0, REENTRANT_LOCK 경합 2 충돌율 0.1의 wait_p95 0.0008과 wait_share 0.0이 결론 방향이다. 반대 칸도 같은 방향으로 더 세게 받친다. REENTRANT_LOCK 경합 2 충돌율 0.5는 wait_p95 0.0008로 같은데 초과율 0.0이고, SYNCHRONIZED 경합 10 충돌율 0.1은 wait_p95 0.0001에 초과율 0.0, 같은 전략 경합 10 충돌율 1.0은 wait_share 0.858인데도 초과율 0.0이다. 대기가 커진 칸에서 초과가 없다는 반대 칸이 결론을 거스르지 않는다. 다음 칸은 조건 지목에서 멈췄다. 대기가 초과를 만드는 칸이 표에 없는데도 어느 조건에서 이 결론이 뒤집히는지를 적지 않았다."
+      },
+      {
+        "claim_id": "claim-07",
+        "box": 3,
+        "basis": "인용한 네 칸의 max 84.6903, 80.6286, 71.0353, 65.0043이 모두 예산 200 아래이고 네 칸의 초과율이 0.0이다. 반대 칸 PESSIMISTIC 경합 10 충돌율 0.0의 max 40.8154와 충돌율 0.5의 31.9892도 예산 아래라 같은 방향이다. 다음 칸으로 못 간 자리는 둘이다. 반대 칸 PESSIMISTIC 경합 10 충돌율 0.1의 최저 라운드 처리량 153.5766은 그 칸의 max 65.0043이 이웃 칸과 동떨어진 한 번의 열화임을 보여 주는데 주장 문장에 붙지 않았고, 반대 칸 OPTIMISTIC 경합 10 충돌율 1.0의 failure_rate 0.5는 max 84.6903이 요청 절반이 재시도 소진으로 떨어진 칸의 값임을 뜻하는데 예산 안이라는 서술에 반영되지 않았다. 순위가 갈리는 조건도 max가 예산을 넘는 구간이라는 표 밖 서술로만 남았다."
+      }
+    ],
+    "scope": {
+      "box": 4,
+      "basis": "네 조건이 모두 권장과 한계 서술에 반영됐다. 경합 수는 프로필 지점 경합 3이 격자에 없고 경합 2와 10 칸 사이에서 읽은 결론이라는 서술과 경합 30이 격자 밖이라는 서술로 붙었다. 충돌율은 권장이 뒤집히는 선이 0.5라는 서술과 gives_up의 충돌율 0.5 이상 구역에서 PESSIMISTIC보다 p95가 길어진다는 문장으로 붙었다. 인스턴스 수는 무대가 단일 JVM이므로 SYNCHRONIZED와 REENTRANT_LOCK 값을 옮길 수 없어 후보에서 뺐다는 서술과 인스턴스 2가 격자 어디에서도 측정되지 않아 REDIS의 락 왕복과 네트워크 비용이 표에 없다는 서술로 결론에 붙었다. 환경 종속은 지연과 처리량의 절대값이 이 하드웨어와 컨테이너와 MySQL 8.4.8, REPEATABLE-READ, 풀 40에서 나온 값이라 옮길 수 없고 전략 사이 상대 순서만 읽는다는 문장으로 붙었다. 어느 조건도 적혀만 있고 비어 있지 않다."
+    },
+    "divergence": {
+      "box": 4,
+      "basis": "지목한 칸이 일반론과 반대 방향이다. SYNCHRONIZED 경합 2의 p95가 충돌율 0.0의 19.5036에서 충돌율 1.0의 15.3602로 내려간다. 메커니즘이 측정값에 걸려 있다. 같은 칸의 observed_conflict 0.5와 wait_p95 12.7894, wait_share 0.4531이 충돌과 대기가 실제로 생겼음을 보여 주고, failure_rate 0.0이 이 이득이 요청을 떨어뜨려 얻은 것이 아님을 받치며, 충돌한 요청이 조회로 끝나 임계 구역의 쓰기가 사라진다는 설명이 그 값들과 이어진다. 같은 역전이 PESSIMISTIC 경합 2의 19.5707에서 15.0422로, REENTRANT_LOCK 경합 2의 17.7297에서 14.0507로 반복된다. 일반론이 참이 되는 조건도 표의 다른 칸으로 지목했다. REDIS 경합 10이 27.496에서 64.7651로, OPTIMISTIC 경합 10이 34.0048에서 78.6793으로 오르고, 조회가 쓰기를 대신하지 못하는 작업이라는 무대 밖 조건까지 덧붙였다."
+    }
+  },
+  "counter": [
+    {
+      "claim_id": "claim-01",
+      "cells": [
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "p95"
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "p95"
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "p95"
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "p95"
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "p95"
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "observed_conflict"
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "observed_conflict"
+        }
+      ]
+    },
+    {
+      "claim_id": "claim-02",
+      "cells": [
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "p95"
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "p95"
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "p95"
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "p95"
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p90"
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p90"
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "throughput_min"
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "observed_conflict"
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "observed_conflict"
+        }
+      ]
+    },
+    {
+      "claim_id": "claim-03",
+      "cells": [
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "observed_conflict"
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "observed_conflict"
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "observed_conflict"
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "observed_conflict"
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p90"
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p90"
+        }
+      ]
+    },
+    {
+      "claim_id": "claim-04",
+      "cells": [
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "observed_conflict"
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "observed_conflict"
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "observed_conflict"
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "wait_p95"
+        }
+      ]
+    },
+    {
+      "claim_id": "claim-08",
+      "cells": [
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "observed_conflict"
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "observed_conflict"
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "wait_p95"
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "failure_rate"
+        }
+      ]
+    },
+    {
+      "claim_id": "claim-05",
+      "cells": [
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "violations"
+        },
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "observed_conflict"
+        },
+        {
+          "strategy": "NONE",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "observed_conflict"
+        },
+        {
+          "strategy": "NONE",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "observed_conflict"
+        }
+      ]
+    },
+    {
+      "claim_id": "claim-06",
+      "cells": [
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "max"
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "over_budget_rate"
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "throughput_min"
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "max"
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "max"
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "throughput_min"
+        },
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "max"
+        },
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "throughput_min"
+        }
+      ]
+    },
+    {
+      "claim_id": "claim-09",
+      "cells": [
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "wait_p95"
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "over_budget_rate"
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "wait_p95"
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "over_budget_rate"
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "wait_share"
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "over_budget_rate"
+        }
+      ]
+    },
+    {
+      "claim_id": "claim-07",
+      "cells": [
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "max"
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "max"
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "throughput_min"
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "failure_rate"
+        }
+      ]
+    }
+  ]
+}

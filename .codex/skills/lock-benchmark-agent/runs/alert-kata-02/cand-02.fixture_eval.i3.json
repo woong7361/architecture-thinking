@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "id": "cand-02",
+      "axes": {
+        "invariant_meaning": {
+          "box": 3,
+          "basis": "불변식 \"같은 사용자가 같은 코트와 같은 날짜와 같은 시간대로 낸 WATCHING 신청은 한 건을 넘지 않는다\"가 깨지면 한 사용자가 한 자리에 대해 알림을 중복으로 받는다. 운영자로서 장애로 보고할 상태이고, 행 수 같은 구현 세부가 아니다. 규칙을 적은 좌표가 evidence 에 있다. AlertService 16-18 의 \"findActive(command).orElseGet(() -> repository.save(...))\" 가 기존 WATCHING 신청이 없을 때만 새로 적는다는 약속 그 자체이고, AlertRepository:16 findActive 의 조회가 user_id·court_id·play_date·time_slot 과 status 로 범위를 맞춘다. 범위도 넓거나 좁지 않다. 다음 칸은 서지 않는다. 규칙이 허용하는 예외의 좌표가 evidence 에 없다. invariant_check 가 status='WATCHING' 으로 걸러 ENDED 행의 중복은 허용하지만, 운영 코드에서 status 를 적는 자리는 AlertSubscription:35 의 WATCHING 하나뿐이고 다른 상태로 옮기는 규칙을 말하는 좌표가 evidence 에 들어 있지 않다. 인용된 schema.sql:15 의 idx_active_lookup 은 유일 제약이 아닌 조회용 인덱스라 예외를 말하지 않는다."
+        },
+        "boundary": {
+          "box": 4,
+          "basis": "넘겨받은 좌표 네 개를 하나씩 본다. AlertService:14 @Transactional 과 AlertRepository:57 persist 는 invoke 가 부르는 service.subscribe → findActive/save 구간 안에 있고 evidence 에도 같은 좌표가 인용돼 있다. AlertRepository:34 lockUserForUpdate 는 PessimisticAlertService:16 이 유일한 호출자이고 그 범위 14-20 이 out_of_scope 에 \"사용자 행을 먼저 잠그는 변형이라 invoke 가 아니라 variant(PESSIMISTIC) 로만 불린다\"는 이유와 함께 적혀 있다. AlertRepository:38 currentUserVersion 은 OptimisticSubscriptionAttempt:17 이 유일한 호출자이고 그 범위 16-24 가 out_of_scope 에 variant(OPTIMISTIC) 전용이라는 이유와 함께 적혀 있다. 두 메서드는 kata_users 를 읽고 잠그는 자리여서 WATCHING 행 집합을 늘리거나 줄이지 못한다. 어느 쪽도 아닌 좌표가 남지 않는다."
+        },
+        "key_scope": {
+          "box": 4,
+          "basis": "픽스처 key(request) 가 \"request.userId() + \\\"|\\\" + request.courtId() + \\\"|\\\" + request.playDate() + \\\"|\\\" + request.timeSlot()\" 로, 명세 lock_key 의 네 열과 같고 invariant_check 의 GROUP BY user_id, court_id, play_date, time_slot 과도 같다. 식별 열을 빠뜨리지 않으므로 키가 갈려도 같은 불변식 범위에 드는 요청은 없고, 불변식보다 넓지도 않아 적히지 않은 무관 요청 직렬화도 없다. 여기서 한 칸 더 선다. 명세 key_index_changes 가 \"user_id. court_id 와 play_date 와 time_slot 은 고정값\"이라고 적었고, 코드에서 request(keyIndex, seq) 가 new SubscribeCommand(userId(keyIndex), COURT_ID, PLAY_DATE, TIME_SLOT) 를 돌려주며 userId(keyIndex) 가 keyIndex + 1L, 나머지 셋은 COURT_ID=10, PLAY_DATE=2026-10-10, TIME_SLOT=\"09:00-10:00\" 상수다. 회차 안에서 키를 가르는 열은 keyIndex 가 바꾸는 user_id 뿐이고, 그래서 keyIndex 가 다르면 키도 행 집합도 겹치지 않는다."
+        }
+      },
+      "unreadable": []
+    }
+  ]
+}

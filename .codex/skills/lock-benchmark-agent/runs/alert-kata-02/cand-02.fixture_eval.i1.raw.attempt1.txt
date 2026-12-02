@@ -1,0 +1,23 @@
+```json
+{
+  "items": [
+    {
+      "id": "cand-02",
+      "axes": {
+        "invariant_meaning": {
+          "box": 3,
+          "basis": "불변식 \"같은 사용자가 같은 코트와 날짜와 시간대로 낸 WATCHING 신청은 한 건을 넘지 않는다\"는 구현 세부가 아니다. 같은 조건의 WATCHING 행이 둘이면 사용자가 같은 알림을 중복으로 받으므로 운영자는 장애로 보고한다. 범위도 코드와 같다. AlertRepository.findActive 17-30 의 조회 조건이 user_id, court_id, play_date, time_slot, status='WATCHING' 로 불변식의 식별 범위와 일치하고, evidence 의 AlertService 16-18 \"return repository.findActive(command).orElseGet(() -> repository.save(...))\" 가 그 조건에서 한 건만 두겠다는 규칙을 적은 코드 좌표다. 4 칸 조건에서 멈췄다. 규칙이 허용하는 예외가 실제로 있고 불변식 조건에도 반영돼 있다. AlertSubscriptionTest 126-133 endedSubscriptionDoesNotPreventANewSubscription 은 ENDED 행이 있으면 같은 키로 새 신청이 생겨 전체 행은 두 건이 되는 것을 허용하며, invariant_check 의 status='WATCHING' 필터가 이 예외를 반영한다. 그러나 그 예외를 말하는 좌표가 evidence 에 없다. evidence 네 좌표는 AlertService 14, AlertService 16-18, AlertRepository 57, schema.sql 15 이고, schema.sql 15 의 idx_active_lookup 은 status 를 포함하지만 색인이라 예외를 말하지 않으며 AlertSubscription.WATCHING 이나 findActive 의 status 파라미터 좌표도 올라와 있지 않다."
+        },
+        "boundary": {
+          "box": 3,
+          "basis": "좌표 다섯 개를 하나씩 본다. AlertService 14 의 @Transactional 은 invoke 가 부르는 AlertService.subscribe 자체에 붙어 있어 invoke 경로 안이다. AlertRepository 57 의 persist 는 subscribe 17 의 repository.save 로 닿으므로 invoke 경로 안이다. AlertRepository 34 의 lockUserForUpdate 는 invoke 로 닿지 않지만 유일한 호출자가 PessimisticAlertService 16 이고 그 좌표가 out_of_scope 의 PessimisticAlertService 14-20 안에 들어 있으며 \"데이터 접근 코드가 다른 변형이라 variant(PESSIMISTIC) 로만 불린다\"는 이유가 붙어 있다. AlertRepository 38 의 currentUserVersion 도 유일한 호출자가 OptimisticSubscriptionAttempt 17 이고 out_of_scope 의 OptimisticSubscriptionAttempt 16-24 안에 들어 있으며 \"사용자 행의 판본을 올려 충돌을 감지하는 변형\"이라는 이유가 그 호출을 그대로 가리킨다. 남는 것은 OptimisticAlertService 37-63 하나다. invoke 는 AlertService.subscribe 만 부르므로 경로 안이 아니고, out_of_scope 의 세 항목은 PessimisticAlertService 와 OptimisticSubscriptionAttempt 와 DistributedAlertService 이며 OptimisticAlertService 라는 경로는 명세 어디에도 나오지 않는다. 이 좌표는 OptimisticSubscriptionAttempt 를 품는 쪽이 아니라 부르는 쪽이어서 적힌 줄 범위에 들어가지도 않는다. 픽스처 코드 subscribeOptimistically 가 이 클래스를 만들어 variant(OPTIMISTIC) 에서 돌리지만, 그 사실은 명세의 out_of_scope 가 아니라 픽스처 코드에만 있다. 설명되지 않은 좌표가 하나 남아 4 칸의 \"0개\" 조건에서 멈췄다."
+        },
+        "key_scope": {
+          "box": 4,
+          "basis": "불변식의 식별 열은 user_id, court_id, play_date, time_slot 네 개이고 명세의 lock_key 도 같은 네 개다. 픽스처 key 는 request.userId() + \"|\" + request.courtId() + \"|\" + request.playDate() + \"|\" + request.timeSlot() 로 네 열을 모두 담아 식별 열을 빠뜨리지 않으므로 1 칸에 걸리지 않는다. 키가 불변식보다 넓지도 않아 2 칸에도 걸리지 않고, 범위가 같으므로 넓음의 사유를 적을 필요가 없다. 4 칸 조건도 충족한다. 명세 key_index_changes 가 \"user_id. court_id 와 play_date 와 time_slot 은 고정값이므로 keyIndex 가 다르면 가리키는 행 집합도 겹치지 않는다\"고 적었고, 픽스처 코드에서 request(keyIndex, seq) 가 new SubscribeCommand(userId(keyIndex), COURT_ID, PLAY_DATE, TIME_SLOT) 을 돌려주며 userId(keyIndex) 는 keyIndex + 1L 로 단사이고 COURT_ID, PLAY_DATE, TIME_SLOT 은 static final 상수다. keyIndex 가 바꾸는 열은 키의 식별 열 가운데 user_id 뿐이고 나머지 세 열이 고정이므로 keyIndex 가 다르면 키 문자열이 반드시 갈린다. 참고로 DistributedAlertService 가 쓰는 AlertLockKey 8 은 court 와 날짜와 시간대만 담아 user_id 가 없어 불변식보다 넓은데, out_of_scope 가 그 사실을 적고 invoke 에서 뺀 것과도 어긋나지 않는다."
+        }
+      }
+    }
+  ]
+}
+```
