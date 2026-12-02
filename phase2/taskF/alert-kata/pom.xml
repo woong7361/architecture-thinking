@@ -49,6 +49,13 @@
             <version>${testcontainers.version}</version>
             <scope>test</scope>
         </dependency>
+        <!-- G-4 벤치마크 측정 라이브러리. .codex/skills/lock-benchmark-agent/bench-core 를 mvn install 한 뒤 쓴다. -->
+        <dependency>
+            <groupId>com.thinking.bench</groupId>
+            <artifactId>bench-core</artifactId>
+            <version>0.1.0</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-redis</artifactId>

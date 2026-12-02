@@ -87,8 +87,8 @@ public record CellResult(Cell cell, int requests, int rounds, int runs, int viol
 
         long notImmediate = all.stream().filter(o -> !o.immediate()).count();
         double observed = all.isEmpty() ? Double.NaN : (double) notImmediate / all.size();
-        // 비관적 락처럼 애플리케이션에 대기 신호가 없는 전략은 DB 행 잠금 대기 누적값으로 센다.
-        if (notImmediate == 0 && rowLockWaits > 0 && !all.isEmpty()) {
+        // 비관적 락은 애플리케이션에 대기 신호가 없으므로 DB 행 잠금 대기 누적값으로 센다. 다른 전략은 자기 신호를 쓴다.
+        if (cell.strategy() == Strategy.PESSIMISTIC && !all.isEmpty()) {
             observed = Math.min(1.0, (double) rowLockWaits / all.size());
         }
 
