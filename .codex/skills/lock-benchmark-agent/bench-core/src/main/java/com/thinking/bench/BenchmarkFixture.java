@@ -27,8 +27,12 @@ public interface BenchmarkFixture<C> {
     /** 회차 전에 데이터를 초기 상태로 되돌린다. request가 만들 수 있는 모든 키의 선행 데이터를 여기서 준비한다. */
     void reset();
 
-    /** 데이터 접근 코드 자체가 바뀐 전략의 호출. 지원하지 않으면 비어 있고, 그 전략의 칸은 이유와 함께 비워진다. */
-    default Optional<VariantInvoker<C>> variant(Strategy strategy) {
+    /**
+     * 데이터 접근 코드 자체가 바뀐 전략을 선언한다. 부를 것과 충돌 예외만 대면 라이브러리가 재시도와 측정을 한다.
+     *
+     * 대상에 그 방식의 코드가 있다고 추출기가 확인한 전략은 비워 둘 수 없다. 게이트가 떨어진다.
+     */
+    default Optional<VariantSpec<C>> variant(Strategy strategy) {
         return Optional.empty();
     }
 

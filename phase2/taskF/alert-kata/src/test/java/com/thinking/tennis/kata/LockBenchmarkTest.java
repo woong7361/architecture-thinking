@@ -128,8 +128,10 @@ class LockBenchmarkTest {
         assertTrue(KeyPlan.keyCount(KeyPlan.assign(maxContention, 0.0)) <= PREPARED_USERS,
                 "reset must prepare a user row for every key the plan can use");
 
-        // 1. 양쪽 빨간불과 순차 통과. 픽스처가 맞는지를 실행으로 가린다.
-        List<RedGates.GateResult> gates = RedGates.all(fixture, config);
+        // 1. 양쪽 빨간불과 순차 통과, 그리고 변형 점검. 픽스처가 맞는지를 실행으로 가린다.
+        // 이 워크스페이스에는 비관적 락과 낙관적 락 코드가 있으므로 두 변형을 요구한다.
+        List<RedGates.GateResult> gates =
+                RedGates.all(fixture, config, List.of(Strategy.PESSIMISTIC, Strategy.OPTIMISTIC));
         gates.forEach(g -> System.out.printf("BENCH_GATE gate=%s status=%s detail=\"%s\"%n",
                 g.gate(), g.status(), g.detail()));
 

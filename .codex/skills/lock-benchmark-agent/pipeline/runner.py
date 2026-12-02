@@ -188,11 +188,11 @@ def expected_strategies(sites: list[dict], rules: dict) -> list[str]:
 
 def fixture_contract_block() -> dict:
     source_dir = BENCH_CORE_DIR / "src" / "main" / "java" / "com" / "thinking" / "bench"
-    # 변형이 돌려줄 Entry 와 던질 예외의 원문도 함께 준다. 라이브러리는 jar 로만 사본에 들어가므로 모델이 그
-    # 원문을 읽을 수 없고, 세 번째 run 의 생성기는 "무엇을 채워야 하는지 알 수 없다"며 변형 둘을 비웠다.
+    # 구현을 요구하는 계약은 이름이 아니라 본문으로 준다. 라이브러리는 jar 로만 사본에 들어가므로 이름만 주면
+    # 안 주는 것과 같고, 실제로 그래서 생성기가 "무엇을 채워야 하는지 알 수 없다"며 변형 둘을 비웠다.
     supporting = {
         name: (source_dir / f"{name}.java").read_text(encoding="utf-8")
-        for name in ("Entry", "VariantInvoker", "InvariantResult", "LockNotAcquiredException", "RetryExhaustedException")
+        for name in ("VariantSpec", "InvariantResult", "Entry", "LockNotAcquiredException")
     }
     return {
         "dependency": f"com.thinking.bench:bench-core:{BENCH_CORE_VERSION} (test scope)",

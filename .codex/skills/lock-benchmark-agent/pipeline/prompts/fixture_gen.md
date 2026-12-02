@@ -22,9 +22,17 @@
 
 `EXPECTED_STRATEGIES_JSON`에 든 전략은 **대상에 그 방식의 코드가 있다고 추출기가 확인한 것**이다. 그 전략마다 `variant(strategy)`가 호출을 돌려주어야 한다. 비워 두면 게이트가 떨어진다.
 
-변형이 할 일은 셋이다. 대상의 그 코드를 부르고, 충돌 횟수와 기다린 시간을 세고, `Entry`로 돌려준다. 재시도가 있는 방식이면 그 코드의 재시도 정책을 그대로 쓰고, 다 쓰고도 실패하면 `RetryExhaustedException`으로 바꿔 던진다. 획득 자체를 포기하는 방식이면 `LockNotAcquiredException`을 던진다. 그 둘이 아닌 예외는 그대로 올려보낸다.
+변형은 코드가 아니라 **선언**이다. 대상의 어느 메서드를 부르고 어떤 예외가 충돌인지만 대면 된다. 재시도 루프와 충돌 셈과 시간 측정은 라이브러리가 합니다. 둘 중 하나를 쓴다.
 
-`Entry`와 두 예외의 원문은 `FIXTURE_CONTRACT_JSON.supporting_types`에 있다. 기다린 시간을 가를 수 없는 방식이면 `Entry.IMMEDIATE`를 돌려주고 충돌은 `rowLockWaits()`가 세게 한다.
+```java
+// 기다림이 호출자에게 보이지 않는 방식. 충돌은 rowLockWaits() 가 센다
+VariantSpec.once(service::method)
+
+// 충돌하면 다시 부르는 방식. 재시도 상한은 대상 코드의 정책을 따른다
+VariantSpec.retrying(service::method, TheConflictException.class, maxAttempts)
+```
+
+획득 자체를 포기하는 방식이면 그 호출이 `LockNotAcquiredException`을 던지게 한다. `VariantSpec`과 두 타입의 원문은 `FIXTURE_CONTRACT_JSON.supporting_types`에 있다. 결과 객체를 직접 만들지 않는다.
 
 `EXPECTED_STRATEGIES_JSON`에 없는 전략은 비워 둔다. 대상에 없는 코드를 지어내지 않는다.
 

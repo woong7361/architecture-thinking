@@ -65,32 +65,23 @@ final class CounterFixture implements BenchmarkFixture<CounterFixture.Request> {
     }
 
     @Override
-    public Optional<VariantInvoker<Request>> variant(Strategy strategy) {
+    public Optional<VariantSpec<Request>> variant(Strategy strategy) {
         if (variantMode == VariantMode.NONE || strategy != Strategy.PESSIMISTIC) {
             return Optional.empty();
         }
         if (variantMode == VariantMode.BROKEN) {
-            return Optional.of(request -> {
-                invoke(request);
-                return Entry.IMMEDIATE;
-            });
+            return Optional.of(VariantSpec.once(this::invoke));
         }
-        return Optional.of(request -> {
+        return Optional.of(VariantSpec.once(request -> {
             var lock = variantLocks.computeIfAbsent(request.keyIndex(),
                     k -> new java.util.concurrent.locks.ReentrantLock());
-            long before = System.nanoTime();
-            boolean immediate = lock.tryLock();
-            if (!immediate) {
-                lock.lock();
-            }
-            long waited = System.nanoTime() - before;
+            lock.lock();
             try {
                 invoke(request);
-                return new Entry(immediate, immediate ? 0 : 1, waited);
             } finally {
                 lock.unlock();
             }
-        });
+        }));
     }
 
     @Override

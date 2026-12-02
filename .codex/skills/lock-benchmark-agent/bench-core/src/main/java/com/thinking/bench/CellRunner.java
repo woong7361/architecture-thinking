@@ -24,7 +24,7 @@ public final class CellRunner {
             throws InterruptedException {
         int contention = cell.contention();
         int rounds = config.roundsFor(contention);
-        Optional<VariantInvoker<C>> variant = cell.strategy().kind() == Strategy.Kind.VARIANT
+        Optional<VariantSpec<C>> variant = cell.strategy().kind() == Strategy.Kind.VARIANT
                 ? fixture.variant(cell.strategy())
                 : Optional.empty();
         if (cell.strategy().kind() == Strategy.Kind.VARIANT && variant.isEmpty()) {
@@ -89,12 +89,12 @@ public final class CellRunner {
         return new CellSample(cell, rounds, outcomes, violations, violationDetail, roundMillis, rowLockWaits);
     }
 
-    private static <C> Outcome execute(BenchmarkFixture<C> fixture, Optional<VariantInvoker<C>> variant,
+    private static <C> Outcome execute(BenchmarkFixture<C> fixture, Optional<VariantSpec<C>> variant,
                                        LockAdapter adapter, C request) {
         long start = System.nanoTime();
         try {
             Entry entry = variant.isPresent()
-                    ? variant.get().invoke(request)
+                    ? Variants.invoke(variant.get(), request)
                     : adapter.around(fixture.key(request), () -> fixture.invoke(request));
             return new Outcome(Outcome.Kind.OK, start, System.nanoTime(), entry.immediate(), entry.conflicts(),
                     entry.waitNanos(), null);

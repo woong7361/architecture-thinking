@@ -1,11 +1,9 @@
 package com.thinking.tennis.kata;
 
 import com.thinking.bench.BenchmarkFixture;
-import com.thinking.bench.Entry;
 import com.thinking.bench.InvariantResult;
-import com.thinking.bench.RetryExhaustedException;
 import com.thinking.bench.Strategy;
-import com.thinking.bench.VariantInvoker;
+import com.thinking.bench.VariantSpec;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -98,35 +96,15 @@ final class AlertKataFixture implements BenchmarkFixture<SubscribeCommand> {
     }
 
     @Override
-    public Optional<VariantInvoker<SubscribeCommand>> variant(Strategy strategy) {
+    public Optional<VariantSpec<SubscribeCommand>> variant(Strategy strategy) {
         return switch (strategy) {
-            case PESSIMISTIC -> Optional.of(request -> {
-                pessimistic.subscribe(request);
-                // 대기가 DB 안에 있어 여기서는 보이지 않는다. 충돌은 rowLockWaits 로 센다.
-                return Entry.IMMEDIATE;
-            });
-            case OPTIMISTIC -> Optional.of(this::subscribeOptimistically);
+            // 대기가 DB 안에 있어 호출자에게 보이지 않는다. 충돌은 rowLockWaits 로 센다.
+            case PESSIMISTIC -> Optional.of(VariantSpec.once(pessimistic::subscribe));
+            // 재시도 조건은 F-3 과 같은 대기 없는 재시도 5회다. 루프와 충돌 셈은 라이브러리가 한다.
+            case OPTIMISTIC -> Optional.of(VariantSpec.retrying(
+                    optimisticAttempt::subscribe, OptimisticConflictException.class, OPTIMISTIC_MAX_ATTEMPTS));
             default -> Optional.empty();
         };
-    }
-
-    private Entry subscribeOptimistically(SubscribeCommand request) throws RetryExhaustedException {
-        int conflicts = 0;
-        long waitNanos = 0;
-        for (int attempt = 1; attempt <= OPTIMISTIC_MAX_ATTEMPTS; attempt++) {
-            long started = System.nanoTime();
-            try {
-                optimisticAttempt.subscribe(request);
-                return new Entry(conflicts == 0, conflicts, waitNanos);
-            } catch (OptimisticConflictException conflict) {
-                conflicts++;
-                waitNanos += System.nanoTime() - started;
-                if (attempt == OPTIMISTIC_MAX_ATTEMPTS) {
-                    throw new RetryExhaustedException("optimistic retries exhausted after " + attempt, conflict);
-                }
-            }
-        }
-        throw new IllegalStateException("unreachable");
     }
 
     @Override
