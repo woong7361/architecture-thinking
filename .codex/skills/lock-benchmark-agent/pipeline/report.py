@@ -29,7 +29,7 @@ WARNING = ("이 리포트가 나왔다는 것은 주장이 참이라는 뜻이 �
 # 게이트 규칙 전체. 어느 run 에서도 탈락시킨 적이 없는 규칙은 공허 후보로 run 요약에 올린다.
 KNOWN_RULES = [
     "coordinate_absent", "quote_mismatch", "file_missing", "compile", "sequential", "breaks_at_full_conflict",
-    "holds_at_zero_conflict", "role_breach", "schema_violation", "cell_absent", "value_mismatch",
+    "holds_at_zero_conflict", "variant", "role_breach", "schema_violation", "cell_absent", "value_mismatch",
     "sample_insufficient", "spread_unflagged", "disqualified_recommended", "jvm_local_recommended",
     "conditional_required", "divergence_absent", "metric_unknown", "metric_absent",
 ]

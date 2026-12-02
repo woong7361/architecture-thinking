@@ -158,6 +158,20 @@ def main() -> int:
               any(s["rule"] == "lock_mode" and s["site"].startswith("src/main/java/demo/Locked.java:") for s in sites),
               json.dumps(sites, ensure_ascii=False))
 
+        # --- 기대 전략. 추출기가 본 것에서 유도하고, 대응 없는 규칙은 어느 전략의 증거도 아니다.
+        check("expected: a pessimistic lock site makes PESSIMISTIC expected",
+              R.expected_strategies(sites, rules) == ["PESSIMISTIC"], str(R.expected_strategies(sites, rules)))
+        (ws / "src/main/java/demo/Versioned.java").write_text(
+            "package demo;\nimport jakarta.persistence.Version;\nclass Versioned { @Version long v; }\n",
+            encoding="utf-8")
+        both = R.expected_strategies(extract_sites([ws / "src/main/java"], rules, ws), rules)
+        check("expected: a version column adds OPTIMISTIC", both == ["OPTIMISTIC", "PESSIMISTIC"], str(both))
+        check("expected: a workspace with neither expects nothing",
+              R.expected_strategies([{"rule": "transactional"}, {"rule": "retry_budget"}], rules) == [])
+        check("expected: the rule-to-strategy map lives in the rules file, not the code",
+              set(rules["strategy_evidence"]) and "strategy_evidence" not in open(
+                  R.PIPELINE_DIR / "gates" / "sites.py", encoding="utf-8").read())
+
         # --- 명세 스키마.
         spec = {
             "candidate_id": "cand-01",

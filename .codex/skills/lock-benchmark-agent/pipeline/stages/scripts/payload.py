@@ -36,11 +36,15 @@ def compose(*blocks: str) -> str:
 #   COUNTER_CELLS_JSON 으로만 넘긴다. 정제는 점수 원문 대신 미달 축의 이름과 칸 조건(WEAK_AXES_JSON)만 받는다.
 ALLOWED = {
     "discover": ("WORKSPACE_JSON", "SITES_JSON"),
-    "fixture_gen": ("CANDIDATE_JSON", "WORKSPACE_JSON", "GRID_JSON", "FIXTURE_CONTRACT_JSON"),
+    # EXPECTED_STRATEGIES_JSON 은 추출기가 대상에 있다고 본 전략이다. 게이트가 그 전략의 변형을 요구하므로
+    # 생성기도 무엇을 제공해야 하는지 알아야 한다. 알려주지 않으면 게이트에서만 떨어지고 왜 떨어졌는지 모른다.
+    "fixture_gen": ("CANDIDATE_JSON", "WORKSPACE_JSON", "GRID_JSON", "FIXTURE_CONTRACT_JSON",
+                    "EXPECTED_STRATEGIES_JSON"),
     # ACCESS_SITES_JSON 은 boundary 축의 분모다. 좌표만 있고 판단이 없으므로 정제에 넘겨도 된다. 넘기지 않으면
     # 정제는 어느 좌표를 설명해야 하는지 모른 채 부르는 쪽 메서드만 적어 세 번 다 같은 축에서 떨어진다.
     "fixture_refine": ("CANDIDATE_JSON", "WORKSPACE_JSON", "GRID_JSON", "FIXTURE_CONTRACT_JSON",
-                       "SPEC_JSON", "FILES_JSON", "VIOLATIONS_JSON", "WEAK_AXES_JSON", "ACCESS_SITES_JSON"),
+                       "SPEC_JSON", "FILES_JSON", "VIOLATIONS_JSON", "WEAK_AXES_JSON", "ACCESS_SITES_JSON",
+                       "EXPECTED_STRATEGIES_JSON"),
     "fixture_critique": ("SPEC_JSON", "FILES_JSON", "WORKSPACE_JSON"),
     "fixture_eval": ("SPEC_JSON", "FILES_JSON", "WORKSPACE_JSON", "ACCESS_SITES_JSON", "RUBRIC_JSON"),
     "analyze": ("SCORECARD_JSON", "SPEC_JSON", "PROFILE_JSON"),

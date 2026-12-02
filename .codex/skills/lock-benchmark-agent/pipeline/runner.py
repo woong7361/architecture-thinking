@@ -168,11 +168,21 @@ def workspace_block(workspace: Path) -> dict:
     }
 
 
-def sites_block(workspace: Path) -> list[dict]:
+def sites_block(workspace: Path) -> tuple[list[dict], dict]:
     rules = load_rules(RULES_DIR / "concurrency_sites.yaml")
     roots = [workspace / "src" / "main" / "java", workspace / "src" / "main" / "resources",
              workspace / "src" / "test" / "resources"]
-    return extract_sites([r for r in roots if r.exists()], rules, workspace)
+    return extract_sites([r for r in roots if r.exists()], rules, workspace), rules
+
+
+def expected_strategies(sites: list[dict], rules: dict) -> list[str]:
+    """추출기가 찾은 지점에서 대상에 있는 전략을 유도한다.
+
+    기대치를 하네스가 스스로 구하는 자리다. 픽스처가 "나는 이 전략을 지원하지 않는다"고 말하는 것을 그대로
+    받아들이면 비우는 것이 언제나 통과하는 길이 된다. 규칙과 전략의 대응은 규칙 파일이 갖는다.
+    """
+    mapping = rules.get("strategy_evidence") or {}
+    return sorted({mapping[site["rule"]] for site in sites if site["rule"] in mapping})
 
 
 def fixture_contract_block() -> dict:
@@ -373,8 +383,12 @@ def fixture_file_gates(output: dict, workspace: Path, cid: str) -> list[dict]:
 
 
 def mvn_gate_violations(args, workspace: Path, run_dir: Path, cid: str, iteration: int,
-                        test_class: str, grid: dict) -> tuple[list[dict], list[dict], str]:
-    """컴파일과 세 게이트를 mvn 으로 돌린다. 위반 목록, 게이트 결과, 상태(PASS/FAIL/UNMEASURED)를 돌려준다."""
+                        test_class: str, grid: dict, expected: list[str]) -> tuple[list[dict], list[dict], str]:
+    """컴파일과 게이트를 mvn 으로 돌린다. 위반 목록, 게이트 결과, 상태(PASS/FAIL/UNMEASURED)를 돌려준다.
+
+    `expected` 는 추출기가 대상에 있다고 본 전략이다. 그 전략의 변형이 없거나 불변식을 어기면 게이트가 떨어지고,
+    정제가 그것을 받아 닫을 수 있다. 격자까지 미루면 픽스처가 이미 닫혀 고칠 루프가 없다.
+    """
     out_json = run_dir / f"{cid}.gates.i{iteration}.json"
     log_path = run_dir / f"{cid}.gates.i{iteration}.log"
     if out_json.exists():
@@ -386,6 +400,7 @@ def mvn_gate_violations(args, workspace: Path, run_dir: Path, cid: str, iteratio
         "bench.out": str(out_json),
         "bench.contentions": ",".join(str(c) for c in grid["contentions"]),
         "bench.minRequests": str(grid["min_requests"]),
+        "bench.expect": ",".join(expected),
     }
     result = run_mvn(args, workspace, props, test_class, log_path)
     if not out_json.exists():
@@ -546,6 +561,7 @@ def stage_fixture(args, client, run_dir: Path, workspace: Path, ledger: Ledger, 
             "WORKSPACE_JSON": shared["workspace"],
             "GRID_JSON": grid,
             "FIXTURE_CONTRACT_JSON": shared["contract"],
+            "EXPECTED_STRATEGIES_JSON": shared["expected_strategies"],
         }
         if stage == "fixture_refine":
             blocks["SPEC_JSON"] = previous["spec"]
@@ -570,7 +586,8 @@ def stage_fixture(args, client, run_dir: Path, workspace: Path, ledger: Ledger, 
         status = "FAIL"
         if not violations:
             violations, gates, status = mvn_gate_violations(args, workspace, run_dir, cid, iteration,
-                                                            output["test_class"], grid)
+                                                            output["test_class"], grid,
+                                                            shared["expected_strategies"])
         ledger.append("gate", stage=stage, candidate=cid, iteration=iteration, status=status,
                       violations=violations)
 
@@ -822,17 +839,22 @@ def main() -> int:
         ledger.append("workspace", action="excluded", patterns=args.exclude)
     if ensure_bench_dependency(workspace / "pom.xml"):
         ledger.append("workspace", action="bench_dependency_added", path=str(workspace / "pom.xml"))
+    sites, site_rules = sites_block(workspace)
+    expected = expected_strategies(sites, site_rules)
     shared = {
         "workspace": workspace_block(workspace),
-        "sites": sites_block(workspace),
+        "sites": sites,
+        "expected_strategies": expected,
         "contract": fixture_contract_block(),
         "grid": grid_block(args),
         "fixture_rubric": fixture_rubric,
         "interpretation_rubric": interpretation_rubric,
         "profile": profile,
     }
-    write_json(run_dir / "sites.json", {"sites": shared["sites"]})
-    ledger.append("run", source=str(source), workspace=str(workspace), sites=len(shared["sites"]))
+    write_json(run_dir / "sites.json", {"sites": sites, "expected_strategies": expected})
+    ledger.append("run", source=str(source), workspace=str(workspace), sites=len(sites),
+                  expected_strategies=expected)
+    print(f"추출기가 본 대상에 있는 전략: {expected or '없음'}")
 
     if args.dry_run:
         print(f"run 폴더 {run_dir}")

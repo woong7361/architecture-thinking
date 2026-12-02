@@ -43,7 +43,7 @@ public final class BenchHarness {
 
         List<RedGates.GateResult> gates = List.of();
         if (!mode.equals("grid")) {
-            gates = RedGates.all(fixture, config);
+            gates = RedGates.all(fixture, config, expectedStrategies());
             for (RedGates.GateResult gate : gates) {
                 System.out.printf("BENCH_GATE gate=%s status=%s detail=\"%s\"%n",
                         gate.gate(), gate.status(), gate.detail());
@@ -61,6 +61,7 @@ public final class BenchHarness {
         Path out = outputPath(mode);
         Map<String, Object> json = new LinkedHashMap<>();
         json.put("mode", mode);
+        json.put("expected_strategies", expectedStrategies());
         json.put("config", configJson(config));
         json.put("gates", gates.stream().map(g -> {
             Map<String, Object> m = new LinkedHashMap<>();
@@ -103,6 +104,21 @@ public final class BenchHarness {
             config = config.withLatencyBudget(Duration.ofMillis(Long.parseLong(budget)));
         }
         return config;
+    }
+
+    /**
+     * 대상에 코드가 있다고 하네스가 말한 전략. `bench.expect` 로 받는다.
+     *
+     * 픽스처가 아니라 하네스가 정하는 값이다. 픽스처가 스스로 "나는 이 전략을 지원한다"고 말하게 두면 지원하지
+     * 않는다고 말하는 것이 언제나 통과하는 길이 된다.
+     */
+    public static List<Strategy> expectedStrategies() {
+        String given = System.getProperty("bench.expect", "").trim();
+        if (given.isEmpty()) {
+            return List.of();
+        }
+        return Arrays.stream(given.split(",")).map(String::trim).filter(s -> !s.isEmpty())
+                .map(Strategy::valueOf).toList();
     }
 
     private static Path outputPath(String mode) {

@@ -16,10 +16,17 @@
 - `check()`: 회차가 끝난 뒤 불변식을 확인한다. 쿼리나 단언 하나로 위반 건수를 센다.
 - `reset()`: 회차 전에 데이터를 초기 상태로 되돌린다. **`request`가 만들 수 있는 모든 키의 선행 데이터를 여기서 준비한다.** 외래 키가 가리키는 행, 재고 행, 계정 행 같은 것이다. `GRID_JSON`의 `keys_needed`만큼의 키가 필요하다. 하나라도 빠지면 순차 통과 게이트에서 탈락한다.
 
-선택 메서드가 둘 있다.
+- `rowLockWaits()`: MySQL이면 `SHOW GLOBAL STATUS LIKE 'Innodb_row_lock_waits'`의 값을 돌려준다. 비관적 락의 충돌을 세는 데 쓴다. 다른 DB면 비워 둔다.
 
-- `variant(strategy)`: 비관적 락이나 낙관적 락이 데이터 접근 코드로 이미 워크스페이스에 있으면, 그것을 호출하는 변형을 제공한다. 낙관적 락의 재시도는 그 코드의 정책을 따르고, 재시도를 다 쓰면 `RetryExhaustedException`으로 바꿔 던진다. 없으면 비워 둔다. 지어내지 않는다.
-- `rowLockWaits()`: MySQL이면 `SHOW GLOBAL STATUS LIKE 'Innodb_row_lock_waits'`의 값을 돌려준다. 비관적 락의 충돌을 세는 데 쓴다.
+## 변형은 선택이 아니다
+
+`EXPECTED_STRATEGIES_JSON`에 든 전략은 **대상에 그 방식의 코드가 있다고 추출기가 확인한 것**이다. 그 전략마다 `variant(strategy)`가 호출을 돌려주어야 한다. 비워 두면 게이트가 떨어진다.
+
+변형이 할 일은 셋이다. 대상의 그 코드를 부르고, 충돌 횟수와 기다린 시간을 세고, `Entry`로 돌려준다. 재시도가 있는 방식이면 그 코드의 재시도 정책을 그대로 쓰고, 다 쓰고도 실패하면 `RetryExhaustedException`으로 바꿔 던진다. 획득 자체를 포기하는 방식이면 `LockNotAcquiredException`을 던진다. 그 둘이 아닌 예외는 그대로 올려보낸다.
+
+`Entry`와 두 예외의 원문은 `FIXTURE_CONTRACT_JSON.supporting_types`에 있다. 기다린 시간을 가를 수 없는 방식이면 `Entry.IMMEDIATE`를 돌려주고 충돌은 `rowLockWaits()`가 세게 한다.
+
+`EXPECTED_STRATEGIES_JSON`에 없는 전략은 비워 둔다. 대상에 없는 코드를 지어내지 않는다.
 
 ## 테스트 클래스
 

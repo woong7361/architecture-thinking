@@ -19,6 +19,17 @@ targets:
     - "**/target/**"
     - "**/*Test.java"
 
+# 어떤 규칙이 걸리면 그 방식의 코드가 대상에 있다는 뜻인가.
+#
+# 이 대응이 기대치를 만든다. 추출기가 그 지점을 찾았으면 픽스처는 그 전략의 변형을 제공해야 하고, 격자에서
+# 그 전략의 칸이 "대상에 없다"로 비면 위반이다. 대응이 없는 규칙은 어느 전략의 증거도 아니다.
+#
+# 재시도 예산은 여기 넣지 않는다. 재시도는 낙관적 락 밖에서도 쓰므로 그 방식의 증거가 되지 못한다.
+strategy_evidence:
+  lock_mode: PESSIMISTIC
+  sql_locking_read: PESSIMISTIC
+  jpa_version: OPTIMISTIC
+
 rules:
   - id: transactional
     pattern: '@(Transactional)\b'

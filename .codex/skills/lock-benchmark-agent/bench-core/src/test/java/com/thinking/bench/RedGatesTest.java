@@ -17,10 +17,49 @@ class RedGatesTest {
 
     @Test
     void correctFixturePassesAllThreeGates() {
-        List<RedGates.GateResult> results = RedGates.all(CounterFixture.correct(), CONFIG);
+        List<RedGates.GateResult> results = RedGates.all(CounterFixture.correct(), CONFIG, List.of());
+        assertEquals(3, results.size());
         for (RedGates.GateResult result : results) {
             assertEquals(RedGates.Status.PASS, result.status(), result.gate() + ": " + result.detail());
         }
+    }
+
+    @Test
+    void aFixtureThatProvidesAWorkingVariantPassesTheVariantGate() {
+        List<RedGates.GateResult> results =
+                RedGates.all(CounterFixture.withVariant(), CONFIG, List.of(Strategy.PESSIMISTIC));
+        assertEquals(4, results.size());
+        for (RedGates.GateResult result : results) {
+            assertEquals(RedGates.Status.PASS, result.status(), result.gate() + ": " + result.detail());
+        }
+    }
+
+    @Test
+    void aMissingVariantFailsOnlyTheVariantGate() {
+        List<RedGates.GateResult> results =
+                RedGates.all(CounterFixture.correct(), CONFIG, List.of(Strategy.PESSIMISTIC));
+        RedGates.GateResult variant = results.get(results.size() - 1);
+        assertEquals("variant", variant.gate());
+        assertEquals(RedGates.Status.FAIL, variant.status());
+        assertTrue(variant.detail().contains("제공하지 않는다"), variant.detail());
+        for (RedGates.GateResult other : results.subList(0, 3)) {
+            assertEquals(RedGates.Status.PASS, other.status(), other.gate() + ": " + other.detail());
+        }
+    }
+
+    @Test
+    void aVariantThatBreaksTheInvariantFailsTheVariantGate() {
+        RedGates.GateResult result =
+                RedGates.variant(CounterFixture.withBrokenVariant(), Strategy.PESSIMISTIC, CONFIG);
+        assertEquals(RedGates.Status.FAIL, result.status(), result.detail());
+        assertTrue(result.detail().contains("불변식을 어겼다"), result.detail());
+    }
+
+    @Test
+    void aStrategyThatIsNotAVariantIsUnmeasuredRatherThanFailed() {
+        RedGates.GateResult result =
+                RedGates.variant(CounterFixture.withVariant(), Strategy.REDIS, CONFIG);
+        assertEquals(RedGates.Status.UNMEASURED, result.status(), result.detail());
     }
 
     @Test
