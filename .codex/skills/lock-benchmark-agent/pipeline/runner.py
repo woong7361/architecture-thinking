@@ -36,7 +36,8 @@ sys.path.insert(0, str(PIPELINE_DIR))
 from gates.coordinates import check_evidence, check_location, violation  # noqa: E402
 from gates.discovery import merge_sessions  # noqa: E402
 from gates.interpretation import (  # noqa: E402
-    METRICS, check_all as check_interpretation, compact_scorecard, index_cells, metric_value,
+    METRICS, check_all as check_interpretation, check_empty_cells, compact_scorecard, index_cells,
+    metric_value,
 )
 from gates.sites import extract_sites, load_rules  # noqa: E402
 from stages.scripts import payload as P  # noqa: E402
@@ -620,8 +621,11 @@ def stage_fixture(args, client, run_dir: Path, workspace: Path, ledger: Ledger, 
 # ---------------------------------------------------------------- 단계 4 격자
 
 def stage_grid(args, run_dir: Path, workspace: Path, ledger: Ledger, cid: str, test_class: str,
-               grid: dict) -> dict | None:
-    """READY 픽스처로 격자를 돌려 스코어카드를 받는다. 모델은 이 단계에 없다."""
+               grid: dict, expected: list[str]) -> dict | None:
+    """READY 픽스처로 격자를 돌려 스코어카드를 받는다. 모델은 이 단계에 없다.
+
+    빈 칸의 이유를 닫힌 목록과 추출기 사실에 대고 검사한다. 모순이 있으면 그 표로 결론을 내지 않는다.
+    """
     out_json = run_dir / f"{cid}.scorecard.json"
     if out_json.exists():
         ledger.append("reuse", stage="grid", candidate=cid, path=str(out_json))
@@ -648,10 +652,17 @@ def stage_grid(args, run_dir: Path, workspace: Path, ledger: Ledger, cid: str, t
     # 상한에 걸렸어도 벤치마크가 JSON 을 다 썼으면 그 표는 유효하다. 프로세스가 끝나지 않은 것과 측정이 안 된 것은 다르다.
     scorecard = read_json(out_json)
     coverage = scorecard.get("coverage", {})
+    violations = check_empty_cells(scorecard, expected)
     ledger.append("grid", candidate=cid, cells=coverage.get("measured"), empty=coverage.get("empty"),
-                  covered=coverage.get("covered"))
+                  covered=coverage.get("covered"), violations=violations)
     print(f"{cid}: 격자 {coverage.get('measured')}칸 측정, {coverage.get('empty')}칸 비움, "
           f"커버리지 {'통과' if coverage.get('covered') else '미달'}")
+    if violations:
+        for item in violations:
+            print(f"{cid}: 격자 위반 {item['rule']} {item['where']} — {item['detail']}", file=sys.stderr)
+        write_json(run_dir / f"{cid}.grid-violations.json", {"violations": violations})
+        print(f"{cid}: 빈 칸의 이유가 사실과 어긋난다. 이 표로 결론을 내지 않는다.", file=sys.stderr)
+        return None
     return scorecard
 
 
@@ -887,7 +898,7 @@ def main() -> int:
                               reason=f"fixture status {record['status']}")
                 continue
             scorecard = stage_grid(args, run_dir, workspace, ledger, record["candidate_id"], record["test_class"],
-                                   shared["grid"])
+                                   shared["grid"], shared["expected_strategies"])
             if scorecard is None or args.stage == "grid":
                 continue
             stage_interpret(args, client, run_dir, ledger, shared, record["candidate_id"], record["spec"],

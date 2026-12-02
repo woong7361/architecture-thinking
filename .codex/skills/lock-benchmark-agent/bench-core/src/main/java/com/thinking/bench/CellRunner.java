@@ -28,10 +28,12 @@ public final class CellRunner {
                 ? fixture.variant(cell.strategy())
                 : Optional.empty();
         if (cell.strategy().kind() == Strategy.Kind.VARIANT && variant.isEmpty()) {
-            throw new UnsupportedStrategyException("fixture provides no variant for " + cell.strategy());
+            throw new UnsupportedStrategyException(EmptyReason.ABSENT_IN_TARGET,
+                    "fixture provides no variant for " + cell.strategy());
         }
         if (cell.strategy().kind() == Strategy.Kind.EXTERNAL && adapter == null) {
-            throw new UnsupportedStrategyException("no adapter registered for " + cell.strategy());
+            throw new UnsupportedStrategyException(EmptyReason.NO_ADAPTER,
+                    "no adapter registered for " + cell.strategy());
         }
 
         ExecutorService pool = Executors.newFixedThreadPool(contention);

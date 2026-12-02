@@ -32,6 +32,7 @@ KNOWN_RULES = [
     "holds_at_zero_conflict", "variant", "role_breach", "schema_violation", "cell_absent", "value_mismatch",
     "sample_insufficient", "spread_unflagged", "disqualified_recommended", "jvm_local_recommended",
     "conditional_required", "divergence_absent", "metric_unknown", "metric_absent",
+    "empty_reason_unknown", "empty_contradicts_evidence", "coverage_gap",
 ]
 
 BARS = " ▁▂▃▄▅▆▇█"
@@ -108,6 +109,10 @@ def section_summary(run_dir: Path, ledger: list[dict], candidates: dict | None, 
     run = next((r for r in ledger if r["kind"] == "run"), {})
     lines.append(f"- 대상: `{run.get('source', '?')}`")
     lines.append(f"- 사본: `{run.get('workspace', '?')}`")
+    expected = run.get("expected_strategies")
+    if expected is not None:
+        lines.append(f"- 추출기가 대상에서 찾은 전략: {', '.join(expected) or '없음'}. "
+                     f"이 전략들은 픽스처가 변형을 제공해야 게이트를 지난다.")
     if candidates:
         lines.append(f"- 발견 세션 {candidates['sessions']}개. 후보 {len(candidates['candidates'])}개가 들어가고 "
                      f"{len(candidates['cut'])}개가 상한에 잘렸다.")
@@ -198,12 +203,18 @@ def section_fixture(fixture: dict | None, ledger: list[dict], cid: str) -> list[
     return lines
 
 
-def section_scorecard(scorecard: dict | None) -> list[str]:
+def section_scorecard(scorecard: dict | None, grid_violations: list[dict] | None = None) -> list[str]:
     lines = ["#### 스코어카드", ""]
     if not scorecard:
         lines.append("격자가 돌지 않았다.")
         lines.append("")
         return lines
+    if grid_violations:
+        lines.append("**이 표로 결론을 내지 않았다.** 빈 칸의 이유가 하네스가 구한 사실과 어긋난다.")
+        lines.append("")
+        for v in grid_violations:
+            lines.append(f"- `{v['rule']}` {v.get('where', '')}: {v['detail']}")
+        lines.append("")
     cov = scorecard.get("coverage", {})
     lines.append(f"- 커버리지: 기대 {cov.get('expected')}칸, 측정 {cov.get('measured')}칸, 빈 칸 {cov.get('empty')}개, "
                  f"{'통과' if cov.get('covered') else '미달'}")
@@ -211,7 +222,8 @@ def section_scorecard(scorecard: dict | None) -> list[str]:
     if banned:
         lines.append(f"- 실격 (불변식 위반): {', '.join(sorted(banned))}")
     for e in scorecard.get("empty", []):
-        lines.append(f"- 빈 칸 {e['strategy']} c{e['contention']} r{e['conflict_rate']}: {e['reason']}")
+        lines.append(f"- 빈 칸 {e['strategy']} c{e['contention']} r{e['conflict_rate']}: "
+                     f"`{e.get('code')}` {e.get('detail', '')}")
     lines.append("")
     conditions = sorted({(c["cell"]["contention"], c["cell"]["conflict_rate"]) for c in scorecard.get("cells", [])})
     for contention, rate in conditions:
@@ -372,7 +384,8 @@ def render(run_dir: Path) -> str:
         lines += section_discovery(cand)
         fixture = next((f for f in fixtures if f["candidate_id"] == cid), None)
         lines += section_fixture(fixture, ledger, cid)
-        lines += section_scorecard(scorecards.get(cid))
+        grid_violations = (read_json(run_dir / f"{cid}.grid-violations.json") or {}).get("violations")
+        lines += section_scorecard(scorecards.get(cid), grid_violations)
         lines += section_interpretation(interpretations.get(cid))
 
         verdict_entries.append({"cid": cid, "item": "후보 좌표", "kind": "측정",

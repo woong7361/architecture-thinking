@@ -12,7 +12,8 @@ import java.util.Map;
  */
 public final class GridRunner {
 
-    public record EmptyCell(Cell cell, String reason) {
+    /** 비운 칸. 이유는 닫힌 목록에서 고르고, 사람이 읽을 설명은 detail 에 적는다. */
+    public record EmptyCell(Cell cell, EmptyReason code, String detail) {
     }
 
     public record Scorecard(List<CellResult> cells, List<EmptyCell> empty, int expected,
@@ -38,7 +39,8 @@ public final class GridRunner {
                 m.put("strategy", e.cell().strategy());
                 m.put("contention", e.cell().contention());
                 m.put("conflict_rate", e.cell().conflictRate());
-                m.put("reason", e.reason());
+                m.put("code", e.code());
+                m.put("detail", e.detail());
                 return m;
             }).toList());
             return json;
@@ -69,18 +71,23 @@ public final class GridRunner {
                 for (double rate : config.conflictRates()) {
                     Cell cell = new Cell(strategy, contention, rate);
                     List<CellSample> samples = new ArrayList<>();
-                    String reason = null;
-                    for (int run = 0; run < config.runs() && reason == null; run++) {
+                    EmptyReason code = null;
+                    String detail = null;
+                    for (int run = 0; run < config.runs() && code == null; run++) {
                         try {
                             samples.add(runner.run(fixture, cell, adapter));
-                        } catch (UnsupportedStrategyException | CellTimeoutException e) {
-                            reason = e.getMessage();
+                        } catch (UnsupportedStrategyException e) {
+                            code = e.code();
+                            detail = e.getMessage();
+                        } catch (CellTimeoutException e) {
+                            code = EmptyReason.TIME_LIMIT;
+                            detail = e.getMessage();
                         }
                     }
-                    if (reason != null) {
-                        empty.add(new EmptyCell(cell, reason));
+                    if (code != null) {
+                        empty.add(new EmptyCell(cell, code, detail));
                         out.println("BENCH_EMPTY strategy=" + strategy + " contention=" + contention
-                                + " conflict=" + rate + " reason=\"" + reason + "\"");
+                                + " conflict=" + rate + " code=" + code + " detail=\"" + detail + "\"");
                         continue;
                     }
                     CellResult result = CellResult.aggregate(samples, config, reportsWait);

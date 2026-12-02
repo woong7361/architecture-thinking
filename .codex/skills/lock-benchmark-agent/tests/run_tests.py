@@ -19,7 +19,9 @@ sys.path.insert(0, str(SKILL_ROOT / "pipeline"))
 
 from gates.coordinates import check_evidence, check_location  # noqa: E402
 from gates.discovery import merge_sessions  # noqa: E402
-from gates.interpretation import check_all as check_interpretation, compact_scorecard  # noqa: E402
+from gates.interpretation import (  # noqa: E402
+    EMPTY_REASONS, check_all as check_interpretation, check_empty_cells, compact_scorecard,
+)
 from gates.sites import extract_sites, load_rules  # noqa: E402
 from stages.scripts.payload import ALLOWED, check_blocking  # noqa: E402
 from validate import check_axis_sync, check_axis_sync_flat, check_scores_in_basis, validate_output  # noqa: E402
@@ -303,6 +305,31 @@ def main() -> int:
         compact = compact_scorecard(scorecard)
         check("interpretation: compact scorecard drops histograms and lists disqualified",
               all("histogram" not in c["latency_ms"] for c in compact["cells"]) and compact["disqualified"] == ["NONE"])
+
+        # --- 빈 칸 게이트. 이유는 닫힌 목록이어야 하고 추출기 사실과 어긋나면 위반이다.
+        covered = {"coverage": {"expected": 2, "measured": 1, "empty": 1, "covered": True}, "cells": [], "empty": []}
+        absent = dict(covered, empty=[{"strategy": "PESSIMISTIC", "contention": 2, "conflict_rate": 1.0,
+                                       "code": "ABSENT_IN_TARGET", "detail": "no variant"}])
+        check("empty cells: absent is accepted when the extractor saw nothing",
+              check_empty_cells(absent, []) == [])
+        check("empty cells: absent contradicts the extractor's finding",
+              rules_of(check_empty_cells(absent, ["PESSIMISTIC"])) == ["empty_contradicts_evidence"])
+        check("empty cells: a free-text reason is outside the closed list",
+              rules_of(check_empty_cells(dict(covered, empty=[dict(absent["empty"][0], code="변형이 없다")]), []))
+              == ["empty_reason_unknown"])
+        check("empty cells: a time limit is accepted even for an expected strategy",
+              check_empty_cells(dict(covered, empty=[dict(absent["empty"][0], code="TIME_LIMIT")]),
+                                ["PESSIMISTIC"]) == [])
+        check("empty cells: an uncovered grid is a violation",
+              rules_of(check_empty_cells({"coverage": {"expected": 4, "measured": 1, "empty": 1,
+                                                       "covered": False}}, [])) == ["coverage_gap"])
+        enum_source = (R.BENCH_CORE_DIR / "src/main/java/com/thinking/bench/EmptyReason.java").read_text(encoding="utf-8")
+        check("empty cells: the closed list matches the library's enum",
+              all(f"    {name}" in enum_source for name in EMPTY_REASONS)
+              and enum_source.count("    ABSENT_IN_TARGET") == 1
+              and len([line for line in enum_source.splitlines()
+                       if line.strip().rstrip(",").isupper() and line.strip()]) == len(EMPTY_REASONS),
+              str(EMPTY_REASONS))
 
         interpretation_rubric = yaml.safe_load((R.RUBRICS_DIR / "interpretation.rubric.yaml").read_text(encoding="utf-8"))
         check("judge: interpretation rubric axes match the eval schema",

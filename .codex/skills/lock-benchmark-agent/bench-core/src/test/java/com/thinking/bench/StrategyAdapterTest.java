@@ -55,6 +55,7 @@ class StrategyAdapterTest {
             new CellRunner(CONFIG).run(CounterFixture.correct(), new Cell(Strategy.PESSIMISTIC, 2, 1.0), null);
         } catch (UnsupportedStrategyException e) {
             assertTrue(e.getMessage().contains("PESSIMISTIC"));
+            assertEquals(EmptyReason.ABSENT_IN_TARGET, e.code());
             return;
         } catch (InterruptedException e) {
             throw new AssertionError(e);

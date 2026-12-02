@@ -36,7 +36,8 @@ class GridRunnerTest {
         assertEquals(4, scorecard.empty().size());
         assertTrue(scorecard.covered());
         assertTrue(scorecard.empty().stream().allMatch(e -> e.cell().strategy() == Strategy.PESSIMISTIC));
-        assertTrue(scorecard.empty().stream().allMatch(e -> e.reason().contains("no variant")));
+        assertTrue(scorecard.empty().stream().allMatch(e -> e.code() == EmptyReason.ABSENT_IN_TARGET));
+        assertTrue(scorecard.empty().stream().allMatch(e -> e.detail().contains("no variant")));
 
         // 전략 없음은 100%에서 실격이고 0%에서는 아니다. 락 전략은 둘 다 실격이 아니다.
         for (CellResult cell : scorecard.cells()) {

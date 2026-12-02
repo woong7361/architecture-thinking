@@ -64,6 +64,38 @@ def _close(expected, actual) -> bool:
     return abs(e - a) <= max(0.0005, abs(e) * 0.005)
 
 
+# 칸을 비울 수 있는 이유. 라이브러리의 EmptyReason 과 같아야 하고 리허설이 그것을 검사한다.
+EMPTY_REASONS = ("ABSENT_IN_TARGET", "NO_ADAPTER", "TIME_LIMIT")
+
+
+def check_empty_cells(scorecard: dict, expected: list[str]) -> list[dict]:
+    """빈 칸의 이유가 받아들일 만한지 본다.
+
+    이유가 닫힌 목록 밖이면 위반이다. 그리고 하네스가 스스로 구한 사실과 어긋나면 위반이다. 추출기가 대상에서
+    그 방식의 지점을 찾았는데 칸이 "대상에 없다"로 비면, 비운 쪽의 주장이 사실과 모순이다.
+
+    이 검사가 필요한 이유는 비우는 것이 가장 싼 경로이기 때문이다. 커버리지만 세면 이유가 무엇이든 통과하므로
+    탈출구가 조건 없이 열린다.
+    """
+    out: list[dict] = []
+    for item in scorecard.get("empty", []):
+        strategy = str(item.get("strategy"))
+        where = f"{strategy}/c{item.get('contention')}/r{item.get('conflict_rate')}"
+        code = item.get("code")
+        if code not in EMPTY_REASONS:
+            out.append(violation("empty_reason_unknown", "grid", where,
+                                 f"닫힌 목록 밖의 이유로 칸을 비웠다: {code!r}"))
+        elif code == "ABSENT_IN_TARGET" and strategy in expected:
+            out.append(violation("empty_contradicts_evidence", "grid", where,
+                                 f"추출기가 대상에서 {strategy} 의 지점을 찾았는데 대상에 없다고 비웠다"))
+    coverage = scorecard.get("coverage") or {}
+    if not coverage.get("covered"):
+        out.append(violation("coverage_gap", "grid", "coverage",
+                             f"기대 {coverage.get('expected')}칸인데 측정 {coverage.get('measured')}칸, "
+                             f"비움 {coverage.get('empty')}칸이다"))
+    return out
+
+
 def disqualified(scorecard: dict) -> set[str]:
     """불변식 위반이 하나라도 있는 전략. 어느 칸에서든 위반이면 그 전략은 상호배제에 실패한 것이다."""
     out: set[str] = set()
