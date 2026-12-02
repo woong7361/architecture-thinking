@@ -766,6 +766,12 @@ def main() -> int:
         if scorecard is None or args.stage == "grid":
             continue
         stage_interpret(args, client, run_dir, ledger, shared, record["candidate_id"], record["spec"], scorecard)
+
+    # 리포트는 run 이 어디서 멈췄든 쓴다. 떨어진 후보와 빈 칸도 결과다.
+    import report as REPORT  # noqa: E402
+    (run_dir / "report.md").write_text(REPORT.render(run_dir), encoding="utf-8")
+    ledger.append("report", path=str(run_dir / "report.md"))
+    print(f"리포트 {run_dir / 'report.md'}")
     return 0
 
 

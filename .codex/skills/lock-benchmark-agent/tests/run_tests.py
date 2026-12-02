@@ -287,6 +287,36 @@ def main() -> int:
         check("judge: score in a flat basis is a role breach",
               rules_of(check_scores_in_basis({"scope": {"box": 4, "basis": "네 조건이 있어 4점"}})) == ["role_breach"])
 
+        # --- 리포트. 가짜 run 폴더를 만들어 다섯 절이 다 나오는지 본다.
+        import report as REPORT  # noqa: E402
+        run_dir = Path(tmp) / "run"
+        run_dir.mkdir()
+        (run_dir / "ledger.jsonl").write_text(
+            json.dumps({"at": "t", "kind": "run", "source": "src", "workspace": "ws", "sites": 3}) + "\n"
+            + json.dumps({"at": "t", "kind": "gate", "stage": "fixture_gen", "candidate": "cand-01", "iteration": 1,
+                          "status": "PASS", "violations": []}) + "\n", encoding="utf-8")
+        merged_for_report = merge_sessions([{"candidates": [a]}, {"candidates": [a]}, {"candidates": []}], 5)
+        (run_dir / "candidates.json").write_text(json.dumps(merged_for_report, ensure_ascii=False), encoding="utf-8")
+        (run_dir / "cand-01.fixture.json").write_text(json.dumps({
+            "candidate_id": "cand-01", "status": "READY", "iteration": 1, "spec": spec,
+            "files": gen["files"], "test_class": "CounterBenchTest",
+            "gates": [{"gate": "sequential", "status": "PASS", "detail": "ok"}],
+            "eval": {"items": [{"id": "cand-01", "axes": {
+                "invariant_meaning": {"box": 3, "basis": "x" * 20}, "boundary": {"box": 4, "basis": "y" * 20},
+                "key_scope": {"box": 3, "basis": "z" * 20}}}]}}, ensure_ascii=False), encoding="utf-8")
+        (run_dir / "cand-01.scorecard.json").write_text(json.dumps(scorecard), encoding="utf-8")
+        (run_dir / "cand-01.interpretation.json").write_text(json.dumps({
+            "candidate_id": "cand-01", "status": "READY", "iteration": 1, "analysis": analysis,
+            "eval": evaluation, "counter": []}, ensure_ascii=False), encoding="utf-8")
+        text = REPORT.render(run_dir)
+        check("report: warning line is at the top", REPORT.WARNING in text.splitlines()[2])
+        for heading in ("## run 요약", "### cand-01", "#### 발견", "#### 픽스처", "#### 스코어카드", "#### 해석", "## 판정 시트"):
+            check(f"report: has section {heading}", heading in text)
+        check("report: scorecard table lists every strategy", all(s in text for s in cells))
+        check("report: histogram sparkline present", "n=200" in text and "█" in text)
+        check("report: ranking marks NONE as disqualified", "NONE (실격. 불변식 위반)" in text)
+        check("report: verdict sheet separates measured from inferred", "| 측정 |" in text and "| 추정 |" in text)
+
     print()
     if FAILURES:
         print(f"{len(FAILURES)}개 실패: {FAILURES}")
