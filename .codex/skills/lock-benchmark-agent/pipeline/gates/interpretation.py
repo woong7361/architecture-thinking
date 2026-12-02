@@ -1,0 +1,188 @@
+"""해석 산출을 스코어카드에 대고 검증한다.
+
+주장이 인용한 칸이 표에 있는가, 적은 수치가 그 칸의 값과 같은가, 실격된 전략을 권장하지 않았는가,
+프로필이 없을 때 조건부 형식인가, 산포가 큰 통계를 표시 없이 인용하지 않았는가, 표본 부족으로 비운
+백분위를 인용하지 않았는가, 어긋남 항목이 있는가. 전부 사실이므로 게이트가 본다.
+맞는 수치로 틀린 결론을 냈는가는 루브릭의 `inference` 가 본다.
+"""
+
+from __future__ import annotations
+
+JVM_LOCAL = {"SYNCHRONIZED", "REENTRANT_LOCK"}
+PERCENTILES = {"p90", "p95", "p99"}
+
+# 주장이 인용할 수 있는 지표 이름과 그것을 칸에서 꺼내는 경로.
+METRICS = {
+    "min": ("latency_ms", "min"),
+    "p50": ("latency_ms", "p50"),
+    "mean": ("latency_ms", "mean"),
+    "p90": ("latency_ms", "p90"),
+    "p95": ("latency_ms", "p95"),
+    "p99": ("latency_ms", "p99"),
+    "max": ("latency_ms", "max"),
+    "tail_ratio": ("latency_ms", "tail_ratio"),
+    "over_budget_rate": ("latency_ms", "over_budget_rate"),
+    "wait_p50": ("wait_ms", "p50"),
+    "wait_p95": ("wait_ms", "p95"),
+    "wait_max": ("wait_ms", "max"),
+    "wait_share": ("wait_ms", "share"),
+    "throughput_median": ("throughput_rps", "median_round"),
+    "throughput_min": ("throughput_rps", "min_round"),
+    "observed_conflict": ("conflict", "observed"),
+    "failure_rate": ("failure", "rate"),
+    "violations": ("invariant", "violations"),
+}
+
+
+def violation(rule: str, point: str, where: str, detail: str, verdict: str = "violation") -> dict:
+    return {"rule": rule, "point": point, "where": where, "detail": detail, "verdict": verdict}
+
+
+def cell_key(ref: dict) -> tuple[str, int, float]:
+    return (str(ref["strategy"]), int(ref["contention"]), float(ref["conflict_rate"]))
+
+
+def index_cells(scorecard: dict) -> dict[tuple[str, int, float], dict]:
+    return {cell_key(c["cell"]): c for c in scorecard.get("cells", [])}
+
+
+def metric_value(cell: dict, metric: str):
+    group, key = METRICS[metric]
+    block = cell.get(group)
+    if block is None:
+        return None
+    return block.get(key)
+
+
+def _close(expected, actual) -> bool:
+    if expected is None or actual is None:
+        return False
+    try:
+        e, a = float(expected), float(actual)
+    except (TypeError, ValueError):
+        return False
+    return abs(e - a) <= max(0.0005, abs(e) * 0.005)
+
+
+def disqualified(scorecard: dict) -> set[str]:
+    """불변식 위반이 하나라도 있는 전략. 어느 칸에서든 위반이면 그 전략은 상호배제에 실패한 것이다."""
+    out: set[str] = set()
+    for cell in scorecard.get("cells", []):
+        if cell.get("invariant", {}).get("violations", 0) > 0:
+            out.add(str(cell["cell"]["strategy"]))
+    return out
+
+
+def check_claims(analysis: dict, scorecard: dict) -> list[dict]:
+    cells = index_cells(scorecard)
+    violations: list[dict] = []
+    for claim in analysis.get("claims", []):
+        cid = claim.get("id", "?")
+        caveats = {str(c).lower() for c in claim.get("caveats", [])}
+        for index, ref in enumerate(claim.get("cells", [])):
+            where = f"cells[{index}]"
+            try:
+                key = cell_key(ref)
+            except (KeyError, TypeError, ValueError):
+                violations.append(violation("cell_absent", cid, where, "칸 좌표가 strategy·contention·conflict_rate 셋이 아니다"))
+                continue
+            cell = cells.get(key)
+            if cell is None:
+                violations.append(violation("cell_absent", cid, where, f"스코어카드에 없는 칸이다: {key}"))
+                continue
+            metric = ref.get("metric")
+            if metric not in METRICS:
+                violations.append(violation("metric_unknown", cid, where, f"모르는 지표다: {metric}"))
+                continue
+            latency = cell.get("latency_ms", {})
+            if metric in PERCENTILES and metric in latency.get("insufficient", []):
+                violations.append(violation("sample_insufficient", cid, where,
+                                            f"{metric} 는 표본 부족으로 비운 통계다"))
+                continue
+            actual = metric_value(cell, metric)
+            if actual is None:
+                violations.append(violation("metric_absent", cid, where, f"그 칸에 {metric} 값이 없다"))
+                continue
+            if not _close(ref.get("value"), actual):
+                violations.append(violation("value_mismatch", cid, where,
+                                            f"{metric} 는 {actual} 인데 {ref.get('value')} 로 적었다"))
+            if metric in latency.get("spread_exceeded", []) and "spread" not in caveats:
+                violations.append(violation("spread_unflagged", cid, where,
+                                            f"{metric} 는 반복 사이 산포가 큰 통계인데 caveats 에 spread 표시가 없다"))
+    return violations
+
+
+def check_recommendation(analysis: dict, scorecard: dict, profile: dict | None) -> list[dict]:
+    rec = analysis.get("recommendation") or {}
+    out: list[dict] = []
+    banned = disqualified(scorecard)
+    instances = int((profile or {}).get("instances", 1) or 1)
+    kind = rec.get("kind")
+    if profile is None and kind != "conditional":
+        out.append(violation("conditional_required", "recommendation", "kind",
+                             "프로필이 없으면 권장은 구역별 조건부여야 한다"))
+    strategies = []
+    if kind == "single":
+        strategies.append(("strategy", rec.get("strategy")))
+    for index, region in enumerate(rec.get("regions", []) or []):
+        strategies.append((f"regions[{index}]", region.get("strategy")))
+    for where, strategy in strategies:
+        if strategy is None:
+            out.append(violation("strategy_absent", "recommendation", where, "전략이 비어 있다"))
+            continue
+        if strategy == "NONE" or strategy in banned:
+            out.append(violation("disqualified_recommended", "recommendation", where,
+                                 f"{strategy} 는 불변식 위반으로 실격된 전략이다"))
+        if instances >= 2 and strategy in JVM_LOCAL:
+            out.append(violation("jvm_local_recommended", "recommendation", where,
+                                 f"인스턴스가 {instances} 인데 한 JVM 안에서만 효력이 있는 {strategy} 를 권장했다"))
+    return out
+
+
+def check_divergence(analysis: dict, scorecard: dict) -> list[dict]:
+    div = analysis.get("divergence") or {}
+    cells = index_cells(scorecard)
+    if not div.get("cells"):
+        return [violation("divergence_absent", "divergence", "cells", "일반론과 어긋난 칸 항목이 비어 있다")]
+    out: list[dict] = []
+    for index, ref in enumerate(div["cells"]):
+        try:
+            if cell_key(ref) not in cells:
+                out.append(violation("cell_absent", "divergence", f"cells[{index}]", f"없는 칸: {cell_key(ref)}"))
+        except (KeyError, TypeError, ValueError):
+            out.append(violation("cell_absent", "divergence", f"cells[{index}]", "칸 좌표가 셋이 아니다"))
+    return out
+
+
+def check_all(analysis: dict, scorecard: dict, profile: dict | None) -> dict:
+    violations = check_claims(analysis, scorecard)
+    violations += check_recommendation(analysis, scorecard, profile)
+    violations += check_divergence(analysis, scorecard)
+    return {"violations": violations}
+
+
+def compact_scorecard(scorecard: dict) -> dict:
+    """모델에 넘기는 스코어카드. 히스토그램은 리포트가 그리므로 빼고, 칸의 통계만 남긴다."""
+    cells = []
+    for cell in scorecard.get("cells", []):
+        latency = dict(cell.get("latency_ms", {}))
+        latency.pop("histogram", None)
+        cells.append({
+            "cell": cell["cell"],
+            "samples": cell.get("samples"),
+            "invariant": cell.get("invariant"),
+            "latency_ms": latency,
+            "wait_ms": cell.get("wait_ms"),
+            "throughput_rps": cell.get("throughput_rps"),
+            "conflict": cell.get("conflict"),
+            "failure": cell.get("failure"),
+        })
+    return {
+        "environment": scorecard.get("environment"),
+        "config": scorecard.get("config"),
+        "coverage": scorecard.get("coverage"),
+        "disqualified": sorted(disqualified(scorecard)),
+        "metrics": sorted(METRICS),
+        "cells": cells,
+        "empty": scorecard.get("empty", []),
+    }

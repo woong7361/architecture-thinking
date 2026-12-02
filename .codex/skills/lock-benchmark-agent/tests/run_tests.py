@@ -19,9 +19,10 @@ sys.path.insert(0, str(SKILL_ROOT / "pipeline"))
 
 from gates.coordinates import check_evidence, check_location  # noqa: E402
 from gates.discovery import merge_sessions  # noqa: E402
+from gates.interpretation import check_all as check_interpretation, compact_scorecard  # noqa: E402
 from gates.sites import extract_sites, load_rules  # noqa: E402
 from stages.scripts.payload import ALLOWED, check_blocking  # noqa: E402
-from validate import check_axis_sync, check_scores_in_basis, validate_output  # noqa: E402
+from validate import check_axis_sync, check_axis_sync_flat, check_scores_in_basis, validate_output  # noqa: E402
 import runner as R  # noqa: E402
 import yaml  # noqa: E402
 
@@ -208,6 +209,83 @@ def main() -> int:
               [(a["path"], a["source"]) for a in access]
               == [("src/main/java/demo/Other.java", "critique"), ("src/main/java/demo/Counter.java", "extractor")])
         check("access sites: no critique prose leaks", all("why_same_resource" not in a for a in access))
+
+        # --- 해석 게이트. 실측 스코어카드(경합 2, 충돌율 1.0, 여섯 전략)에 대고 양방향으로 본다.
+        scorecard = json.loads((SKILL_ROOT / "tests" / "fixtures" / "scorecard-sample.json").read_text(encoding="utf-8"))
+        cells = {c["cell"]["strategy"]: c for c in scorecard["cells"]}
+
+        def ref(strategy, metric, group="latency_ms"):
+            return {"strategy": strategy, "contention": 2, "conflict_rate": 1.0, "metric": metric,
+                    "value": cells[strategy][group][metric.replace("wait_", "") if group == "wait_ms" else metric]}
+
+        analysis = {
+            "claims": [
+                {"id": "claim-01", "sentence": "충돌율 1.0, 경합 2에서 비관적 락의 p50 이 낙관적 락의 p50 보다 작다",
+                 "cells": [ref("PESSIMISTIC", "p50"), ref("OPTIMISTIC", "p50")]},
+                {"id": "claim-02", "sentence": "같은 조건에서 Redis 락은 대기가 지연의 절반을 넘는다",
+                 "cells": [ref("REDIS", "wait_share", "wait_ms")]},
+            ],
+            "recommendation": {"kind": "conditional",
+                               "regions": [{"when": "충돌율 1.0, 경합 2", "strategy": "PESSIMISTIC"}],
+                               "conditions": ["contention", "conflict_rate", "instances", "environment"],
+                               "based_on": ["claim-01"]},
+            "divergence": {"general_claim": "분산 락이 가장 안전하고 빠르다",
+                           "cells": [ref("REDIS", "p95"), ref("SYNCHRONIZED", "p95")],
+                           "mechanism": "Redis 락은 획득 대기가 왕복마다 쌓여 p95 가 JVM 안 락의 두 배에 가깝다",
+                           "holds_when": "인스턴스가 둘 이상이면 JVM 안 락은 후보가 아니다"},
+            "limits": ["단일 JVM 무대의 값이다", "이 하드웨어와 컨테이너의 값이다"],
+        }
+        check("interpretation: schema accepts a valid analysis", not validate_output(analysis, "analysis_output.schema.json")["violations"])
+        check("interpretation: valid analysis passes the gates", check_interpretation(analysis, scorecard, None)["violations"] == [])
+
+        wrong_value = copy.deepcopy(analysis)
+        wrong_value["claims"][0]["cells"][0]["value"] = 9.9
+        check("interpretation: rounded or wrong value fails as value_mismatch",
+              rules_of(check_interpretation(wrong_value, scorecard, None)) == ["value_mismatch"])
+        absent = copy.deepcopy(analysis)
+        absent["claims"][0]["cells"][0]["contention"] = 10
+        check("interpretation: unmeasured cell fails as cell_absent",
+              rules_of(check_interpretation(absent, scorecard, None)) == ["cell_absent"])
+        insufficient = copy.deepcopy(analysis)
+        insufficient["claims"][0]["cells"][0]["metric"] = "p99"
+        insufficient["claims"][0]["cells"][0]["value"] = None
+        check("interpretation: withheld p99 fails as sample_insufficient",
+              rules_of(check_interpretation(insufficient, scorecard, None)) == ["sample_insufficient"])
+        none_rec = copy.deepcopy(analysis)
+        none_rec["recommendation"]["regions"][0]["strategy"] = "NONE"
+        check("interpretation: recommending NONE fails as disqualified_recommended",
+              rules_of(check_interpretation(none_rec, scorecard, None)) == ["disqualified_recommended"])
+        single = copy.deepcopy(analysis)
+        single["recommendation"] = {"kind": "single", "strategy": "PESSIMISTIC", "conditions": [], "based_on": ["claim-01"]}
+        check("interpretation: single pick without a profile fails as conditional_required",
+              rules_of(check_interpretation(single, scorecard, None)) == ["conditional_required"])
+        check("interpretation: single pick with a profile passes",
+              check_interpretation(single, scorecard, {"contention": 3, "conflict_rate": 1.0, "instances": 1})["violations"] == [])
+        jvm = copy.deepcopy(single)
+        jvm["recommendation"]["strategy"] = "SYNCHRONIZED"
+        check("interpretation: JVM-local pick with two instances fails as jvm_local_recommended",
+              rules_of(check_interpretation(jvm, scorecard, {"instances": 2})) == ["jvm_local_recommended"])
+        no_div = copy.deepcopy(analysis)
+        no_div["divergence"]["cells"] = []
+        check("interpretation: empty divergence fails as divergence_absent",
+              rules_of(check_interpretation(no_div, scorecard, None)) == ["divergence_absent"])
+        compact = compact_scorecard(scorecard)
+        check("interpretation: compact scorecard drops histograms and lists disqualified",
+              all("histogram" not in c["latency_ms"] for c in compact["cells"]) and compact["disqualified"] == ["NONE"])
+
+        interpretation_rubric = yaml.safe_load((R.RUBRICS_DIR / "interpretation.rubric.yaml").read_text(encoding="utf-8"))
+        check("judge: interpretation rubric axes match the eval schema",
+              not check_axis_sync_flat(interpretation_rubric, "interpretation_eval_output.schema.json")["violations"])
+        evaluation = {"inference": [{"claim_id": "claim-01", "box": 3, "basis": "이웃 칸이 없어 인용 칸만으로 같은 방향이다"},
+                                    {"claim_id": "claim-02", "box": 2, "basis": "wait_share 0.51 은 결론을 받치지만 이웃이 없다"}],
+                      "scope": {"box": 4, "basis": "네 조건이 구역 서술에 모두 반영됐다"},
+                      "divergence": {"box": 3, "basis": "wait_p95 13.35 가 메커니즘을 보여 준다"}}
+        check("judge: valid interpretation eval passes", not validate_output(evaluation, "interpretation_eval_output.schema.json")["violations"])
+        weak = R.interpretation_weak_axes(evaluation, interpretation_rubric)
+        check("judge: inference below floor on one claim is reported with the claim id",
+              [w["axis"] for w in weak] == ["inference"] and weak[0]["claims"] == ["claim-02"])
+        check("judge: score in a flat basis is a role breach",
+              rules_of(check_scores_in_basis({"scope": {"box": 4, "basis": "네 조건이 있어 4점"}})) == ["role_breach"])
 
     print()
     if FAILURES:

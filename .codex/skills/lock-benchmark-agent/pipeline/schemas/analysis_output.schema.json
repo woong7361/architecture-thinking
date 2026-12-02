@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "해석 산출 — 주장, 권장, 어긋남",
+  "description": "분석자는 주장마다 칸 좌표를 붙인다. 확신도·점수·총평 필드는 선언에 없다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["claims", "recommendation", "divergence", "limits"],
+  "properties": {
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "sentence", "cells"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^claim-[0-9]{2}$" },
+          "sentence": { "type": "string", "minLength": 15, "description": "한 가지만 말하는 문장. 수치는 cells 의 value 와 같아야 한다" },
+          "cells": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "$ref": "#/$defs/cellref" } },
+          "caveats": {
+            "type": "array",
+            "items": { "enum": ["spread", "single_jvm", "environment", "sample"] },
+            "description": "인용한 통계의 산포가 크면 spread 를 붙인다"
+          }
+        }
+      }
+    },
+    "recommendation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "conditions", "based_on"],
+      "properties": {
+        "kind": { "enum": ["single", "conditional"] },
+        "strategy": { "$ref": "#/$defs/strategy" },
+        "regions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["when", "strategy"],
+            "properties": {
+              "when": { "type": "string", "minLength": 5, "description": "격자 구역. 예: 충돌율 10% 이하, 경합 10 이하" },
+              "strategy": { "$ref": "#/$defs/strategy" }
+            }
+          }
+        },
+        "conditions": {
+          "type": "array",
+          "items": { "enum": ["contention", "conflict_rate", "instances", "environment"] },
+          "description": "결론에 붙인 한정 조건. 네 종류다"
+        },
+        "based_on": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^claim-[0-9]{2}$" } },
+        "gives_up": { "type": "string", "description": "고른 전략이 다른 전략 대비 치르는 것. 한 문장" }
+      }
+    },
+    "divergence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["general_claim", "cells", "mechanism"],
+      "properties": {
+        "general_claim": { "type": "string", "minLength": 10, "description": "흔히 말하는 일반론" },
+        "cells": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/cellref" } },
+        "mechanism": { "type": "string", "minLength": 20, "description": "이 조건에서 왜 그런지. 측정된 값과 연결해" },
+        "holds_when": { "type": "string", "description": "일반론이 참이 되는 조건. 표의 다른 칸이나 무대 밖" }
+      }
+    },
+    "limits": { "type": "array", "items": { "type": "string", "minLength": 10 } }
+  },
+  "$defs": {
+    "strategy": { "enum": ["NONE", "SYNCHRONIZED", "REENTRANT_LOCK", "REDIS", "PESSIMISTIC", "OPTIMISTIC"] },
+    "cellref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["strategy", "contention", "conflict_rate", "metric", "value"],
+      "properties": {
+        "strategy": { "$ref": "#/$defs/strategy" },
+        "contention": { "type": "integer", "minimum": 1 },
+        "conflict_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "metric": { "type": "string", "minLength": 2 },
+        "value": { "type": ["number", "null"] }
+      }
+    }
+  }
+}

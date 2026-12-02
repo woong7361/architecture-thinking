@@ -35,11 +35,12 @@ sys.path.insert(0, str(PIPELINE_DIR))
 
 from gates.coordinates import check_evidence, check_location, violation  # noqa: E402
 from gates.discovery import merge_sessions  # noqa: E402
+from gates.interpretation import check_all as check_interpretation, compact_scorecard, index_cells  # noqa: E402
 from gates.sites import extract_sites, load_rules  # noqa: E402
 from stages.scripts import payload as P  # noqa: E402
 from stages.scripts.llm_client import SANDBOX_READ_ONLY, SANDBOX_WORKSPACE_WRITE, create_client  # noqa: E402
 from stages.scripts.textio import harden_stream, run_command  # noqa: E402
-from validate import check_axis_sync, check_scores_in_basis, validate_output  # noqa: E402
+from validate import check_axis_sync, check_axis_sync_flat, check_scores_in_basis, validate_output  # noqa: E402
 
 for stream in (sys.stdout, sys.stderr):
     harden_stream(stream)
@@ -63,7 +64,12 @@ SCHEMA_BY_STAGE = {
     "fixture_refine": "fixture_gen_output.schema.json",
     "fixture_critique": "fixture_critique_output.schema.json",
     "fixture_eval": "fixture_eval_output.schema.json",
+    "analyze": "analysis_output.schema.json",
+    "refine": "analysis_output.schema.json",
+    "critique": "critique_output.schema.json",
+    "eval": "interpretation_eval_output.schema.json",
 }
+INTERPRET_REFINE_CAP = 2
 
 COPY_IGNORE = shutil.ignore_patterns("target", ".git", "node_modules", ".idea", "bench-out", "*.class", "*.log")
 
@@ -513,19 +519,177 @@ def stage_fixture(args, client, run_dir: Path, workspace: Path, ledger: Ledger, 
                   weak=[w["axis"] for w in weak])
 
 
+# ---------------------------------------------------------------- 단계 4 격자
+
+def stage_grid(args, run_dir: Path, workspace: Path, ledger: Ledger, cid: str, test_class: str,
+               grid: dict) -> dict | None:
+    """READY 픽스처로 격자를 돌려 스코어카드를 받는다. 모델은 이 단계에 없다."""
+    out_json = run_dir / f"{cid}.scorecard.json"
+    if out_json.exists():
+        ledger.append("reuse", stage="grid", candidate=cid, path=str(out_json))
+        return read_json(out_json)
+    props = {
+        "bench.mode": "grid",
+        "bench.out": str(out_json),
+        "bench.contentions": ",".join(str(c) for c in grid["contentions"]),
+        "bench.rates": ",".join(str(r) for r in grid["conflict_rates"]),
+        "bench.minRequests": str(grid["min_requests"]),
+        "bench.runs": str(args.runs),
+    }
+    if args.budget_ms:
+        props["bench.budgetMs"] = str(args.budget_ms)
+    result = run_mvn(args, workspace, props, test_class, run_dir / f"{cid}.grid.log")
+    if not out_json.exists():
+        ledger.append("unmeasured", stage="grid", candidate=cid, returncode=result.returncode,
+                      tail="\n".join(result.stdout.splitlines()[-20:]))
+        print(f"{cid}: 격자가 스코어카드를 내지 못했다. {cid}.grid.log 를 보라.", file=sys.stderr)
+        return None
+    scorecard = read_json(out_json)
+    coverage = scorecard.get("coverage", {})
+    ledger.append("grid", candidate=cid, cells=coverage.get("measured"), empty=coverage.get("empty"),
+                  covered=coverage.get("covered"))
+    print(f"{cid}: 격자 {coverage.get('measured')}칸 측정, {coverage.get('empty')}칸 비움, "
+          f"커버리지 {'통과' if coverage.get('covered') else '미달'}")
+    return scorecard
+
+
+# ---------------------------------------------------------------- 단계 5 해석
+
+def counter_cells_block(critique: dict, scorecard: dict) -> list[dict]:
+    """반론이 낸 반대 칸의 좌표만. `why` 는 넘기지 않고, 없는 칸은 버린다."""
+    cells = index_cells(scorecard)
+    out = []
+    for item in critique.get("counter", []):
+        kept = []
+        for ref in item.get("cells", []):
+            try:
+                key = (str(ref["strategy"]), int(ref["contention"]), float(ref["conflict_rate"]))
+            except (KeyError, TypeError, ValueError):
+                continue
+            if key in cells:
+                kept.append({"strategy": ref["strategy"], "contention": ref["contention"],
+                             "conflict_rate": ref["conflict_rate"], "metric": ref.get("metric")})
+        if kept:
+            out.append({"claim_id": item["claim_id"], "cells": kept})
+    return out
+
+
+def interpretation_weak_axes(evaluation: dict, rubric: dict) -> list[dict]:
+    by_id = {axis["id"]: axis for axis in rubric["axes"]}
+    weak = []
+    inference = by_id["inference"]
+    below = [i["claim_id"] for i in evaluation.get("inference", []) if int(i["box"]) < int(inference["floor"])]
+    if below:
+        weak.append({"axis": "inference", "measures": inference["measures"], "floor": inference["floor"],
+                     "boxes": inference["boxes"], "claims": below})
+    for axis_id in ("scope", "divergence"):
+        axis = by_id[axis_id]
+        if int(evaluation.get(axis_id, {}).get("box", 0)) < int(axis["floor"]):
+            weak.append({"axis": axis_id, "measures": axis["measures"], "floor": axis["floor"],
+                         "boxes": axis["boxes"]})
+    return weak
+
+
+def stage_interpret(args, client, run_dir: Path, ledger: Ledger, shared: dict, cid: str, spec: dict,
+                    scorecard: dict) -> dict:
+    """스코어카드를 읽어 권장과 조건 한정과 어긋남을 낸다. 분석 → 게이트 → 반론 → 채점 → 정제."""
+    compact = compact_scorecard(scorecard)
+    profile = shared["profile"]
+    rubric = shared["interpretation_rubric"]
+    previous: dict | None = None
+    violations: list[dict] = []
+    weak: list[dict] = []
+
+    def finish(status: str, iteration: int, **extra) -> dict:
+        record = {"candidate_id": cid, "status": status, "iteration": iteration, "analysis": previous, **extra}
+        write_json(run_dir / f"{cid}.interpretation.json", record)
+        return record
+
+    for iteration in range(1, INTERPRET_REFINE_CAP + 2):
+        stage = "analyze" if iteration == 1 else "refine"
+        out_path = run_dir / f"{cid}.{stage}.i{iteration}.json"
+        blocks = {"SCORECARD_JSON": compact, "SPEC_JSON": spec, "PROFILE_JSON": profile}
+        if stage == "refine":
+            blocks["CLAIMS_JSON"] = previous
+            blocks["VIOLATIONS_JSON"] = violations
+            blocks["WEAK_AXES_JSON"] = weak
+        if out_path.exists():
+            output = read_json(out_path)
+            ledger.append("reuse", stage=stage, candidate=cid, iteration=iteration)
+        else:
+            output = call_stage(client, stage, blocks, out_path, out_path.with_suffix(".raw.txt"), args.model,
+                                ledger, SANDBOX_READ_ONLY, run_dir)
+            ledger.append("stage", stage=stage, candidate=cid, iteration=iteration)
+        previous = output
+
+        violations = validate_output(output, SCHEMA_BY_STAGE[stage])["violations"]
+        if not violations:
+            violations = check_interpretation(output, scorecard, profile)["violations"]
+        ledger.append("gate", stage=stage, candidate=cid, iteration=iteration, violations=violations)
+        weak = []
+        if violations:
+            print(f"{cid}: 해석 iteration {iteration} 게이트 위반 {len(violations)}건 → "
+                  f"{'정제' if iteration <= INTERPRET_REFINE_CAP else '상한 초과'}")
+            continue
+
+        critique_path = run_dir / f"{cid}.critique.i{iteration}.json"
+        if critique_path.exists():
+            critique = read_json(critique_path)
+        else:
+            critique = call_stage(client, "critique", {"SCORECARD_JSON": compact, "CLAIMS_JSON": output},
+                                  critique_path, critique_path.with_suffix(".raw.txt"), args.model, ledger,
+                                  SANDBOX_READ_ONLY, run_dir)
+            ledger.append("stage", stage="critique", candidate=cid, iteration=iteration)
+        if validate_output(critique, SCHEMA_BY_STAGE["critique"])["violations"]:
+            ledger.append("schema", stage="critique", candidate=cid, iteration=iteration)
+            critique = {"counter": []}
+        counter = counter_cells_block(critique, scorecard)
+
+        eval_path = run_dir / f"{cid}.eval.i{iteration}.json"
+        if eval_path.exists():
+            evaluation = read_json(eval_path)
+        else:
+            evaluation = call_stage(client, "eval", {"SCORECARD_JSON": compact, "CLAIMS_JSON": output,
+                                                     "COUNTER_CELLS_JSON": counter, "RUBRIC_JSON": rubric},
+                                    eval_path, eval_path.with_suffix(".raw.txt"), args.model, ledger,
+                                    SANDBOX_READ_ONLY, run_dir)
+            ledger.append("stage", stage="eval", candidate=cid, iteration=iteration)
+        problems = validate_output(evaluation, SCHEMA_BY_STAGE["eval"])["violations"]
+        problems += check_scores_in_basis(evaluation)["violations"]
+        if problems or evaluation.get("unreadable"):
+            ledger.append("unmeasured", stage="eval", candidate=cid, iteration=iteration, problems=problems,
+                          unreadable=evaluation.get("unreadable", []))
+            print(f"{cid}: 해석 채점이 돌지 못했다. 원장을 보라.", file=sys.stderr)
+            return finish("UNMEASURED", iteration, eval=evaluation, counter=counter)
+        weak = interpretation_weak_axes(evaluation, rubric)
+        ledger.append("verdict", stage="eval", candidate=cid, iteration=iteration, weak=[w["axis"] for w in weak])
+        if not weak:
+            print(f"{cid}: 해석 READY (iteration {iteration})")
+            return finish("READY", iteration, eval=evaluation, counter=counter)
+        print(f"{cid}: 해석 iteration {iteration} 하한 미달 축 {[w['axis'] for w in weak]} → "
+              f"{'정제' if iteration <= INTERPRET_REFINE_CAP else '상한 초과'}")
+
+    ledger.append("terminal", candidate=cid, status="INTERPRETATION_FAILED", reason="refine_cap")
+    return finish("INTERPRETATION_FAILED", INTERPRET_REFINE_CAP + 1, violations=violations,
+                  weak=[w["axis"] for w in weak])
+
+
 # ---------------------------------------------------------------- main
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--workspace", required=True, help="대상 워크스페이스. 읽기만 한다")
     parser.add_argument("--run-id", help="이어서 돌릴 run 폴더 이름")
-    parser.add_argument("--stage", choices=["discover", "fixture"], help="여기까지만 돌린다")
+    parser.add_argument("--stage", choices=["discover", "fixture", "grid", "interpret"], help="여기까지만 돌린다")
     parser.add_argument("--provider", default="claude")
     parser.add_argument("--model")
     parser.add_argument("--timeout", type=int, default=1800)
     parser.add_argument("--candidate-cap", type=int, default=5)
     parser.add_argument("--contentions", default="2,10,30")
     parser.add_argument("--min-requests", type=int, default=1000)
+    parser.add_argument("--runs", type=int, default=3)
+    parser.add_argument("--budget-ms", type=int, help="지연 예산. 없으면 프로필의 latency_budget_ms, 그것도 없으면 200")
+    parser.add_argument("--profile", help="트래픽 프로필 JSON. 없으면 조건부 권장을 낸다")
     parser.add_argument("--java-home", default=os.environ.get("JAVA_HOME"))
     parser.add_argument("--mvn", default="mvn")
     parser.add_argument("--env", action="append", help="mvn 에 넘길 환경 변수 KEY=VALUE. 반복 가능")
@@ -543,11 +707,16 @@ def main() -> int:
     ledger = Ledger(run_dir / "ledger.jsonl")
 
     fixture_rubric = yaml.safe_load((RUBRICS_DIR / "fixture.rubric.yaml").read_text(encoding="utf-8"))
+    interpretation_rubric = yaml.safe_load((RUBRICS_DIR / "interpretation.rubric.yaml").read_text(encoding="utf-8"))
     drift = check_axis_sync(fixture_rubric, SCHEMA_BY_STAGE["fixture_eval"])["violations"]
+    drift += check_axis_sync_flat(interpretation_rubric, SCHEMA_BY_STAGE["eval"])["violations"]
     if drift:
         for item in drift:
             print(f"판정 자산이 갈라졌다: {item['detail']}", file=sys.stderr)
         return 2
+    profile = read_json(Path(args.profile)) if args.profile else None
+    if args.budget_ms is None and profile and profile.get("latency_budget_ms"):
+        args.budget_ms = int(profile["latency_budget_ms"])
 
     workspace = copy_workspace(source, run_dir)
     if ensure_bench_dependency(workspace / "pom.xml"):
@@ -558,6 +727,8 @@ def main() -> int:
         "contract": fixture_contract_block(),
         "grid": grid_block(args),
         "fixture_rubric": fixture_rubric,
+        "interpretation_rubric": interpretation_rubric,
+        "profile": profile,
     }
     write_json(run_dir / "sites.json", {"sites": shared["sites"]})
     ledger.append("run", source=str(source), workspace=str(workspace), sites=len(shared["sites"]))
@@ -570,6 +741,8 @@ def main() -> int:
             if stage in SCHEMA_BY_STAGE:
                 print(f"{stage:16s} 키 {list(keys)} 누출 {P.check_blocking(stage, list(keys)) or '없음'}")
         print(f"픽스처 루브릭 축 {[a['id'] for a in fixture_rubric['axes']]}")
+        print(f"해석 루브릭 축 {[a['id'] for a in interpretation_rubric['axes']]}")
+        print(f"프로필 {'있음' if profile else '없음. 조건부 권장을 낸다'}")
         return 0
 
     client = create_client(args.provider, project_dir=workspace, timeout_seconds=args.timeout)
@@ -578,8 +751,21 @@ def main() -> int:
     if args.stage == "discover":
         return 0
 
-    for candidate in merged["candidates"]:
-        stage_fixture(args, client, run_dir, workspace, ledger, shared, candidate)
+    fixtures = [stage_fixture(args, client, run_dir, workspace, ledger, shared, candidate)
+                for candidate in merged["candidates"]]
+    if args.stage == "fixture":
+        return 0
+
+    for record in fixtures:
+        if record["status"] != "READY":
+            ledger.append("skip", candidate=record["candidate_id"], stages=["grid", "interpret"],
+                          reason=f"fixture status {record['status']}")
+            continue
+        scorecard = stage_grid(args, run_dir, workspace, ledger, record["candidate_id"], record["test_class"],
+                               shared["grid"])
+        if scorecard is None or args.stage == "grid":
+            continue
+        stage_interpret(args, client, run_dir, ledger, shared, record["candidate_id"], record["spec"], scorecard)
     return 0
 
 

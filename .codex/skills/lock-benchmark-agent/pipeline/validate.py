@@ -60,29 +60,52 @@ def validate_output(instance: dict, schema_name: str) -> dict:
     return {"violations": violations}
 
 
+def _walk_basis(node, path: str, found: list[tuple[str, str]]) -> None:
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key == "basis" and isinstance(value, str):
+                found.append((path, value))
+            else:
+                _walk_basis(value, f"{path}/{key}" if path else str(key), found)
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            _walk_basis(value, f"{path}[{index}]", found)
+
+
 def check_scores_in_basis(eval_output: dict) -> dict:
-    """채점 근거 문장에 점수 표기가 섞였는지 본다. 역할 침범으로 따로 적는다."""
+    """채점 근거 문장에 점수 표기가 섞였는지 본다. 어느 채점 스키마든 `basis` 라는 이름의 문장을 모두 본다."""
+    found: list[tuple[str, str]] = []
+    _walk_basis(eval_output, "", found)
     violations = []
-    for item in eval_output.get("items", []):
-        for axis, box in (item.get("axes") or {}).items():
-            basis = str(box.get("basis", ""))
-            if SCORE_IN_PROSE.search(basis):
-                violations.append({
-                    "rule": "role_breach", "point": item.get("id", "?"), "where": f"axes/{axis}/basis",
-                    "detail": "근거 문장에 점수 표기가 섞였다", "verdict": "violation",
-                })
+    for where, basis in found:
+        if SCORE_IN_PROSE.search(basis):
+            violations.append({
+                "rule": "role_breach", "point": "eval", "where": where,
+                "detail": "근거 문장에 점수 표기가 섞였다", "verdict": "violation",
+            })
     return {"violations": violations}
 
 
-def check_axis_sync(rubric: dict, schema_name: str) -> dict:
-    """루브릭의 축 집합과 채점 스키마의 축 집합이 같은지 본다. 갈라지면 어느 축 하나가 영원히 채점되지 않는다."""
-    schema = load_schema(schema_name)
-    axes_schema = schema["properties"]["items"]["items"]["properties"]["axes"]
-    declared = sorted(a["id"] for a in rubric["axes"])
-    required = sorted(axes_schema.get("required", []))
+def _drift(schema_name: str, declared: list[str], required: list[str]) -> dict:
     if declared == required:
         return {"violations": []}
     return {"violations": [{
         "rule": "judge_asset_drift", "point": schema_name, "where": "axes",
         "detail": f"루브릭은 {declared}, 스키마는 {required}", "verdict": "violation",
     }]}
+
+
+def check_axis_sync(rubric: dict, schema_name: str) -> dict:
+    """항목마다 축 객체를 내는 채점 스키마(items[].axes)와 루브릭의 축 집합이 같은지 본다."""
+    schema = load_schema(schema_name)
+    axes_schema = schema["properties"]["items"]["items"]["properties"]["axes"]
+    declared = sorted(a["id"] for a in rubric["axes"])
+    return _drift(schema_name, declared, sorted(axes_schema.get("required", [])))
+
+
+def check_axis_sync_flat(rubric: dict, schema_name: str) -> dict:
+    """축이 최상위 필드인 채점 스키마와 루브릭의 축 집합이 같은지 본다. `unreadable` 은 축이 아니다."""
+    schema = load_schema(schema_name)
+    declared = sorted(a["id"] for a in rubric["axes"])
+    required = sorted(k for k in schema.get("required", []) if k != "unreadable")
+    return _drift(schema_name, declared, required)
