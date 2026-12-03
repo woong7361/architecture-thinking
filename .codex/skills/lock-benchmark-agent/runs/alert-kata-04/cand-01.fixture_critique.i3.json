@@ -1,0 +1,12 @@
+{
+  "missed_sites": [
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertSubscription.java",
+      "lines": [
+        30,
+        36
+      ],
+      "why_same_resource": "alert_subscriptions 에 들어갈 행의 식별 열 넷과 status 값을 이 생성자가 정하므로, 세 호출 경로가 남기는 활성 신청 행의 내용은 모두 이 자리를 거쳐 만들어진다."
+    }
+  ]
+}

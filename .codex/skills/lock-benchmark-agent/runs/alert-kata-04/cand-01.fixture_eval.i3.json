@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "id": "cand-01",
+      "axes": {
+        "invariant_meaning": {
+          "box": 3,
+          "basis": "불변식은 \"한 사용자가 같은 코트와 경기일과 시간대에 대해 가진 활성 신청은 많아야 하나다\"로, 깨지면 한 사용자에게 같은 조건의 알림 신청이 둘 생겨 중복 발송으로 이어진다. 운영자라면 장애로 보고할 상태이므로 행 수 같은 구현 세부가 아니다. 범위도 코드와 같다. AlertService.subscribe, PessimisticAlertService.subscribe, OptimisticSubscriptionAttempt.subscribe 세 곳이 모두 findActive(command).orElseGet(save) 로 같은 조건을 쓰고, findActive 의 where 절은 userId, courtId, playDate, timeSlot, status 다섯으로만 묶는다. 이 조회가 규칙을 적은 자리라는 것은 schema.sql:6 의 \"현재 중복 판단은 서비스의 기존 신청 조회로 수행한다\"가 확인하고, 그 where 절 원문이 evidence 의 AlertRepository.java:19-21 (\"where a.userId = :userId and a.courtId = :courtId ... and a.status = :status\")로 들어와 있다. 유일 제약은 schema.sql 에 없고 INDEX idx_active_lookup 만 있어 명세의 resource 설명과 일치한다. 위 칸으로 가지 못한 지점은 예외의 좌표다. 규칙에는 예외가 있고 AlertSubscriptionTest.endedSubscriptionDoesNotPreventANewSubscription 이 status 를 ENDED 로 바꾼 뒤 새 신청이 허용되며 전체 행이 둘이어도 활성은 하나임을 못박는다. invariant_check 와 픽스처 check() 가 status = WATCHING 으로 걸러 이 예외를 조건에 반영하기는 했으나, 비활성 상태가 존재하고 면제된다는 것을 보이는 좌표(그 테스트, 또는 AlertSubscription.WATCHING 과 status 값들)가 evidence 에 없다. evidence 의 status 인용은 조건절 한 줄뿐이고 WATCHING 바인딩은 인용 범위 밖인 AlertRepository.java:28 이다."
+        },
+        "boundary": {
+          "box": 3,
+          "basis": "넘겨받은 좌표 여섯 가운데 다섯은 out_of_scope 에 이유와 함께 있다. AlertRepository.java:34(사용자 행 쓰기 잠금), :38(버전 읽기), :57(persist), OptimisticSubscriptionAttempt.java:15(REQUIRES_NEW 경계), PessimisticAlertService.java:14(트랜잭션 경계)가 각각 항목으로 적혀 있고 모두 발송 경로가 아니라 두 변형 쪽 자리라는 이유가 붙어 있다. 설명되지 않은 좌표는 critique 가 올린 AlertSubscription.java:30-36 하나다. 이 자리는 SubscribeCommand 의 네 열을 그대로 받고 status 를 WATCHING 으로 박아 자원 행을 만드는 생성자이므로 불변식이 보는 다섯 열 전부에 닿는다. invoke 경로를 따라가면 invoke → dispatch → facade.inOrder → DispatchWork.afterBothLocked 이고, 그 안은 watchingRows 의 SELECT 와 jdbc.update 의 INSERT 뿐이어서 이 생성자를 부르지 않는다. 즉 경로 안에 있지 않다. out_of_scope 에는 AlertSubscription.java 경로의 항목이 아예 없다. 가장 가까운 AlertRepository.java:56-59 항목은 저장 메서드에 대한 것이고 경로가 달라 이 좌표를 덮지 않으며, 픽스처 주석도 저장소를 거치지 않는다고만 적고 이 생성자를 거명하지 않는다. 이 생성자는 두 변형이 repository.save(new AlertSubscription(command)) 로 실제로 부르는 자리이므로 경로 밖이라는 판단 자체는 가능하지만, 그 판단이 명세에 적혀 있지 않다."
+        },
+        "key_scope": {
+          "box": 4,
+          "basis": "키가 불변식의 식별 열을 모두 담는다. 픽스처 key(request) 가 request.userId() | courtId() | playDate() | timeSlot() 을 이어 붙이고, 이 넷이 findActive 의 where 절이 쓰는 식별 열과 같다. 명세 lock_key 가 바로 이 사실을 적고 있어 키가 같지 않은 요청이 같은 불변식 범위에 들어오는 일은 없다. 더 넓은 범위도 빠짐없이 적혀 있다. lock_key 는 대상이 쥐는 두 락과 두 변형이 불변식보다 넓다고 밝히고, 신청락은 courtId, playDate, timeSlot 으로만 잡혀 같은 코트·경기일·시간대의 다른 사용자까지, 빈자리락은 courtId, playDate 로만 잡혀 같은 코트·경기일의 다른 시간대까지, 두 변형은 kata_users 행으로 잡혀 같은 사용자의 다른 조건까지 직렬화한다고 종류별로 열거한다. 코드와 대조하면 AlertLockKey.of 는 courtId, playDate, timeSlot 을, AvailabilityLockKey.of 는 courtId, playDate 를 쓰고, PessimisticAlertService 는 lockUserForUpdate(command.userId()), OptimisticSubscriptionAttempt 는 currentUserVersion/advanceUserVersion(command.userId()) 를 쓰므로 적힌 범위가 맞다. 세 범위 모두 식별 열을 포함하므로 위반을 놓치지 않는다. keyIndex 조건도 충족한다. key_index_changes 가 네 열을 모두 keyIndex 로 움직이고 seq 는 어느 열에도 들어가지 않는다고 적었고, request(keyIndex, seq) 가 FIRST_USER_ID + keyIndex, FIRST_COURT_ID + keyIndex, FIRST_PLAY_DATE.plusDays(keyIndex), timeSlot(keyIndex) 로 넷 모두를 keyIndex 로만 바꾸며 seq 를 쓰지 않는 것이 코드에서 확인된다. 그 결과 keyIndex 가 다르면 신청 행과 신청락 키와 빈자리락 키와 사용자 행이 함께 갈려, 넓은 범위에 무관 요청이 걸리는 일이 회차 안에서 생기지 않는다."
+        }
+      },
+      "unreadable": []
+    }
+  ]
+}

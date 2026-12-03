@@ -1,0 +1,24 @@
+```json
+{
+  "items": [
+    {
+      "id": "cand-01",
+      "axes": {
+        "invariant_meaning": {
+          "box": 3,
+          "basis": "불변식은 '한 사용자가 같은 코트·경기일·시간대에 가진 활성 신청은 많아야 하나'다. 운영자 입장에서 같은 조건의 WATCHING 행이 둘이면 그 사용자에게 알림이 두 번 가므로 장애로 보고할 일이고, 행 수 N 같은 구현 세부가 아니다. 범위도 코드와 같다. evidence 의 AlertRepository.java:19-21 이 'a.userId = :userId and a.courtId = :courtId and a.playDate = :playDate and a.timeSlot = :timeSlot and a.status = :status' 로 활성 신청을 바로 그 네 열과 상태로 식별하고, 이 findActive 를 PessimisticAlertService.java:17-19 와 OptimisticSubscriptionAttempt.java:21-23 이 orElseGet(save) 로 받아 조회 후 생성을 한다. invariant_check 도 fixture 의 check() 쿼리(WATCHING 묶음 중 COUNT(*)>1 묶음 수)와 일치한다. 다음 조건인 '규칙이 허용하는 예외의 좌표'에서 멈춘다. 예외는 종료된 신청이 새 신청을 막지 않는다는 것이고 불변식 조건이 '활성'으로 그것을 반영하지만, 그 예외를 적은 좌표인 AlertSubscriptionTest.java:126-133 (endedSubscriptionDoesNotPreventANewSubscription) 은 evidence 에 없다. 인용된 schema.sql:14-15 는 외래 키와 조회 인덱스일 뿐 상태별 허용을 말하지 않고, AlertRepository.java:19-21 인용은 :status 바인딩 값(28행의 WATCHING)을 포함하지 않는다."
+        },
+        "boundary": {
+          "box": 3,
+          "basis": "좌표 열 개 중 아홉 개는 픽스처가 도는 경로 안에 있다. AlertRepository.java:16-31·34·38·56-59·57 과 PessimisticAlertService.java:14·17-19, OptimisticSubscriptionAttempt.java:15·21-23 은 fixture 의 variant(Strategy) 가 선언한 pessimistic::subscribe 와 attempt::subscribe 가 타는 자리이고, reset() 도 '두 변형이 직렬화 기준으로 쓰는 사용자 행'을 kata_users 에 미리 넣어 그 경로를 전제한다. 남는 하나는 OptimisticAlertService.java:37-63 이다. 이 subscribe 는 attempt.subscribe 를 재시도로 감싸 같은 alert_subscriptions 행에 닿지만, 픽스처는 OptimisticAlertService 를 주입받지도 호출하지도 않고(생성자 인자는 OptimisticSubscriptionAttempt 이며 테스트도 그 빈만 @Autowired 한다) 상한 값만 OPTIMISTIC_MAX_ATTEMPTS 주석으로 베껴 쓴다. SPEC_JSON.out_of_scope 의 세 항목은 AvailabilityRefreshService, AlertService, DistributedAlertService 이고 이 경로는 거기에 없다. 따라서 설명되지 않은 지점이 하나다."
+        },
+        "key_scope": {
+          "box": 2,
+          "basis": "명세의 lock_key 는 'user_id, court_id, play_date, time_slot' 이라고 적지만 코드가 쥐는 키는 그렇지 않다. AlertDispatchService.java:16-18 이 만드는 두 요청의 키는 AlertLockKey.java:8 의 'lock:alert:court{courtId}:{playDate}:{timeSlot}' 과 AvailabilityLockKey.java:10 의 'lock:availability:court{courtId}:{playDate}' 로, 신청락에 user_id 가 없고 빈자리락에는 time_slot 도 없다. 불변식의 식별 열은 user_id 를 포함하므로 실제 락 범위는 불변식보다 넓다. 넓은 쪽이어서 같은 불변식 범위의 요청이 서로 다른 키로 갈리는 일은 없고(위반을 놓치지 않는다), 대신 같은 코트·경기일·시간대의 다른 사용자 요청과 같은 코트·경기일의 다른 시간대 요청까지 직렬화된다. 그 무관 요청의 종류와 이유가 명세에 없고 lock_key 는 오히려 불변식과 같다고 적혀 있어 세 번째 조건에서 멈춘다. key_index_changes 가 말한 'user_id 와 court_id' 자체는 fixture 의 request(keyIndex, seq) 가 FIRST_USER_ID + keyIndex 와 FIRST_COURT_ID + keyIndex 를 쓰고 play_date·time_slot 은 상수인 코드와 일치하며 key(request) 도 네 열을 잇지만, 윗칸이 닫히지 않아 그 위로 올라가지 않는다."
+        }
+      },
+      "unreadable": []
+    }
+  ]
+}
+```

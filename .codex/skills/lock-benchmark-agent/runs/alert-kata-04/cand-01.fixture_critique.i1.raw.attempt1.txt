@@ -1,0 +1,31 @@
+```json
+{
+  "missed_sites": [
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+      "lines": [16, 31],
+      "why_same_resource": "불변식의 네 식별 열과 status = WATCHING 으로 alert_subscriptions 의 활성 신청 행을 조회하며, 호출자들은 이 결과의 유무로 삽입 여부를 정한다."
+    },
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+      "lines": [56, 59],
+      "why_same_resource": "alert_subscriptions 에 매핑된 엔티티를 persist 하여 status 가 WATCHING 인 신청 행을 새로 삽입하는 유일한 쓰기 지점이다."
+    },
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+      "lines": [17, 19],
+      "why_same_resource": "같은 user_id, court_id, play_date, time_slot 의 활성 신청 행을 조회한 뒤 없으면 같은 행 집합에 WATCHING 행을 삽입한다."
+    },
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+      "lines": [21, 23],
+      "why_same_resource": "사용자 version 을 올린 뒤 같은 네 식별 열의 활성 신청 행을 조회하고 없으면 WATCHING 행을 삽입한다."
+    },
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/OptimisticAlertService.java",
+      "lines": [37, 63],
+      "why_same_resource": "충돌 시 OptimisticSubscriptionAttempt.subscribe 를 최대 시도 횟수만큼 다시 불러 같은 활성 신청 행 집합에 대한 조회와 삽입을 반복 실행한다."
+    }
+  ]
+}
+```

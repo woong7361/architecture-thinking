@@ -145,10 +145,62 @@ def main() -> int:
                   for k in ALLOWED["refine"] + ALLOWED["fixture_refine"])
               and "WEAK_AXES_JSON" in ALLOWED["refine"] and "WEAK_AXES_JSON" in ALLOWED["fixture_refine"])
 
-        # --- 사본 pom 에 의존성 넣기. 두 번째는 넣지 않는다.
+        # --- 사본과 기준선. 되돌림이 실제로 일어나는지를 양방향으로 본다.
+        import workspace as W  # noqa: E402
+
         pom = ws / "pom.xml"
-        check("pom: dependency inserted once", R.ensure_bench_dependency(pom) is True and R.ensure_bench_dependency(pom) is False)
+        check("pom: dependency inserted once",
+              W.ensure_bench_dependency(pom) is True and W.ensure_bench_dependency(pom) is False)
         check("pom: dependency present", "bench-core" in pom.read_text(encoding="utf-8"))
+
+        run_root = Path(tmp) / "wsrun"
+        run_root.mkdir()
+        ws_copy, prepared = W.prepare(ws, run_root)
+        check("baseline: the workspace copy is a git repo with one root commit",
+              (ws_copy / ".git").is_dir() and len(prepared["baseline"]) == 40)
+        check("baseline: the tree is clean right after the baseline", W.is_clean(ws_copy), str(W.changes(ws_copy)))
+        check("baseline: the target's own .git is not copied", not (ws_copy / ".git" / "refs" / "heads" / "movi").exists()
+              and prepared["files"] > 0)
+        check("baseline: the pom fix is inside the baseline, not laid on top",
+              "bench-core" in (ws_copy / "pom.xml").read_text(encoding="utf-8") and W.is_clean(ws_copy))
+
+        before = W.paths_of(W.changes(ws_copy))
+        laid = ws_copy / "src/test/java/demo/Laid.java"
+        laid.parent.mkdir(parents=True, exist_ok=True)
+        laid.write_text("package demo;\nclass Laid {}\n", encoding="utf-8")
+        edited = ws_copy / "src/main/java/demo/Counter.java"
+        edited.write_text(JAVA.replace("private int value;", "private int value; // edited"), encoding="utf-8")
+        check("rollback: laying a new file and editing a tracked one makes the tree dirty", not W.is_clean(ws_copy))
+        check("rollback: added_since sees what actually moved, not what was declared",
+              W.added_since(ws_copy, before) == ["src/main/java/demo/Counter.java", "src/test/java/demo/Laid.java"],
+              str(W.added_since(ws_copy, before)))
+        check("rollback: the diff carries both the edit and the new file",
+              "// edited" in W.diff(ws_copy) and "class Laid" in W.diff(ws_copy))
+
+        reverted = W.revert(ws_copy, W.added_since(ws_copy, before))
+        check("rollback: reverting leaves the tree clean", W.is_clean(ws_copy), str(W.changes(ws_copy)))
+        check("rollback: the untracked file is gone and the tracked one is back",
+              not laid.exists() and "// edited" not in edited.read_text(encoding="utf-8"))
+        check("rollback: it reports what it reverted", len(reverted) == 2)
+        check("rollback: files that were in the baseline are untouched",
+              (ws_copy / "pom.xml").exists() and (ws_copy / "src/main/java/demo/Counter.java").exists()
+              and (ws_copy / "src/main/java/demo/Long.java").exists())
+
+        again = ws_copy / "src/test/java/demo/Again.java"
+        again.parent.mkdir(parents=True, exist_ok=True)
+        again.write_text("package demo;\nclass Again {}\n", encoding="utf-8")
+        check("rollback: revert_all clears everything",
+              len(W.revert_all(ws_copy)) == 1 and W.is_clean(ws_copy))
+        again, reused = W.prepare(ws, run_root)
+        check("baseline: preparing twice reuses the workspace rather than recreating it",
+              reused["reused"] is True and reused["baseline"] == prepared["baseline"])
+
+        blocked_root = Path(tmp) / "wsblocked"
+        blocked_root.mkdir()
+        _, blocked = W.prepare(ws, blocked_root, ["Locked.java"])
+        check("baseline: exclusion keeps the blocked list and nothing remains",
+              blocked["excluded"] == ["Locked.java"] and blocked["still_present"] == []
+              and not (blocked_root / "workspace/src/main/java/demo/Locked.java").exists())
 
         # --- 지점 추출기가 사본 기준 상대 경로를 낸다.
         rules = load_rules(R.RULES_DIR / "concurrency_sites.yaml")

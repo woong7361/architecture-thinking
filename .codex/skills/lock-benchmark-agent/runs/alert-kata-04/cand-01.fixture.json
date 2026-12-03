@@ -1,0 +1,193 @@
+{
+  "candidate_id": "cand-01",
+  "status": "FIXTURE_FAILED",
+  "iteration": 3,
+  "spec": {
+    "candidate_id": "cand-01",
+    "target": {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+      "method": "dispatch",
+      "lines": [
+        15,
+        21
+      ]
+    },
+    "resource": "alert_subscriptions 의 활성 신청 행. 발송 경로가 신청락과 빈자리락을 모두 쥔 구간에서 현황을 읽고 없으면 신청을 남긴다. 이 표에는 식별 열 넷과 status 에 걸린 조회용 인덱스만 있고 유일 제약이 없으므로 중복 행이 실제로 들어간다.",
+    "lock_key": "user_id, court_id, play_date, time_slot. 불변식의 식별 열 넷이고 key(request) 가 이 넷을 이어 붙인 값을 돌려주므로 비교군 락의 범위는 불변식의 범위와 같다. 대상이 쥐는 두 락과 두 변형의 직렬화 범위는 이보다 넓다. 신청락은 court_id, play_date, time_slot 으로만 잡혀 같은 코트와 경기일과 시간대를 보는 다른 사용자의 신청까지 직렬화하고, 빈자리락은 court_id 와 play_date 로만 잡혀 같은 코트와 경기일의 다른 시간대까지 직렬화하며, 두 변형은 kata_users 의 사용자 행으로 잡혀 같은 사용자의 다른 코트와 경기일과 시간대까지 직렬화한다. 세 범위 모두 불변식의 식별 열을 포함하므로 위반을 놓치지는 않는다. request 가 네 열을 keyIndex 로 함께 움직이므로 회차 안에서 이 넓은 범위에 걸려 직렬화되는 무관 요청은 생기지 않는다.",
+    "invariant": "한 사용자가 같은 코트와 경기일과 시간대에 대해 가진 활성 신청은 많아야 하나다.",
+    "invariant_check": "status 가 WATCHING 인 행을 user_id, court_id, play_date, time_slot 으로 묶어 건수가 1을 넘는 묶음만 남기고, 그 묶음 수를 위반 건수로 돌려준다.",
+    "key_index_changes": "user_id, court_id, play_date, time_slot. lock_key 의 식별 열 넷과 같다. request(keyIndex, seq) 가 네 열을 모두 keyIndex 로 움직이고 seq 는 어느 열에도 들어가지 않으므로, keyIndex 가 같으면 같은 신청 행과 같은 두 락 키를 가리키고 다르면 네 열이 모두 달라져 행과 락 키가 서로 겹치지 않는다. 네 열이 불변식의 식별 열이라는 것은 AlertRepository.findActive 의 where 절에서 확인되고, 그중 셋이 대상의 신청락 키를 이루고 둘이 빈자리락 키를 이룬다는 것은 AlertLockKey.of 와 AvailabilityLockKey.of 에서 확인된다.",
+    "evidence": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+        "lines": [
+          16,
+          20
+        ],
+        "quote": "        LockRequest alert = LockRequest.alert(subscription);\n        LockRequest availability =\n                LockRequest.availability(subscription.courtId(), subscription.playDate());\n\n        return facade.inOrder(List.of(alert, availability), session -> steps.afterBothLocked());"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          19,
+          21
+        ],
+        "quote": "                where a.userId = :userId and a.courtId = :courtId\n                  and a.playDate = :playDate and a.timeSlot = :timeSlot\n                  and a.status = :status"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertLockKey.java",
+        "lines": [
+          7,
+          8
+        ],
+        "quote": "    public static String of(SubscribeCommand command) {\n        return \"lock:alert:court\" + command.courtId() + \":\" + command.playDate() + \":\" + command.timeSlot();"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+        "lines": [
+          17,
+          19
+        ],
+        "quote": "        long version = repository.currentUserVersion(command.userId());\n        if (!repository.advanceUserVersion(command.userId(), version)) {\n            throw new OptimisticConflictException(command.userId());"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+        "lines": [
+          14,
+          16
+        ],
+        "quote": "    @Transactional\n    public long subscribe(SubscribeCommand command) {\n        repository.lockUserForUpdate(command.userId());"
+      }
+    ],
+    "out_of_scope": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          16,
+          31
+        ],
+        "reason": "같은 식별 열 넷과 status 로 활성 신청을 읽는 조회다. 대상 dispatch 는 두 락을 쥔 구간의 작업을 LockPathSteps 로 호출자에게 넘기므로 구간 안에 데이터 접근 코드가 없고, 픽스처가 그 구간을 채우며 같은 다섯 열로 직접 센다. 이 메서드를 부르는 곳은 AlertService 와 두 변형뿐이므로 invoke 경로에 들어오지 않는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          56,
+          59
+        ],
+        "reason": "활성 신청 행을 새로 남기는 저장이다. 픽스처의 구간 작업이 같은 다섯 열을 INSERT 로 직접 넣으므로 invoke 는 이 메서드를 부르지 않는다. 부르는 곳은 조회가 비었을 때의 AlertService 와 두 변형뿐이다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+        "lines": [
+          17,
+          19
+        ],
+        "reason": "사용자 행을 잠근 뒤 같은 식별 열로 조회하고 없으면 남기는 변형의 본문이다. PESSIMISTIC 변형 선언이 부르는 자리이고 발송 경로에는 이 호출이 없으므로 invoke 경로 밖이다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+        "lines": [
+          21,
+          23
+        ],
+        "reason": "사용자 행의 버전을 올린 뒤 같은 식별 열로 조회하고 없으면 남기는 변형의 본문이다. OPTIMISTIC 변형 선언이 부르는 자리이고 발송 경로에는 이 호출이 없으므로 invoke 경로 밖이다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticAlertService.java",
+        "lines": [
+          37,
+          63
+        ],
+        "reason": "OPTIMISTIC 변형의 재시도 루프다. 픽스처는 VariantSpec.retrying 으로 부를 것과 충돌 예외와 시도 상한만 선언하고 재시도는 하네스가 하므로 이 루프 자체는 회차에 들어오지 않는다. 선언한 상한 5는 이 서비스의 기본 정책과 같은 값이다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          34,
+          34
+        ],
+        "reason": "kata_users 의 사용자 행에 쓰기 잠금을 거는 자리다. PESSIMISTIC 변형만 이 경로로 들어오고 발송 경로는 사용자 행을 잠그지 않으므로 invoke 경로 밖이다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          38,
+          38
+        ],
+        "reason": "사용자 행의 버전을 읽는 자리다. OPTIMISTIC 변형이 충돌을 판정하는 데만 쓰고 발송 경로는 버전을 보지 않으므로 invoke 경로 밖이다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          44,
+          54
+        ],
+        "reason": "kata_users 의 버전을 기대값과 견주어 올리는 비교 수정이고, 한 행도 바꾸지 못하면 OPTIMISTIC 변형이 충돌로 판정하는 근거가 된다. 이 자리는 신청 행이 아니라 사용자 행만 건드리며 OptimisticSubscriptionAttempt 를 거쳐야 닿는다. 발송 경로는 사용자 행을 읽지도 쓰지도 않으므로 invoke 경로 밖이고, 픽스처는 이 비교 수정을 VariantSpec.retrying 이 부르는 변형 안에서만 거친다. reset 이 모든 키 몫의 사용자 행을 version 0 으로 넣어 이 비교 수정의 선행 데이터를 준비한다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          57,
+          57
+        ],
+        "reason": "신청 행을 영속화하는 호출이다. invoke 가 이 메서드를 부르지 않으므로 이 줄도 경로 밖이다. 이 호출은 트랜잭션을 요구하고 픽스처의 구간 작업은 JdbcTemplate 으로 트랜잭션 밖에서 행을 넣는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+        "lines": [
+          15,
+          15
+        ],
+        "reason": "변형의 독립 트랜잭션 경계다. OPTIMISTIC 변형 선언이 이 메서드를 부를 때만 열리고, invoke 는 트랜잭션을 열지 않고 구간 작업을 수행하므로 경로 밖이다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+        "lines": [
+          14,
+          14
+        ],
+        "reason": "변형의 트랜잭션 경계다. 행 잠금이 이 경계 안에서만 유지되며 PESSIMISTIC 변형 선언이 이 메서드를 부를 때만 열리므로 invoke 경로 밖이다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java",
+        "lines": [
+          16,
+          27
+        ],
+        "reason": "같은 두 락 키를 반대 순서로 집고 작업 도중 escalate 로 신청락을 올리는 갱신 경로다. 픽스처의 invoke 는 발송 경로만 부르므로 이 경로는 회차에 들어오지 않는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [
+          14,
+          19
+        ],
+        "reason": "같은 식별 열의 신청 행을 조회 후 생성으로 쓰는 자리이며 저장소의 조회와 저장을 부르는 세 곳 가운데 하나다. 발송 경로가 부르지 않고 DistributedAlertService 가 자기 락 구간에서 부른다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+        "lines": [
+          22,
+          54
+        ],
+        "reason": "같은 신청락 키 하나만 쥐고 같은 신청 행을 쓰는 별도 경로다. 두 락을 쥐는 구간이 아니므로 이 후보의 invoke 경로 밖이다."
+      }
+    ],
+    "instances_assumed": 1
+  },
+  "files": [
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/AlertDispatchBenchmarkFixture.java",
+      "role": "fixture"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/AlertDispatchBenchmarkTest.java",
+      "role": "test"
+    }
+  ],
+  "test_class": "AlertDispatchBenchmarkTest",
+  "violations": [],
+  "weak": [
+    "boundary"
+  ]
+}

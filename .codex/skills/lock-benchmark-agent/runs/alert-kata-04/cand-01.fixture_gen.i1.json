@@ -1,0 +1,98 @@
+{
+  "spec": {
+    "candidate_id": "cand-01",
+    "target": {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+      "method": "dispatch",
+      "lines": [
+        15,
+        21
+      ]
+    },
+    "resource": "alert_subscriptions 의 활성 신청 행. 발송 경로가 신청락과 빈자리락을 모두 쥔 구간에서 현황을 읽고 없으면 신청을 남긴다.",
+    "lock_key": "user_id, court_id, play_date, time_slot",
+    "invariant": "한 사용자가 같은 코트와 경기일과 시간대에 대해 가진 활성 신청은 많아야 하나다.",
+    "invariant_check": "status 가 WATCHING 인 행을 user_id, court_id, play_date, time_slot 으로 묶어 건수가 1을 넘는 묶음만 남기고, 그 묶음 수를 위반 건수로 돌려준다.",
+    "key_index_changes": "user_id 와 court_id. 둘 다 불변식의 식별 열이며, court_id 는 대상이 쥐는 두 락 키도 함께 바꾼다.",
+    "evidence": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+        "lines": [
+          16,
+          20
+        ],
+        "quote": "        LockRequest alert = LockRequest.alert(subscription);\n        LockRequest availability =\n                LockRequest.availability(subscription.courtId(), subscription.playDate());\n\n        return facade.inOrder(List.of(alert, availability), session -> steps.afterBothLocked());"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          19,
+          21
+        ],
+        "quote": "                where a.userId = :userId and a.courtId = :courtId\n                  and a.playDate = :playDate and a.timeSlot = :timeSlot\n                  and a.status = :status"
+      },
+      {
+        "path": "src/test/resources/schema.sql",
+        "lines": [
+          14,
+          15
+        ],
+        "quote": "    CONSTRAINT fk_alert_user FOREIGN KEY (user_id) REFERENCES kata_users(id),\n    INDEX idx_active_lookup (user_id, court_id, play_date, time_slot, status)"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+        "lines": [
+          17,
+          19
+        ],
+        "quote": "        long version = repository.currentUserVersion(command.userId());\n        if (!repository.advanceUserVersion(command.userId(), version)) {\n            throw new OptimisticConflictException(command.userId());"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+        "lines": [
+          14,
+          16
+        ],
+        "quote": "    @Transactional\n    public long subscribe(SubscribeCommand command) {\n        repository.lockUserForUpdate(command.userId());"
+      }
+    ],
+    "out_of_scope": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java",
+        "lines": [
+          16,
+          27
+        ],
+        "reason": "같은 두 락 키를 반대 순서로 집고 작업 도중 escalate 로 신청락을 올리는 갱신 경로다. 픽스처의 invoke 는 발송 경로만 부르므로 이 경로는 회차에 들어오지 않는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [
+          14,
+          19
+        ],
+        "reason": "같은 식별 열의 신청 행을 조회 후 생성으로 쓰지만 발송 경로가 부르지 않는다. DistributedAlertService 가 자기 락 구간에서 부르는 자리다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+        "lines": [
+          22,
+          54
+        ],
+        "reason": "같은 신청락 키 하나만 쥐고 같은 신청 행을 쓰는 별도 경로다. 두 락을 쥐는 구간이 아니므로 이 후보의 invoke 경로 밖이다."
+      }
+    ],
+    "instances_assumed": 1
+  },
+  "files": [
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/AlertDispatchBenchmarkFixture.java",
+      "role": "fixture"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/AlertDispatchBenchmarkTest.java",
+      "role": "test"
+    }
+  ],
+  "test_class": "AlertDispatchBenchmarkTest"
+}

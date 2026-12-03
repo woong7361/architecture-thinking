@@ -1,0 +1,8 @@
+{
+  "patterns": [
+    "AlertKataFixture.java",
+    "LockBenchmarkTest.java",
+    "bench"
+  ],
+  "still_present": []
+}

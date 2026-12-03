@@ -46,6 +46,7 @@ from stages.scripts.textio import harden_stream, run_command  # noqa: E402
 from validate import (  # noqa: E402
     check_axis_sync, check_axis_sync_flat, check_scores_in_basis, inline_refs, validate_output,
 )
+import workspace as W  # noqa: E402
 
 for stream in (sys.stdout, sys.stderr):
     harden_stream(stream)
@@ -76,15 +77,6 @@ SCHEMA_BY_STAGE = {
 }
 INTERPRET_REFINE_CAP = 2
 
-COPY_IGNORE = shutil.ignore_patterns("target", ".git", "node_modules", ".idea", "bench-out", "*.class", "*.log")
-
-BENCH_CORE_DEPENDENCY = f"""        <dependency>
-            <groupId>com.thinking.bench</groupId>
-            <artifactId>bench-core</artifactId>
-            <version>{BENCH_CORE_VERSION}</version>
-            <scope>test</scope>
-        </dependency>
-"""
 
 
 def now() -> str:
@@ -114,40 +106,6 @@ class Ledger:
 
 
 # ---------------------------------------------------------------- 워크스페이스
-
-def copy_workspace(source: Path, run_dir: Path, exclude: list[str] | None = None) -> Path:
-    """대상을 run 폴더 아래로 복사한다. 원본은 읽기만 한다. 이미 복사돼 있으면 그대로 쓴다.
-
-    `exclude` 는 사본에서 빼는 이름 패턴이다. 같은 자리를 먼저 감싼 사람의 픽스처가 사본에 있으면 생성기가
-    그것을 베끼는 것이 가장 싼 경로가 되므로, 생성 능력을 보려면 그 파일을 가려야 한다. 가린 목록은
-    run 폴더에 남긴다. 가렸다고 선언하고 실제로 남아 있으면 기록이 그만큼 거짓이 된다.
-    """
-    target = run_dir / "workspace"
-    if target.exists():
-        return target
-    patterns = ["target", ".git", "node_modules", ".idea", "bench-out", "*.class", "*.log", *(exclude or [])]
-    shutil.copytree(source, target, ignore=shutil.ignore_patterns(*patterns))
-    if exclude:
-        remaining = [p.relative_to(target).as_posix() for p in target.rglob("*")
-                     if any(p.match(pattern) for pattern in exclude)]
-        write_json(run_dir / "blocked-paths.json", {"patterns": exclude, "still_present": remaining})
-        if remaining:
-            raise SystemExit(f"가린다고 한 파일이 사본에 남아 있다: {remaining}")
-    return target
-
-
-def ensure_bench_dependency(pom: Path) -> bool:
-    """사본의 pom 에 bench-core 테스트 의존성이 없으면 넣는다. 넣었으면 참."""
-    text = pom.read_text(encoding="utf-8")
-    if "<artifactId>bench-core</artifactId>" in text:
-        return False
-    marker = "</dependencies>"
-    index = text.find(marker)
-    if index < 0:
-        raise RuntimeError(f"pom 에 </dependencies> 가 없다: {pom}")
-    pom.write_text(text[:index] + BENCH_CORE_DEPENDENCY + text[index:], encoding="utf-8")
-    return True
-
 
 def relative_files(root: Path, base: Path, suffixes: tuple[str, ...]) -> list[str]:
     if not base.exists():
@@ -845,11 +803,15 @@ def main() -> int:
     if args.budget_ms is None and profile and profile.get("latency_budget_ms"):
         args.budget_ms = int(profile["latency_budget_ms"])
 
-    workspace = copy_workspace(source, run_dir, args.exclude)
-    if args.exclude:
-        ledger.append("workspace", action="excluded", patterns=args.exclude)
-    if ensure_bench_dependency(workspace / "pom.xml"):
-        ledger.append("workspace", action="bench_dependency_added", path=str(workspace / "pom.xml"))
+    workspace, prepared = W.prepare(source, run_dir, args.exclude)
+    write_json(run_dir / "workspace.json", prepared)
+    ledger.append("workspace", **prepared)
+    print(f"사본 기준선 {prepared['baseline'][:12]}"
+          + (" (이어 돌림)" if prepared.get("reused") else f", 파일 {prepared.get('files')}개"))
+    if not W.is_clean(workspace):
+        # 이어 돌릴 때는 앞 run 이 얹은 픽스처가 남아 있는 것이 정상이다. 무엇이 얹혀 있는지만 보인다.
+        for item in W.changes(workspace):
+            print(f"  얹힌 것 {item['status']} {item['path']}")
     sites, site_rules = sites_block(workspace)
     expected = expected_strategies(sites, site_rules)
     shared = {
