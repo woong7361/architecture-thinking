@@ -1,0 +1,524 @@
+{
+  "counter": [
+    {
+      "claim_id": "claim-01",
+      "cells": [
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "violations",
+          "value": 0
+        },
+        {
+          "strategy": "NONE",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "violations",
+          "value": 0
+        },
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "observed_conflict",
+          "value": 0.0
+        },
+        {
+          "strategy": "NONE",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "observed_conflict",
+          "value": 0.0
+        },
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "designed_conflict",
+          "value": 0.0
+        }
+      ],
+      "why": "한 단계 낮은 이웃 칸에서 위반이 0으로 사라지고, 위반이 난 칸들조차 관측 충돌이 0.0이라 위반 건수가 충돌 때문이라는 연결이 표에서 끊긴다."
+    },
+    {
+      "claim_id": "claim-02",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 20.1294
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 21.2314
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 21.7248
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 24.6722
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 26.8443
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 28.5038
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "spread_pct.p95",
+          "value": 26.0162
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "spread_pct.p95",
+          "value": 3.1546
+        }
+      ],
+      "why": "충돌율 한 단계 아래 이웃 열에서 같은 세 전략의 순서가 경합 2에서는 중간이 바뀌고 경합 10에서는 완전히 뒤집히며, 인용한 열의 1.0059ms 간격은 같은 칸의 회차 간 산포 26.0162%에 묻힌다."
+    },
+    {
+      "claim_id": "claim-03",
+      "cells": [
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 20.3067
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 20.7498
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 27.8554
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 32.7673
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "throughput_min",
+          "value": 4.9825
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "spread_pct.max",
+          "value": 163.1234
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "spread_pct.p95",
+          "value": 10.9155
+        }
+      ],
+      "why": "충돌율 한 단계 위 이웃 열에서는 두 경합 모두 PESSIMISTIC이 OPTIMISTIC보다 낮아 순위가 뒤집히고, PESSIMISTIC이 꼴찌가 된 경합 2 칸은 최소 라운드 처리량 4.9825rps와 max 산포 163.1234%를 가진 워밍업 칸이다."
+    },
+    {
+      "claim_id": "claim-04",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 20.0889
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 20.5256
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 20.5445
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 24.6722
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 26.8443
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "observed_conflict",
+          "value": 0.5
+        }
+      ],
+      "why": "충돌율 한 단계 아래 이웃 칸인 경합 2·0.5에서는 PESSIMISTIC이 셋 중 가장 높은 쪽으로 밀리며 차이가 0.4556ms로 사라지고, 경합 10·0.0에서는 OPTIMISTIC에 자리를 내준다."
+    },
+    {
+      "claim_id": "claim-05",
+      "cells": [
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 16.3323
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 26.3694
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 27.188
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "spread_pct.p50",
+          "value": 10.2039
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "designed_conflict",
+          "value": 0.0
+        }
+      ],
+      "why": "충돌율 한 단계 위 이웃 열에서는 두 경합이 같은 결론을 내므로 경합 의존은 0.5 열에만 있고, 그 열의 경합 2 칸은 설계 충돌이 0.0으로 내려앉아 애초에 같은 조건이 아니다."
+    },
+    {
+      "claim_id": "claim-06",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "observed_conflict",
+          "value": 0.4
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "observed_conflict",
+          "value": 0.4
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "observed_conflict",
+          "value": 0.4
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "designed_conflict",
+          "value": 0.0
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "designed_conflict",
+          "value": 0.0
+        }
+      ],
+      "why": "한 단계 위 이웃 열에서 같은 세 전략이 모두 0.4를 관측하므로 0.0은 전략의 성질이 아니고, 0.1 칸은 설계 충돌 자체가 0.0으로 기록돼 무대가 충돌을 만들지 못한 조건의 산물이다."
+    },
+    {
+      "claim_id": "claim-07",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 19.7439
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 26.3694
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "wait_share",
+          "value": 0.5589
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "observed_conflict",
+          "value": 0.5
+        }
+      ],
+      "why": "경합이 한 단계 낮은 이웃 행에서는 같은 충돌율 변화가 19.7439ms에서 26.3694ms로 6.6ms만 움직여 네 배 증가가 사라지고 대기 몫도 0.5589에 머문다."
+    },
+    {
+      "claim_id": "claim-08",
+      "cells": [
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "failure_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "observed_conflict",
+          "value": 0.5
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "observed_conflict",
+          "value": 0.4
+        }
+      ],
+      "why": "경합이 한 단계 낮은 이웃 칸에서 같은 충돌율 1.0인데도 실패율이 0.0이어서 전략 간 실패율 차이가 사라진다."
+    },
+    {
+      "claim_id": "claim-09",
+      "cells": [
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 20.8359
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 19.7439
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 25.5063
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 26.1263
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "spread_pct.p95",
+          "value": 11.5589
+        }
+      ],
+      "why": "충돌율 0.1 이웃 열에서는 두 경합이 서로 반대 방향이라 무충돌 구간의 역전이 일관되지 않고, 경합 10·0.0의 1.0898ms 역전은 그 칸의 산포 11.5589%보다 작다."
+    },
+    {
+      "claim_id": "claim-10",
+      "cells": [
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "throughput_min",
+          "value": 5.8406
+        },
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "spread_pct.max",
+          "value": 170.1357
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "throughput_min",
+          "value": 4.9825
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "spread_pct.max",
+          "value": 163.1234
+        },
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "throughput_min",
+          "value": 11.5995
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "throughput_min",
+          "value": 63.8957
+        }
+      ],
+      "why": "예산 초과가 난 두 칸은 모두 격자의 첫 좌표이며 최소 라운드 처리량이 5rps 아래로 떨어지고 max 산포가 160%를 넘는데, 충돌율 한 단계 옆 이웃 칸에서는 그 저점이 사라져 초과가 워밍업의 산물로 보인다."
+    },
+    {
+      "claim_id": "claim-11",
+      "cells": [
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "max",
+          "value": 29.063
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "max",
+          "value": 32.3054
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "spread_pct.p95",
+          "value": 11.6958
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "spread_pct.p50",
+          "value": 10.2039
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "observed_conflict",
+          "value": 0.5
+        }
+      ],
+      "why": "경합 10 행의 최저와 차상위 차이는 1.8ms인데 같은 칸들의 회차 간 산포가 10%를 넘고, 같은 행을 max로 보면 충돌율 1.0 칸이 오히려 가장 높아 방향이 뒤집힌다."
+    },
+    {
+      "claim_id": "claim-12",
+      "cells": [
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "max",
+          "value": 29.3272
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "max",
+          "value": 28.8532
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "spread_pct.max",
+          "value": 163.1234
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "throughput_min",
+          "value": 4.9825
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "over_budget_rate",
+          "value": 0.0017
+        }
+      ],
+      "why": "경합 2 행의 하강은 시작점 221.0719ms 하나가 만든 것이고 그 칸은 max 산포 163.1234%에 최소 처리량 4.9825rps인데, 충돌율 한 단계 옆 이웃 칸들의 max는 29.3272ms와 28.8532ms로 충돌율 1.0의 29.2949ms와 구분되지 않는다."
+    }
+  ]
+}

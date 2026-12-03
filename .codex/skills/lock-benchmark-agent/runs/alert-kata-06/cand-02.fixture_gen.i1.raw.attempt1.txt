@@ -1,0 +1,84 @@
+```json
+{
+  "spec": {
+    "candidate_id": "cand-02",
+    "target": {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+      "method": "AlertService.subscribe",
+      "lines": [14, 19]
+    },
+    "resource": "alert_subscriptions 의 WATCHING 행 가운데 user_id, court_id, play_date, time_slot 이 요청과 같은 행",
+    "lock_key": "user_id, court_id, play_date, time_slot",
+    "invariant": "한 사용자가 한 코트의 한 날짜 한 시간대를 지켜보는 WATCHING 신청은 많아야 한 건이다",
+    "invariant_check": "status = 'WATCHING' 행을 user_id, court_id, play_date, time_slot 으로 묶어 전체 행 수에서 서로 다른 묶음의 수를 뺀다. 묶음마다 한 건을 넘긴 행 수가 위반 건수가 된다",
+    "key_index_changes": "user_id",
+    "evidence": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [14, 14],
+        "quote": "@Transactional"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [16, 18],
+        "quote": "return repository.findActive(command)\n                .orElseGet(() -> repository.save(new AlertSubscription(command)))\n                .id();"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [19, 21],
+        "quote": "where a.userId = :userId and a.courtId = :courtId\n                  and a.playDate = :playDate and a.timeSlot = :timeSlot\n                  and a.status = :status"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+        "lines": [16, 16],
+        "quote": "repository.lockUserForUpdate(command.userId());"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+        "lines": [17, 18],
+        "quote": "long version = repository.currentUserVersion(command.userId());\n        if (!repository.advanceUserVersion(command.userId(), version)) {"
+      }
+    ],
+    "out_of_scope": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+        "lines": [22, 54],
+        "reason": "같은 읽고-없으면-쓰기를 Redis 스핀락으로 감싸 부른다. 분산락은 하네스의 REDIS 어댑터가 key() 로 잡으므로 이 경로를 invoke 에 두면 같은 구간을 두 번 잠근 시간을 재게 된다"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+        "lines": [15, 21],
+        "reason": "신청락과 가용성락을 순서대로 잡은 뒤 발송 단계를 부른다. 두 자원을 잠그고 임계 구역의 업무도 신청 생성이 아니므로 같은 구간이 아니다"
+      }
+    ],
+    "instances_assumed": 1,
+    "variant_sources": {
+      "PESSIMISTIC": {
+        "origin": "target",
+        "calls": "PessimisticAlertService.subscribe"
+      },
+      "OPTIMISTIC": {
+        "origin": "target",
+        "calls": "OptimisticSubscriptionAttempt.subscribe"
+      }
+    }
+  },
+  "files": [
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/AlertSubscribeBenchFixture.java",
+      "role": "fixture"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/AlertSubscribeBenchTest.java",
+      "role": "test"
+    }
+  ],
+  "test_class": "AlertSubscribeBenchTest"
+}
+```
+
+Two notes on things that shaped the files, and one blocked step:
+
+- `keyIndex` moves `user_id` because both target strategies make the user row the contention point: `PessimisticAlertService` takes a write lock on `kata_users`, and `OptimisticSubscriptionAttempt` guards on its `version` column. Any other identification column would leave those two strategies locking a resource the adapters' `key()` does not separate.
+- `OPTIMISTIC` points at `OptimisticSubscriptionAttempt.subscribe`, the target's single attempt, rather than `OptimisticAlertService.subscribe`, which wraps its own retry loop. The retry bound is read from the target's own policy via `optimistic.policy().maxAttempts()`, so the loop and the conflict count stay with the library instead of nesting. Both classes are package-private but in the fixture's package, so no sibling implementation was needed and there is no `variant_impl` file.
+- I could not read the `bench-core` sources: they live outside the allowed working directories and the glob was denied, with no approval surface in this session. I worked from the interface text in `FIXTURE_CONTRACT_JSON` and from the adapter and `BenchHarness.run` usage in the existing `AlertDispatchBenchTest.java`, so the API surface the files touch is all attested by one of those two. The compile gate is what verifies it.

@@ -1,0 +1,93 @@
+```json
+{
+  "spec": {
+    "candidate_id": "cand-02",
+    "target": {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+      "method": "subscribe",
+      "lines": [14, 19]
+    },
+    "resource": "alert_subscriptions 테이블에서 user_id·court_id·play_date·time_slot 이 같고 status 가 'WATCHING' 인 행",
+    "lock_key": "user_id, court_id, play_date, time_slot",
+    "invariant": "같은 사용자가 같은 코트·날짜·시간대로 신청하면 감시 중인 신청 행은 많아도 하나다.",
+    "invariant_check": "status='WATCHING' 인 행을 user_id, court_id, play_date, time_slot 으로 묶어 COUNT(*) > 1 인 묶음을 뽑고, 각 묶음의 초과 행 수를 더해 위반 건수로 돌려준다.",
+    "key_index_changes": "user_id",
+    "evidence": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [14, 14],
+        "quote": "@Transactional"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [16, 16],
+        "quote": "return repository.findActive(command)"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [17, 17],
+        "quote": ".orElseGet(() -> repository.save(new AlertSubscription(command)))"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [57, 57],
+        "quote": "entityManager.persist(subscription);"
+      },
+      {
+        "path": "src/test/resources/schema.sql",
+        "lines": [15, 15],
+        "quote": "INDEX idx_active_lookup (user_id, court_id, play_date, time_slot, status)"
+      }
+    ],
+    "out_of_scope": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticAlertService.java",
+        "lines": [37, 63],
+        "reason": "같은 신청 행에 닿지만 invoke 가 부르지 않는다. 이 줄들은 OptimisticSubscriptionAttempt.subscribe 를 충돌 예외마다 다시 부르는 재시도 루프이고, 픽스처는 이 루프 대신 하네스의 재시도로 같은 시도 메서드를 부른다. 그래서 신청 행을 읽고 쓰는 일은 이 줄들이 아니라 그 시도 메서드에서 일어난다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+        "lines": [14, 14],
+        "reason": "invoke 가 부르지 않는 별도 입구의 트랜잭션 경계다. 같은 조회와 저장을 사용자 행 잠금 뒤에서 하므로 같은 신청 행에 닿지만, 픽스처는 이 입구를 invoke 가 아니라 PESSIMISTIC 변형으로만 들어간다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [34, 34],
+        "reason": "invoke 가 부르지 않는다. PESSIMISTIC 변형이 부르는 PessimisticAlertService.subscribe 만 거쳐 닿고, 이 줄이 잠그는 것은 신청 행이 아니라 kata_users 의 사용자 행이어서 불변식의 식별 열 가운데 user_id 하나만 가른다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [38, 38],
+        "reason": "invoke 가 부르지 않는다. OPTIMISTIC 변형이 부르는 OptimisticSubscriptionAttempt.subscribe 만 거쳐 닿고, 이 줄이 읽는 것은 신청 행이 아니라 kata_users 의 version 열이다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+        "lines": [22, 54],
+        "reason": "같은 조회와 저장을 Redis 락으로 감싸 같은 신청 행을 쓰지만 invoke 가 부르지 않는 별도 입구다. 그 락 키는 AlertLockKey 로 만들어 user_id 를 담지 않아 불변식의 식별 열보다 좁다."
+      }
+    ],
+    "instances_assumed": 1,
+    "variant_sources": {
+      "PESSIMISTIC": {
+        "origin": "target",
+        "calls": "PessimisticAlertService.subscribe"
+      },
+      "OPTIMISTIC": {
+        "origin": "target",
+        "calls": "OptimisticSubscriptionAttempt.subscribe"
+      }
+    }
+  },
+  "files": [
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/SubscriptionDuplicateFixture.java",
+      "role": "fixture"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/SubscriptionDuplicateBenchTest.java",
+      "role": "test"
+    }
+  ],
+  "test_class": "SubscriptionDuplicateBenchTest"
+}
+```

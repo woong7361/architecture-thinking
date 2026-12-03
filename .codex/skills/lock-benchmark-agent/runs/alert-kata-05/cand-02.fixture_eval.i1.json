@@ -1,0 +1,21 @@
+{
+  "items": [
+    {
+      "id": "cand-02",
+      "axes": {
+        "invariant_meaning": {
+          "box": 3,
+          "basis": "불변식 \"같은 사용자가 같은 코트·날짜·시간대로 신청하면 감시 중인 신청 행은 많아도 하나다\"는 깨지면 한 사용자에게 같은 조건의 알림 신청이 둘 생기는 상태이므로 운영자가 장애로 보고할 업무 규칙이고, 행 수 같은 구현 세부가 아니다. 그 규칙을 적은 좌표가 evidence에 있다: AlertService.java:16 \"return repository.findActive(command)\"와 :17 \".orElseGet(() -> repository.save(new AlertSubscription(command)))\"가 기존 감시 행이 있으면 재사용하고 없을 때만 새로 넣는 규칙 자체를 적고, findActive 의 조회 조건은 user_id·court_id·play_date·time_slot 과 status='WATCHING' 으로 불변식의 식별 열과 같다. 4칸으로는 올라가지 못한다. 규칙이 허용하는 예외인 \"status 가 WATCHING 이 아닌 행은 같은 네 열로 여러 개 있어도 된다\"는 invariant_check 의 WHERE status = 'WATCHING' 에 반영돼 있으나, 그 예외를 말하는 좌표(AlertSubscriptionTest.java:126-133 endedSubscriptionDoesNotPreventANewSubscription, AlertRepository.java:21·28 의 status 파라미터)가 evidence 목록에 없고, 올라와 있는 schema.sql:15 의 INDEX idx_active_lookup 은 status 가 조회 열임만 보이고 비감시 행의 중복 허용을 말하지 않는다."
+        },
+        "boundary": {
+          "box": 3,
+          "basis": "좌표 6개 중 5개는 픽스처가 타는 경로 안에 있다. AlertService.java:14 @Transactional 은 invoke 가 부르는 alertService.subscribe 자체, AlertRepository.java:57 persist 는 save 경로, AlertRepository.java:34 entityManager.find(PESSIMISTIC_WRITE) 는 PESSIMISTIC 변형이 부르는 PessimisticAlertService.subscribe:16 lockUserForUpdate 를 거쳐, PessimisticAlertService.java:14 @Transactional 은 같은 변형의 입구, AlertRepository.java:38 createNativeQuery(currentUserVersion) 는 OPTIMISTIC 변형이 부르는 OptimisticSubscriptionAttempt.subscribe:17 을 거친다. 남는 하나는 OptimisticAlertService.java:37-63 이다. 픽스처의 variant(Strategy.OPTIMISTIC) 는 optimisticAttempt::subscribe 를 VariantSpec.retrying 으로 감싸 그 아래로 바로 들어가므로 이 메서드는 생성되지도 호출되지도 않아 invoke 경로가 지나가지 않는다. 즉 같은 행에 닿는 별도 입구인데, SPEC_JSON.out_of_scope 에는 DistributedAlertService.java:22-54 한 항목만 있고 이 좌표는 없다. variant_sources.OPTIMISTIC.calls 가 바꿔 부르는 메서드 이름만 적고, 픽스처의 OPTIMISTIC_MAX_ATTEMPTS 주석이 DEFAULT_MAX_ATTEMPTS 와 값이 같다고만 말하며, 이 입구를 범위에서 뺀 이유는 어디에도 없다. 설명되지 않은 지점 1개."
+        },
+        "key_scope": {
+          "box": 4,
+          "basis": "명세의 lock_key \"user_id, court_id, play_date, time_slot\" 이 픽스처 코드와 같다. key(request) 가 List.of(request.userId(), request.courtId(), request.playDate(), request.timeSlot()) 를 돌려주어 네 열을 모두 담고, invariant_check 가 묶는 식별 열 user_id, court_id, play_date, time_slot 과 집합이 같다. 식별 열을 빠뜨리지 않으므로 1칸이 아니고, 불변식보다 넓지 않으므로 2칸의 미기재 넓음에도 걸리지 않아 3칸 조건이 선다. 4칸 조건도 선다. 명세의 key_index_changes 가 \"user_id\" 이고, request(int keyIndex, int seq) 가 new SubscribeCommand(FIRST_USER_ID + keyIndex, COURT_ID, PLAY_DATE, TIME_SLOT) 로 keyIndex 에 따라 user_id 만 움직이고 나머지 세 열은 상수이며 seq 는 키에 들어가지 않는다. 그 열은 키의 식별 열에 속하므로 keyIndex 가 다르면 키도 갈린다."
+        }
+      }
+    }
+  ]
+}

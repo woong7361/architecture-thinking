@@ -1,0 +1,153 @@
+{
+  "spec": {
+    "candidate_id": "cand-01",
+    "target": {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+      "method": "AlertDispatchService.dispatch",
+      "lines": [
+        15,
+        21
+      ]
+    },
+    "resource": "한 사용자·코트·날짜·시간대의 활성 신청 행 집합. 발송 구간이 신청락 lock:alert:court{courtId}:{playDate}:{timeSlot} 로 가리는 자료이고, 그 구간 안에서 수행되는 읽고-없으면-쓰기가 이 집합을 건드린다.",
+    "lock_key": "user_id, court_id, play_date, time_slot. alert_subscriptions 에서 활성 신청 하나를 지목하는 열 전부이고, 픽스처가 대상의 AlertLockKey 와 무관하게 이 넷을 이어 만든다.",
+    "invariant": "한 사용자가 같은 코트·같은 날짜·같은 시간대에 대해 가질 수 있는 활성 상태 WATCHING 신청은 최대 하나다.",
+    "invariant_check": "alert_subscriptions 에서 status 가 WATCHING 인 행을 user_id, court_id, play_date, time_slot 으로 묶어 묶음마다 하나를 넘은 행 수를 더한다. SELECT COALESCE(SUM(copies - 1), 0) FROM (SELECT COUNT(*) AS copies ... GROUP BY ... HAVING COUNT(*) > 1) 의 값이 위반 건수이고 0 이면 지켜진 것이다.",
+    "key_index_changes": "user_id. 코트와 날짜와 시간대는 후보가 가리킨 한 구간에 고정하고 사용자만 keyIndex 로 바꾼다. 대상의 두 기존 전략이 모두 kata_users 행을 사용자별로 잠그므로 이 열이 바뀌면 자원도 전략의 잠금 단위도 함께 달라진다.",
+    "evidence": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+        "lines": [
+          16,
+          18
+        ],
+        "quote": "        LockRequest alert = LockRequest.alert(subscription);\n        LockRequest availability =\n                LockRequest.availability(subscription.courtId(), subscription.playDate());"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [
+          14,
+          18
+        ],
+        "quote": "    @Transactional\n    public long subscribe(SubscribeCommand command) {\n        return repository.findActive(command)\n                .orElseGet(() -> repository.save(new AlertSubscription(command)))\n                .id();"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          18,
+          21
+        ],
+        "quote": "                select a from AlertSubscription a\n                where a.userId = :userId and a.courtId = :courtId\n                  and a.playDate = :playDate and a.timeSlot = :timeSlot\n                  and a.status = :status"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          56,
+          58
+        ],
+        "quote": "    public AlertSubscription save(AlertSubscription subscription) {\n        entityManager.persist(subscription);\n        return subscription;"
+      }
+    ],
+    "out_of_scope": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+        "lines": [
+          15,
+          21
+        ],
+        "reason": "구간이 보유하는 두 Redis 락 자체는 invoke 가 잡지 않는다. 그 락을 그대로 두면 전략이 없을 때도 불변식이 지켜져 다섯 전략이 모두 같은 보호를 받고, 락이 없는 PESSIMISTIC 과 OPTIMISTIC 은 Redis 왕복이 얹히지 않아 서로 다른 작업을 한 시간을 비교하게 된다. 그래서 픽스처는 구간이 가리는 업무만 대고 락은 전략이 댄다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+        "lines": [
+          14,
+          14
+        ],
+        "reason": "같은 읽고-없으면-쓰기를 감싸는 트랜잭션 경계이지만 invoke 는 이 경로를 부르지 않는다. PESSIMISTIC 변형으로 선언한 자리이고, 그 전략을 재는 회차에서만 지난다. 바로 아래 줄의 lockUserForUpdate 가 이 경계 안에서 사용자 행을 잠근다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          34,
+          34
+        ],
+        "reason": "사용자 행에 PESSIMISTIC_WRITE 를 걸는 자리다. invoke 는 어떤 행도 잠그지 않으므로 이 줄을 지나지 않고, PESSIMISTIC 변형이 PessimisticAlertService.subscribe 를 통해서만 지난다. 이 잠금이 그 전략의 측정 대상이므로 invoke 에 넣으면 전략 없는 회차도 보호를 받는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          38,
+          38
+        ],
+        "reason": "사용자 행의 version 열을 읽는 자리다. 낙관적 방식의 선행 읽기이고 invoke 는 version 을 보지 않으므로 이 줄을 지나지 않는다. OPTIMISTIC 변형이 VersionGuardedSubscribe.subscribe 를 통해 지난다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+        "lines": [
+          15,
+          15
+        ],
+        "reason": "대상의 낙관적 한 번의 시도가 쓰는 REQUIRES_NEW 트랜잭션 경계다. 이 타입과 메서드가 공개가 아니어서 기본 프록시 설정에서는 밖에서 부를 때 이 경계가 적용되지 않으므로 invoke 도 변형도 이 자리를 지나지 않고, 같은 전파 설정을 공개 메서드로 다시 쓴 VersionGuardedSubscribe 가 OPTIMISTIC 의 자리를 맡는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+        "lines": [
+          17,
+          23
+        ],
+        "reason": "버전을 조건부로 올린 뒤 같은 읽고-없으면-쓰기를 하는 대상의 낙관적 본문이다. invoke 는 버전을 건드리지 않으므로 밖이고, 공개가 아닌 메서드라 변형이 직접 부를 수 없어 같은 호출 순서를 그대로 옮긴 형제 구현이 OPTIMISTIC 을 수행한다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticAlertService.java",
+        "lines": [
+          37,
+          63
+        ],
+        "reason": "충돌 예외를 받아 상한과 예산까지 다시 부르는 재시도 루프다. 재시도 횟수와 충돌 셈과 대기 시간은 하네스가 전략마다 같은 방식으로 재는 몫이라 변형은 한 번의 시도만 대고 이 루프는 쓰지 않는다. invoke 도 재시도하지 않으므로 밖이다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+        "lines": [
+          22,
+          54
+        ],
+        "reason": "신청락을 잡고 같은 읽고-없으면-쓰기를 부르는 또 하나의 경로다. 이 경로가 신청락이 AlertService.subscribe 를 가린다는 사실의 근거이지만, 락을 품고 있어 invoke 경로에 넣지 않는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java",
+        "lines": [
+          21,
+          26
+        ],
+        "reason": "같은 두 락을 반대 순서로 잡는 갱신 경로다. 벤치마크는 한 경로의 임계 구역만 되풀이 호출하므로 반대 순서를 함께 돌리는 이 경로는 측정 대상 밖이다."
+      }
+    ],
+    "instances_assumed": 1,
+    "variant_sources": {
+      "PESSIMISTIC": {
+        "origin": "target",
+        "calls": "PessimisticAlertService.subscribe"
+      },
+      "OPTIMISTIC": {
+        "origin": "harness",
+        "calls": "VersionGuardedSubscribe.subscribe",
+        "same_work": "invoke 와 같은 findActive 와 save 를 부르고 사용자 행의 version 열만 조건부로 올리며, 대상의 한 번의 시도인 OptimisticSubscriptionAttempt.subscribe 는 공개 메서드가 아니어서 기본 프록시 설정에서 트랜잭션 경계가 적용되지 않으므로 같은 호출 순서를 공개 메서드로 다시 썼다."
+      }
+    }
+  },
+  "files": [
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/AlertDispatchBenchFixture.java",
+      "role": "fixture"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/VersionGuardedSubscribe.java",
+      "role": "variant_impl"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/AlertDispatchBenchTest.java",
+      "role": "test"
+    }
+  ],
+  "test_class": "AlertDispatchBenchTest"
+}

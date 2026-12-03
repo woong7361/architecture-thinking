@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "id": "cand-02",
+      "axes": {
+        "invariant_meaning": {
+          "box": 3,
+          "basis": "불변식은 '한 사용자의 한 코트·날짜·시간대 WATCHING 신청이 많아야 한 건'으로, 깨지면 같은 사용자에게 같은 조건의 알림 신청이 둘로 남는 업무 영향이 있어 운영자가 장애로 보고할 성질이다. 행 수가 N이라는 구현 세부가 아니다. evidence의 AlertService.java:16-18 `findActive(...).orElseGet(() -> repository.save(...))` 과 AlertRepository.java:19-21 의 네 열 + status 조건이 '있으면 재사용, 없으면 생성' 으로 그 규칙을 적은 좌표이므로 3칸 조건을 채운다. 4칸에서 멈춘 이유는 예외 좌표다. 규칙이 허용하는 예외인 '같은 키라도 WATCHING 이 아닌 행은 공존 가능' 은 invariant_check 의 `status = 'WATCHING'` 필터에 반영돼 있으나, 그 예외를 적은 좌표가 evidence에 없다. AlertRepository.java:19-21 인용은 `and a.status = :status` 까지만 보여주고 WATCHING 바인딩(AlertRepository.java:28)이나 ENDED 행이 새 신청을 막지 않음을 적은 AlertSubscriptionTest.java:126-133 은 evidence 목록에 들어 있지 않다."
+        },
+        "boundary": {
+          "box": 3,
+          "basis": "ACCESS_SITES_JSON 의 일곱 좌표를 하나씩 대조했다. AlertService.java:14 는 invoke 가 부르는 alertService.subscribe 자체, PessimisticAlertService.java:14 와 OptimisticSubscriptionAttempt.java:15 는 variant() 가 가리키는 pessimistic::subscribe / optimisticAttempt::subscribe 경로, AlertRepository.java:34 는 lockUserForUpdate 로 PessimisticAlertService.java:16 에서, :38 은 currentUserVersion 으로 OptimisticSubscriptionAttempt.java:17 에서, :57 은 persist 로 세 경로의 save 에서 각각 실행되므로 여섯 좌표는 invoke 경로 안에 있다. 남은 좌표 OptimisticAlertService.java:37-63 은 어느 쪽도 아니다. 픽스처는 `VariantSpec.retrying(optimisticAttempt::subscribe, OptimisticConflictException.class, optimistic.policy().maxAttempts())` 로 하네스가 재시도를 돌리고 OptimisticAlertService.subscribe 본문은 실행하지 않는다. maxAttempts 만 읽고 policy().budget() 과 waitBefore 가 걸린 37-63 의 대기·예산 처리는 지나간다. 이 좌표는 SPEC_JSON.out_of_scope 의 두 항목(DistributedAlertService 22-54, AlertDispatchService 15-21)에도 없고 variant_sources 는 호출 대상만 적을 뿐 제외 이유를 적지 않는다. 설명되지 않은 지점 1개."
+        },
+        "key_scope": {
+          "box": 4,
+          "basis": "명세의 lock_key 는 user_id, court_id, play_date, time_slot 이고 불변식의 식별 열도 같은 네 열이므로 1칸(식별 열 누락)과 2칸(적히지 않은 넓음)에 걸리지 않는다. 픽스처 코드도 같다. key(request) 가 `request.userId() + \"/\" + request.courtId() + \"/\" + request.playDate() + \"/\" + request.timeSlot()` 로 네 열을 그대로 이어 붙여 키 범위와 불변식 범위가 일치한다. 4칸 조건으로 명세의 key_index_changes 가 \"user_id\" 이고, request(keyIndex, seq) 는 `FIRST_USER_ID + keyIndex` 만 바꾸고 COURT_ID=31, PLAY_DATE=2026-12-12, TIME_SLOT=\"07:00-08:00\" 은 상수로 고정하므로 keyIndex 가 바꾸는 열이 키의 식별 열 가운데 user_id 하나이고 코드에서 확인된다. 같은 keyIndex 는 같은 키이자 같은 불변식 묶음, 다른 keyIndex 는 양쪽 모두 갈린다. seq 가 요청을 바꾸지 않는 것도 request 본문에서 확인된다."
+        }
+      },
+      "unreadable": []
+    }
+  ]
+}

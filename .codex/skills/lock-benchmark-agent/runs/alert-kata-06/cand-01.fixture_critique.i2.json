@@ -1,0 +1,20 @@
+{
+  "missed_sites": [
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+      "lines": [
+        17,
+        23
+      ],
+      "why_same_resource": "이 메서드는 findActive 로 한 사용자·코트·날짜·시간대의 활성 WATCHING 행을 조회하고 없으면 save 로 같은 네 열의 행을 삽입하므로 자원이 가리키는 바로 그 행 집합을 읽고-없으면-쓰기로 건드리며, 픽스처의 invoke 는 AlertService.subscribe 만 불러 이 경로를 지나지 않는다."
+    },
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/OptimisticAlertService.java",
+      "lines": [
+        37,
+        63
+      ],
+      "why_same_resource": "이 공개 메서드는 재시도 루프 안에서 attempt.subscribe 를 되풀이 호출해 같은 네 열로 지목되는 활성 WATCHING 행 집합에 대한 읽고-없으면-쓰기를 여러 번 수행하고, 조회로 행이 없다고 본 시도마다 삽입이 결정되는 자리다."
+    }
+  ]
+}

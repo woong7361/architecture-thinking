@@ -1,0 +1,24 @@
+```json
+{
+  "items": [
+    {
+      "id": "cand-01",
+      "axes": {
+        "invariant_meaning": {
+          "box": 3,
+          "basis": "운영자 입장에서 한 사용자가 같은 코트·날짜·시간대에 WATCHING 행을 둘 가지면 같은 사람에게 알림이 중복 발송되므로 장애로 보고할 상태다. 행 수가 N이라는 구현 세부가 아니라 신청 중복 금지라는 업무 규칙이다. 범위도 일치한다. AlertRepository.java:18-21 의 findActive 조건이 user_id·court_id·play_date·time_slot 과 status 로 활성 신청 하나를 지목하고, AlertService.java:16-18 의 findActive 후 없으면 save 가 그 범위에서 하나만 두겠다는 약속을 적고 있으며 두 좌표 모두 evidence 에 있다. 4칸은 멈춘다. 규칙의 예외인 종료된 신청은 새 신청을 막지 않는다는 조항이 invariant 문장과 check SQL 의 status='WATCHING' 필터로 조건에는 반영돼 있으나, 그 예외를 적은 좌표는 AlertDispatchBenchTest 가 아닌 AlertSubscriptionTest.java:126-133 endedSubscriptionDoesNotPreventANewSubscription 이고 이 좌표가 evidence 목록에 없다."
+        },
+        "boundary": {
+          "box": 3,
+          "basis": "좌표 여덟 개 가운데 하나가 어느 쪽에도 없다. 재는 경로 안: AlertService.java:14 와 AlertRepository.java:57 은 invoke 의 alertService.subscribe 가 직접 지나고, AlertRepository.java:34 는 variant(PESSIMISTIC) 의 pessimistic::subscribe 가 부르는 lockUserForUpdate, AlertRepository.java:38 은 variant(OPTIMISTIC) 의 versionGuarded::subscribe 가 부르는 currentUserVersion, PessimisticAlertService.java:14 는 그 비관 경로의 트랜잭션 경계다. 대체가 적힌 것: OptimisticSubscriptionAttempt.java:15 와 17-23 은 variant_sources.OPTIMISTIC.same_work 가 '공개 메서드가 아니어서 기본 프록시 설정에서 트랜잭션 경계가 적용되지 않으므로 같은 호출 순서를 공개 메서드로 다시 썼다'고 좌표를 지목해 이유를 댄다. 남는 것: OptimisticAlertService.java:37-63 의 재시도 루프는 invoke 도 두 variant 도 지나지 않고 out_of_scope 세 항목(AlertDispatchService 15-21, DistributedAlertService 22-54, AvailabilityRefreshService 21-26)에도 없다. 명세 본문에 OptimisticAlertService 라는 이름 자체가 없고, 픽스처 주석은 OPTIMISTIC_MAX_ATTEMPTS 가 그 기본값을 따른다고만 적어 그 좌표가 재는 경로인지 하네스의 retrying 이 대신한 것인지 budget 이 빠진 것인지가 적혀 있지 않다."
+        },
+        "key_scope": {
+          "box": 4,
+          "basis": "키가 불변식의 식별 열을 전부 포함하고 더 넓지도 않다. key(request) 는 request.userId()+\"|\"+courtId()+\"|\"+playDate()+\"|\"+timeSlot() 이고, check 의 GROUP BY user_id, court_id, play_date, time_slot 과 열 집합이 같으며 명세의 lock_key 가 든 넷과도 같다. 그래서 키가 같지 않은 두 요청이 같은 묶음에 들어갈 수 없고 직렬화되는 무관 요청도 생기지 않는다. 4칸도 선다. 명세의 key_index_changes 가 '코트와 날짜와 시간대는 고정하고 사용자만 keyIndex 로 바꾼다'고 적고, request(keyIndex, seq) 가 new SubscribeCommand(FIRST_USER_ID + keyIndex, COURT_ID, PLAY_DATE, TIME_SLOT) 로 COURT_ID=7, PLAY_DATE=2026-11-21, TIME_SLOT=\"19:00\" 을 상수로 묶어 두므로 키를 가르는 열은 코드에서도 user_id 하나다. seq 가 요청을 바꾸지 않는 것도 같은 키의 재요청이라는 성격과 어긋나지 않는다."
+        }
+      },
+      "unreadable": []
+    }
+  ]
+}
+```

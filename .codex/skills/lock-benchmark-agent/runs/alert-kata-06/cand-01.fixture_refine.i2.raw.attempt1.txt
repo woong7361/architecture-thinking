@@ -1,0 +1,92 @@
+No other call in the file throws a checked exception, so that was the only break. The spec coordinates drew no violations, so they stay as written.
+
+```json
+{
+  "spec": {
+    "candidate_id": "cand-01",
+    "target": {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+      "method": "AlertDispatchService.dispatch",
+      "lines": [15, 21]
+    },
+    "resource": "한 사용자·코트·날짜·시간대의 활성 신청 행 집합. 발송 구간이 신청락 lock:alert:court{courtId}:{playDate}:{timeSlot} 로 가리는 자료이고, 그 구간 안에서 수행되는 읽고-없으면-쓰기가 이 집합을 건드린다.",
+    "lock_key": "user_id, court_id, play_date, time_slot. alert_subscriptions 에서 활성 신청 하나를 지목하는 열 전부이고, 픽스처가 대상의 AlertLockKey 와 무관하게 이 넷을 이어 만든다.",
+    "invariant": "한 사용자가 같은 코트·같은 날짜·같은 시간대에 대해 가질 수 있는 활성 상태 WATCHING 신청은 최대 하나다.",
+    "invariant_check": "alert_subscriptions 에서 status 가 WATCHING 인 행을 user_id, court_id, play_date, time_slot 으로 묶어 묶음마다 하나를 넘은 행 수를 더한다. SELECT COALESCE(SUM(copies - 1), 0) FROM (SELECT COUNT(*) AS copies ... GROUP BY ... HAVING COUNT(*) > 1) 의 값이 위반 건수이고 0 이면 지켜진 것이다.",
+    "key_index_changes": "user_id. 코트와 날짜와 시간대는 후보가 가리킨 한 구간에 고정하고 사용자만 keyIndex 로 바꾼다. 대상의 두 기존 전략이 모두 kata_users 행을 사용자별로 잠그므로 이 열이 바뀌면 자원도 전략의 잠금 단위도 함께 달라진다.",
+    "evidence": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+        "lines": [16, 18],
+        "quote": "        LockRequest alert = LockRequest.alert(subscription);\n        LockRequest availability =\n                LockRequest.availability(subscription.courtId(), subscription.playDate());"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [16, 18],
+        "quote": "        return repository.findActive(command)\n                .orElseGet(() -> repository.save(new AlertSubscription(command)))\n                .id();"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [18, 21],
+        "quote": "                select a from AlertSubscription a\n                where a.userId = :userId and a.courtId = :courtId\n                  and a.playDate = :playDate and a.timeSlot = :timeSlot\n                  and a.status = :status"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+        "lines": [16, 16],
+        "quote": "        repository.lockUserForUpdate(command.userId());"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+        "lines": [17, 19],
+        "quote": "        long version = repository.currentUserVersion(command.userId());\n        if (!repository.advanceUserVersion(command.userId(), version)) {\n            throw new OptimisticConflictException(command.userId());"
+      }
+    ],
+    "out_of_scope": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+        "lines": [15, 21],
+        "reason": "구간이 보유하는 두 Redis 락 자체는 invoke 가 잡지 않는다. 그 락을 그대로 두면 전략이 없을 때도 불변식이 지켜져 다섯 전략이 모두 같은 보호를 받고, 락이 없는 PESSIMISTIC 과 OPTIMISTIC 은 Redis 왕복이 얹히지 않아 서로 다른 작업을 한 시간을 비교하게 된다. 그래서 픽스처는 구간이 가리는 업무만 대고 락은 전략이 댄다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+        "lines": [22, 54],
+        "reason": "신청락을 잡고 같은 읽고-없으면-쓰기를 부르는 또 하나의 경로다. 이 경로가 신청락이 AlertService.subscribe 를 가린다는 사실의 근거이지만, 락을 품고 있어 invoke 경로에 넣지 않는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java",
+        "lines": [21, 26],
+        "reason": "같은 두 락을 반대 순서로 잡는 갱신 경로다. 벤치마크는 한 경로의 임계 구역만 되풀이 호출하므로 반대 순서를 함께 돌리는 이 경로는 측정 대상 밖이다."
+      }
+    ],
+    "instances_assumed": 1,
+    "variant_sources": {
+      "PESSIMISTIC": {
+        "origin": "target",
+        "calls": "PessimisticAlertService.subscribe"
+      },
+      "OPTIMISTIC": {
+        "origin": "harness",
+        "calls": "VersionGuardedSubscribe.subscribe",
+        "same_work": "invoke 와 같은 findActive 와 save 를 부르고 사용자 행의 version 열만 조건부로 올리며, 대상의 한 번의 시도인 OptimisticSubscriptionAttempt.subscribe 는 공개 메서드가 아니어서 기본 프록시 설정에서 트랜잭션 경계가 적용되지 않으므로 같은 호출 순서를 공개 메서드로 다시 썼다."
+      }
+    }
+  },
+  "files": [
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/AlertDispatchBenchFixture.java",
+      "role": "fixture"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/VersionGuardedSubscribe.java",
+      "role": "variant_impl"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/AlertDispatchBenchTest.java",
+      "role": "test"
+    }
+  ],
+  "test_class": "AlertDispatchBenchTest"
+}
+```
+
+I could not run `mvn test-compile` to confirm — no shell tool is available in this session.

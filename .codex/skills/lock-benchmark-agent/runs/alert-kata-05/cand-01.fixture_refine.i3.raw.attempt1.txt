@@ -1,0 +1,106 @@
+`target/` contains only maven output (`classes/`, `test-classes/`, `maven-status/`) — no sources. Removing it is the whole fix for all 60 `write_scope` violations, and it needs a filesystem delete or `mvn clean`.
+
+**That delete was blocked.** This session has no approval surface, so the shell call to remove the directory was denied automatically and nothing was performed. My only write tools are Write and Edit, which cannot delete a path, so I cannot close the `write_scope` violations myself. `target/` is untracked build residue (`?? target/` in the baseline status) left by the earlier compile check; `mvn clean` or deleting the directory in the workspace closes every one of the 60 entries, and no source change is involved.
+
+What I did verify, since the compile gate never ran behind the scope failure:
+
+- All four files in `FILES_JSON` are under `src/test/`; none of them needs moving.
+- Every spec coordinate and quote still matches the file: `AlertDispatchService.java:20`, `LockPathSteps.java:11`, `AlertService.java:17`, `AlertSubscriptionTest.java:106`, `schema.sql:14`, and the three `out_of_scope` ranges (`OrderedLockFacade.java:76-89`, `AvailabilityRefreshService.java:16-27`, `OptimisticAlertService.java:37-63`).
+- The three `subscribe` methods `DispatchSpan` dispatches to all return `long`, so the `ToLongFunction` seam holds; `RedisSpinLock`'s constructor, `ReleaseMode.TOKEN_CHECKED`, and `LockedOutcome.Status.COMPLETED` all exist as used; the proxy only has to answer `set`, `eval`, and `get`, which it does with types Lettuce's signatures accept.
+- `alert_subscriptions` carries only `INDEX idx_active_lookup`, not a unique key, so duplicate `WATCHING` rows are physically reachable and `check()` can observe the break.
+
+The stale `target/test-classes` holds an `AlertDispatchBenchmarkFixture$1.class` that the current fixture has no counterpart for, so that build output predates the current sources and tells nothing about whether they compile — worth knowing when the directory is cleaned and the gate re-runs.
+
+```json
+{
+  "spec": {
+    "candidate_id": "cand-01",
+    "target": {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+      "method": "dispatch",
+      "lines": [15, 21]
+    },
+    "resource": "AlertDispatchService.dispatch 가 신청락과 빈자리락을 함께 쥔 구간에서 다루는 alert_subscriptions 의 WATCHING 행. 그 구간의 작업 자리인 LockPathSteps.afterBothLocked 에 저장소의 신청 조회와 저장이 들어간다. 구간의 Redis 획득은 전략이 들어갈 자리이므로 픽스처가 즉시 허가하는 명령 집합을 넣고 배타성은 전략 어댑터가 맡는다.",
+    "lock_key": "user_id, court_id, play_date, time_slot",
+    "invariant": "같은 사용자가 같은 코트와 같은 날짜와 같은 시간대에 가진 WATCHING 신청은 최대 하나다.",
+    "invariant_check": "회차 끝에 alert_subscriptions 의 WATCHING 행을 user_id, court_id, play_date, time_slot 으로 묶어 둘 이상인 묶음을 세고 그 수를 위반 건수로 돌려준다. 남은 행 수도 detail 에 적는다.",
+    "key_index_changes": "user_id",
+    "evidence": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+        "lines": [20, 20],
+        "quote": "return facade.inOrder(List.of(alert, availability), session -> steps.afterBothLocked());"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/LockPathSteps.java",
+        "lines": [11, 11],
+        "quote": "default void afterBothLocked() throws InterruptedException {"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [17, 17],
+        "quote": ".orElseGet(() -> repository.save(new AlertSubscription(command)))"
+      },
+      {
+        "path": "src/test/java/com/thinking/tennis/kata/AlertSubscriptionTest.java",
+        "lines": [106, 106],
+        "quote": "assertEquals(1, activeCount(SAME_REQUEST));"
+      },
+      {
+        "path": "src/test/resources/schema.sql",
+        "lines": [14, 14],
+        "quote": "CONSTRAINT fk_alert_user FOREIGN KEY (user_id) REFERENCES kata_users(id),"
+      }
+    ],
+    "out_of_scope": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OrderedLockFacade.java",
+        "lines": [76, 89],
+        "reason": "창구의 Redis 획득은 비교 대상 전략이 들어갈 자리다. 픽스처는 즉시 허가하는 명령 집합을 넣어 배타성을 전략 어댑터에 맡기므로 이 획득의 배타성 자체는 측정 대상이 아니다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java",
+        "lines": [16, 27],
+        "reason": "같은 두 키를 쥐지만 빈자리락을 먼저 잡고 신청락을 작업 도중에 올리는 반대 경로다. invoke 가 부르지 않으므로 두 경로가 엮이는 자리는 이 격자에서 관찰되지 않는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticAlertService.java",
+        "lines": [37, 63],
+        "reason": "재시도 루프와 충돌 셈을 하네스가 대신하므로 변형은 한 번의 시도만 부른다. 대상의 이 루프는 호출되지 않고 상한 5만 가져온다."
+      }
+    ],
+    "instances_assumed": 1,
+    "variant_sources": {
+      "PESSIMISTIC": {
+        "origin": "harness",
+        "calls": "DispatchSpan.withRowLock",
+        "same_work": "invoke 와 같은 AlertDispatchService.dispatch 구간을 지나 같은 findActive 와 같은 save 를 부르고, 그 앞에서 kata_users 행을 FOR UPDATE 로 잡는 것만 다르다."
+      },
+      "OPTIMISTIC": {
+        "origin": "harness",
+        "calls": "DispatchSpan.withVersionCheck",
+        "same_work": "invoke 와 같은 AlertDispatchService.dispatch 구간을 지나 같은 findActive 와 같은 save 를 부르고, 그 앞에서 kata_users 의 version 을 조건부로 올리는 것만 다르다."
+      }
+    }
+  },
+  "files": [
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/AlertDispatchBenchmarkFixture.java",
+      "role": "fixture"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/DispatchSpan.java",
+      "role": "variant_impl"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/GrantingRedisCommands.java",
+      "role": "support"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/AlertDispatchBenchmarkTest.java",
+      "role": "test"
+    }
+  ],
+  "test_class": "AlertDispatchBenchmarkTest"
+}
+```

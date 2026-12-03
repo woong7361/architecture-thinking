@@ -1,0 +1,17 @@
+```json
+{
+  "missed_sites": []
+}
+```
+
+**조사 범위와 근거** — `src/main` 전체에서 `alert_subscriptions` 행에 닿는 자리는 다음뿐이고, 모두 픽스처의 호출 경로 안이거나 `out_of_scope`에 이미 적혀 있다.
+
+| 자리 | 처리 |
+|---|---|
+| `AlertService.java:16-18` | `invoke` |
+| `AlertRepository.findActive` (`:16-31`), `save` (`:56-59`) | `invoke`의 피호출 |
+| `PessimisticAlertService.java:15-19` | `variant(PESSIMISTIC)` 경로, `out_of_scope`에 경계(`:14`) 기재 |
+| `OptimisticSubscriptionAttempt.java:21-23` | `variant(OPTIMISTIC)` 경로, `out_of_scope`에 경계(`:15`) 기재 |
+| `OptimisticAlertService.java:37-63` / `DistributedAlertService.java:22-54` | `out_of_scope` |
+
+`AlertRepository` 외에 영속성 접근점이 없음을 확인했다. `EntityManager`·`JdbcTemplate`·네이티브 쿼리 사용처를 `src/main` 전역에서 훑은 결과 `kata_users`를 다루는 세 메서드(`lockUserForUpdate`, `currentUserVersion`, `advanceUserVersion`)와 위 두 신청 행 접근뿐이고, 앞의 셋은 불변식이 걸린 테이블이 아니다. `AlertDispatchService`·`AvailabilityRefreshService`·`OrderedLockFacade`·`LockPaths`는 락 키와 기록만 다루고 신청 행을 읽거나 쓰지 않는다.

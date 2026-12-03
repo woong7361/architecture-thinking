@@ -1,0 +1,13 @@
+```json
+{
+  "missed_sites": [
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java",
+      "lines": [16, 27],
+      "why_same_resource": "임계 구역 안에서 같은 court_id, play_date, time_slot 으로 ALERT 종류의 LockRequest 를 만들어 escalate 하므로, WATCHING 신청 행을 가리는 바로 그 신청락 키를 같은 시점에 쥔다."
+    }
+  ]
+}
+```
+
+Reported one site. The only `src/main` code that actually reads or writes `alert_subscriptions` rows is `AlertRepository.findActive`/`save` and the three callers (`AlertService`, `PessimisticAlertService`, `OptimisticSubscriptionAttempt`), all of which the fixture routes through `invoke` or `variant`, plus the two wrappers already in `out_of_scope`. The remaining candidate is the refresh path: it never touches the rows itself, but it takes the alert lock on the same court/date/slot key inside its critical section, and it is the symmetric counterpart of the dispatch path that `out_of_scope` names explicitly.

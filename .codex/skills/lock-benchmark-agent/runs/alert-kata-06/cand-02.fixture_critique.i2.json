@@ -1,0 +1,12 @@
+{
+  "missed_sites": [
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java",
+      "lines": [
+        16,
+        27
+      ],
+      "why_same_resource": "임계 구역 안에서 같은 court_id, play_date, time_slot 으로 ALERT 종류의 LockRequest 를 만들어 escalate 하므로, WATCHING 신청 행을 가리는 바로 그 신청락 키를 같은 시점에 쥔다."
+    }
+  ]
+}

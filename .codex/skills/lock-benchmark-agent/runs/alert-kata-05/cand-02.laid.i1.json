@@ -1,0 +1,6 @@
+{
+  "paths": [
+    "src/test/java/com/thinking/tennis/kata/SubscriptionDuplicateBenchTest.java",
+    "src/test/java/com/thinking/tennis/kata/SubscriptionDuplicateFixture.java"
+  ]
+}

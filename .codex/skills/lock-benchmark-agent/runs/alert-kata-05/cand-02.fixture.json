@@ -1,0 +1,942 @@
+{
+  "candidate_id": "cand-02",
+  "status": "FIXTURE_FAILED",
+  "iteration": 3,
+  "spec": {
+    "candidate_id": "cand-02",
+    "target": {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+      "method": "subscribe",
+      "lines": [
+        14,
+        19
+      ]
+    },
+    "resource": "alert_subscriptions 테이블에서 user_id·court_id·play_date·time_slot 이 같고 status 가 'WATCHING' 인 행",
+    "lock_key": "user_id, court_id, play_date, time_slot",
+    "invariant": "같은 사용자가 같은 코트·날짜·시간대로 신청하면 감시 중인 신청 행은 많아도 하나다.",
+    "invariant_check": "status='WATCHING' 인 행을 user_id, court_id, play_date, time_slot 으로 묶어 COUNT(*) > 1 인 묶음을 뽑고, 각 묶음의 초과 행 수를 더해 위반 건수로 돌려준다.",
+    "key_index_changes": "user_id",
+    "evidence": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [
+          14,
+          14
+        ],
+        "quote": "@Transactional"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [
+          16,
+          16
+        ],
+        "quote": "return repository.findActive(command)"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [
+          17,
+          17
+        ],
+        "quote": ".orElseGet(() -> repository.save(new AlertSubscription(command)))"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          57,
+          57
+        ],
+        "quote": "entityManager.persist(subscription);"
+      },
+      {
+        "path": "src/test/resources/schema.sql",
+        "lines": [
+          15,
+          15
+        ],
+        "quote": "INDEX idx_active_lookup (user_id, court_id, play_date, time_slot, status)"
+      }
+    ],
+    "out_of_scope": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticAlertService.java",
+        "lines": [
+          37,
+          63
+        ],
+        "reason": "같은 신청 행에 닿지만 invoke 가 부르지 않는다. 이 줄들은 OptimisticSubscriptionAttempt.subscribe 를 충돌 예외마다 다시 부르는 재시도 루프이고, 픽스처는 이 루프 대신 하네스의 재시도로 같은 시도 메서드를 부른다. 그래서 신청 행을 읽고 쓰는 일은 이 줄들이 아니라 그 시도 메서드에서 일어난다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+        "lines": [
+          14,
+          14
+        ],
+        "reason": "invoke 가 부르지 않는 별도 입구의 트랜잭션 경계다. 같은 조회와 저장을 사용자 행 잠금 뒤에서 하므로 같은 신청 행에 닿지만, 픽스처는 이 입구를 invoke 가 아니라 PESSIMISTIC 변형으로만 들어간다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          34,
+          34
+        ],
+        "reason": "invoke 가 부르지 않는다. PESSIMISTIC 변형이 부르는 PessimisticAlertService.subscribe 만 거쳐 닿고, 이 줄이 잠그는 것은 신청 행이 아니라 kata_users 의 사용자 행이어서 불변식의 식별 열 가운데 user_id 하나만 가른다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          38,
+          38
+        ],
+        "reason": "invoke 가 부르지 않는다. OPTIMISTIC 변형이 부르는 OptimisticSubscriptionAttempt.subscribe 만 거쳐 닿고, 이 줄이 읽는 것은 신청 행이 아니라 kata_users 의 version 열이다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+        "lines": [
+          22,
+          54
+        ],
+        "reason": "같은 조회와 저장을 Redis 락으로 감싸 같은 신청 행을 쓰지만 invoke 가 부르지 않는 별도 입구다. 그 락 키는 AlertLockKey 로 만들어 user_id 를 담지 않아 불변식의 식별 열보다 좁다."
+      }
+    ],
+    "instances_assumed": 1,
+    "variant_sources": {
+      "PESSIMISTIC": {
+        "origin": "target",
+        "calls": "PessimisticAlertService.subscribe"
+      },
+      "OPTIMISTIC": {
+        "origin": "target",
+        "calls": "OptimisticSubscriptionAttempt.subscribe"
+      }
+    }
+  },
+  "files": [
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/SubscriptionDuplicateFixture.java",
+      "role": "fixture"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/SubscriptionDuplicateBenchTest.java",
+      "role": "test"
+    }
+  ],
+  "test_class": "SubscriptionDuplicateBenchTest",
+  "violations": [
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/AlertDispatchService.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/AlertLockKey.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/AlertRepository.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/AlertService.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/AlertSubscription.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/AvailabilityLockKey.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/AvailabilityRefreshService.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/DistributedAlertService.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/EscalateResult.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/KataApplication.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/KataUser.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/LockKind.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/LockOrder.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/LockPathOutcome$Status.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/LockPathOutcome.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/LockPathSteps$1.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/LockPathSteps.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/LockPaths.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/LockRequest.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/LockSession.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/LockStep.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/LockToken.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/LockedOutcome$Status.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/LockedOutcome.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/LockedSectionHook$1.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/LockedSectionHook.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/LockedWork.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/OptimisticAlertService.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/OptimisticConflictException.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/OrderedLockFacade$Acquisition.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/OrderedLockFacade.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/PessimisticAlertService.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/RedisSpinLock.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/ReleaseMode.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/ReleaseResult.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/RetryAttemptHook$1.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/RetryAttemptHook.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/RetryBackoff$1.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/RetryBackoff$2.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/RetryBackoff$3.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/RetryBackoff$4.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/RetryBackoff$5.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/RetryBackoff$6.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/RetryBackoff.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/RetryMetrics.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/RetryPolicy.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/SubscribeCommand.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/SubscribeOutcome$Status.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/classes/com/thinking/tennis/kata/SubscribeOutcome.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/createdFiles.lst",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/inputFiles.lst",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/surefire-reports/TEST-com.thinking.tennis.kata.SubscriptionDuplicateBenchTest.xml",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/surefire-reports/com.thinking.tennis.kata.SubscriptionDuplicateBenchTest.txt",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/application.properties",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/AlertSubscriptionTest$RequestResult.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/AlertSubscriptionTest$Scenario.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/AlertSubscriptionTest.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/AlertWorkDurationTest.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/CrossResourceDeadlockTest$1.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/CrossResourceDeadlockTest.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/FairQueueResourceComparisonTest$1.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/FairQueueResourceComparisonTest$ParticipantResult.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/FairQueueResourceComparisonTest$RoundResult.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/FairQueueResourceComparisonTest$RoundState.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/FairQueueResourceComparisonTest$Strategy.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/FairQueueResourceComparisonTest.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/LockComparisonTest$LockStrategy.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/LockComparisonTest$RequestResult.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/LockComparisonTest.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/QueueWaitComparisonTest$BenchmarkRound.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/QueueWaitComparisonTest$ConditionPubSub.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/QueueWaitComparisonTest$ParticipantResult.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/QueueWaitComparisonTest$WaitStrategy.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/QueueWaitComparisonTest.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/RedisPubSubQueueWaitComparisonTest$1.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/RedisPubSubQueueWaitComparisonTest$ParticipantResult.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/RedisPubSubQueueWaitComparisonTest$RedisRound.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/RedisPubSubQueueWaitComparisonTest.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/RedisSpinLockTest.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/RetryJitterComparisonTest$1.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/RetryJitterComparisonTest$RequestTiming.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/RetryJitterComparisonTest$RoundShape.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/RetryJitterComparisonTest$Scale.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/RetryJitterComparisonTest.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/RetryWaitCurveTest$1.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/RetryWaitCurveTest$Setting.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/RetryWaitCurveTest.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/SubscriptionDuplicateBenchTest.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/SubscriptionDuplicateFixture.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/TtlFirstCallTest.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/TtlOverrunTest$1.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/TtlOverrunTest.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/TtlUnderrunTest$1.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/TtlUnderrunTest$Observation.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/TtlUnderrunTest$SectionTracker.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/TtlUnderrunTest.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/com/thinking/tennis/kata/ZombieLockHolder.class",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    },
+    {
+      "rule": "write_scope",
+      "point": "cand-02",
+      "where": "target/test-classes/schema.sql",
+      "detail": "쓰기 범위 ('src/test/',) 밖에 얹혔다",
+      "verdict": "violation"
+    }
+  ],
+  "weak": [],
+  "reverted": [
+    "src/test/java/com/thinking/tennis/kata/SubscriptionDuplicateBenchTest.java",
+    "src/test/java/com/thinking/tennis/kata/SubscriptionDuplicateFixture.java",
+    "target/classes/com/thinking/tennis/kata/AlertDispatchService.class",
+    "target/classes/com/thinking/tennis/kata/AlertLockKey.class",
+    "target/classes/com/thinking/tennis/kata/AlertRepository.class",
+    "target/classes/com/thinking/tennis/kata/AlertService.class",
+    "target/classes/com/thinking/tennis/kata/AlertSubscription.class",
+    "target/classes/com/thinking/tennis/kata/AvailabilityLockKey.class",
+    "target/classes/com/thinking/tennis/kata/AvailabilityRefreshService.class",
+    "target/classes/com/thinking/tennis/kata/DistributedAlertService.class",
+    "target/classes/com/thinking/tennis/kata/EscalateResult.class",
+    "target/classes/com/thinking/tennis/kata/KataApplication.class",
+    "target/classes/com/thinking/tennis/kata/KataUser.class",
+    "target/classes/com/thinking/tennis/kata/LockKind.class",
+    "target/classes/com/thinking/tennis/kata/LockOrder.class",
+    "target/classes/com/thinking/tennis/kata/LockPathOutcome$Status.class",
+    "target/classes/com/thinking/tennis/kata/LockPathOutcome.class",
+    "target/classes/com/thinking/tennis/kata/LockPathSteps$1.class",
+    "target/classes/com/thinking/tennis/kata/LockPathSteps.class",
+    "target/classes/com/thinking/tennis/kata/LockPaths.class",
+    "target/classes/com/thinking/tennis/kata/LockRequest.class",
+    "target/classes/com/thinking/tennis/kata/LockSession.class",
+    "target/classes/com/thinking/tennis/kata/LockStep.class",
+    "target/classes/com/thinking/tennis/kata/LockToken.class",
+    "target/classes/com/thinking/tennis/kata/LockedOutcome$Status.class",
+    "target/classes/com/thinking/tennis/kata/LockedOutcome.class",
+    "target/classes/com/thinking/tennis/kata/LockedSectionHook$1.class",
+    "target/classes/com/thinking/tennis/kata/LockedSectionHook.class",
+    "target/classes/com/thinking/tennis/kata/LockedWork.class",
+    "target/classes/com/thinking/tennis/kata/OptimisticAlertService.class",
+    "target/classes/com/thinking/tennis/kata/OptimisticConflictException.class",
+    "target/classes/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.class",
+    "target/classes/com/thinking/tennis/kata/OrderedLockFacade$Acquisition.class",
+    "target/classes/com/thinking/tennis/kata/OrderedLockFacade.class",
+    "target/classes/com/thinking/tennis/kata/PessimisticAlertService.class",
+    "target/classes/com/thinking/tennis/kata/RedisSpinLock.class",
+    "target/classes/com/thinking/tennis/kata/ReleaseMode.class",
+    "target/classes/com/thinking/tennis/kata/ReleaseResult.class",
+    "target/classes/com/thinking/tennis/kata/RetryAttemptHook$1.class",
+    "target/classes/com/thinking/tennis/kata/RetryAttemptHook.class",
+    "target/classes/com/thinking/tennis/kata/RetryBackoff$1.class",
+    "target/classes/com/thinking/tennis/kata/RetryBackoff$2.class",
+    "target/classes/com/thinking/tennis/kata/RetryBackoff$3.class",
+    "target/classes/com/thinking/tennis/kata/RetryBackoff$4.class",
+    "target/classes/com/thinking/tennis/kata/RetryBackoff$5.class",
+    "target/classes/com/thinking/tennis/kata/RetryBackoff$6.class",
+    "target/classes/com/thinking/tennis/kata/RetryBackoff.class",
+    "target/classes/com/thinking/tennis/kata/RetryMetrics.class",
+    "target/classes/com/thinking/tennis/kata/RetryPolicy.class",
+    "target/classes/com/thinking/tennis/kata/SubscribeCommand.class",
+    "target/classes/com/thinking/tennis/kata/SubscribeOutcome$Status.class",
+    "target/classes/com/thinking/tennis/kata/SubscribeOutcome.class",
+    "target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst",
+    "target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst",
+    "target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/createdFiles.lst",
+    "target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/inputFiles.lst",
+    "target/surefire-reports/TEST-com.thinking.tennis.kata.SubscriptionDuplicateBenchTest.xml",
+    "target/surefire-reports/com.thinking.tennis.kata.SubscriptionDuplicateBenchTest.txt",
+    "target/test-classes/application.properties",
+    "target/test-classes/com/thinking/tennis/kata/AlertSubscriptionTest$RequestResult.class",
+    "target/test-classes/com/thinking/tennis/kata/AlertSubscriptionTest$Scenario.class",
+    "target/test-classes/com/thinking/tennis/kata/AlertSubscriptionTest.class",
+    "target/test-classes/com/thinking/tennis/kata/AlertWorkDurationTest.class",
+    "target/test-classes/com/thinking/tennis/kata/CrossResourceDeadlockTest$1.class",
+    "target/test-classes/com/thinking/tennis/kata/CrossResourceDeadlockTest.class",
+    "target/test-classes/com/thinking/tennis/kata/FairQueueResourceComparisonTest$1.class",
+    "target/test-classes/com/thinking/tennis/kata/FairQueueResourceComparisonTest$ParticipantResult.class",
+    "target/test-classes/com/thinking/tennis/kata/FairQueueResourceComparisonTest$RoundResult.class",
+    "target/test-classes/com/thinking/tennis/kata/FairQueueResourceComparisonTest$RoundState.class",
+    "target/test-classes/com/thinking/tennis/kata/FairQueueResourceComparisonTest$Strategy.class",
+    "target/test-classes/com/thinking/tennis/kata/FairQueueResourceComparisonTest.class",
+    "target/test-classes/com/thinking/tennis/kata/LockComparisonTest$LockStrategy.class",
+    "target/test-classes/com/thinking/tennis/kata/LockComparisonTest$RequestResult.class",
+    "target/test-classes/com/thinking/tennis/kata/LockComparisonTest.class",
+    "target/test-classes/com/thinking/tennis/kata/QueueWaitComparisonTest$BenchmarkRound.class",
+    "target/test-classes/com/thinking/tennis/kata/QueueWaitComparisonTest$ConditionPubSub.class",
+    "target/test-classes/com/thinking/tennis/kata/QueueWaitComparisonTest$ParticipantResult.class",
+    "target/test-classes/com/thinking/tennis/kata/QueueWaitComparisonTest$WaitStrategy.class",
+    "target/test-classes/com/thinking/tennis/kata/QueueWaitComparisonTest.class",
+    "target/test-classes/com/thinking/tennis/kata/RedisPubSubQueueWaitComparisonTest$1.class",
+    "target/test-classes/com/thinking/tennis/kata/RedisPubSubQueueWaitComparisonTest$ParticipantResult.class",
+    "target/test-classes/com/thinking/tennis/kata/RedisPubSubQueueWaitComparisonTest$RedisRound.class",
+    "target/test-classes/com/thinking/tennis/kata/RedisPubSubQueueWaitComparisonTest.class",
+    "target/test-classes/com/thinking/tennis/kata/RedisSpinLockTest.class",
+    "target/test-classes/com/thinking/tennis/kata/RetryJitterComparisonTest$1.class",
+    "target/test-classes/com/thinking/tennis/kata/RetryJitterComparisonTest$RequestTiming.class",
+    "target/test-classes/com/thinking/tennis/kata/RetryJitterComparisonTest$RoundShape.class",
+    "target/test-classes/com/thinking/tennis/kata/RetryJitterComparisonTest$Scale.class",
+    "target/test-classes/com/thinking/tennis/kata/RetryJitterComparisonTest.class",
+    "target/test-classes/com/thinking/tennis/kata/RetryWaitCurveTest$1.class",
+    "target/test-classes/com/thinking/tennis/kata/RetryWaitCurveTest$Setting.class",
+    "target/test-classes/com/thinking/tennis/kata/RetryWaitCurveTest.class",
+    "target/test-classes/com/thinking/tennis/kata/SubscriptionDuplicateBenchTest.class",
+    "target/test-classes/com/thinking/tennis/kata/SubscriptionDuplicateFixture.class",
+    "target/test-classes/com/thinking/tennis/kata/TtlFirstCallTest.class",
+    "target/test-classes/com/thinking/tennis/kata/TtlOverrunTest$1.class",
+    "target/test-classes/com/thinking/tennis/kata/TtlOverrunTest.class",
+    "target/test-classes/com/thinking/tennis/kata/TtlUnderrunTest$1.class",
+    "target/test-classes/com/thinking/tennis/kata/TtlUnderrunTest$Observation.class",
+    "target/test-classes/com/thinking/tennis/kata/TtlUnderrunTest$SectionTracker.class",
+    "target/test-classes/com/thinking/tennis/kata/TtlUnderrunTest.class",
+    "target/test-classes/com/thinking/tennis/kata/ZombieLockHolder.class",
+    "target/test-classes/schema.sql"
+  ]
+}

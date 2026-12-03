@@ -1,0 +1,6 @@
+{
+  "paths": [
+    "src/test/java/com/thinking/tennis/kata/AlertSubscribeBenchFixture.java",
+    "src/test/java/com/thinking/tennis/kata/AlertSubscribeBenchTest.java"
+  ]
+}

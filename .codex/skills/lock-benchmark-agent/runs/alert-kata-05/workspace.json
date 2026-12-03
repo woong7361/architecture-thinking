@@ -1,0 +1,13 @@
+{
+  "workspace": "C:\\Users\\PC-220627-03\\Desktop\\project\\task\\architecture-thinking\\.codex\\skills\\lock-benchmark-agent\\runs\\alert-kata-05\\workspace",
+  "excluded": [
+    "AlertKataFixture.java",
+    "LockBenchmarkTest.java",
+    "bench"
+  ],
+  "still_present": [],
+  "bench_dependency_added": false,
+  "reused": false,
+  "baseline": "92fe4fd720c32e1169c5cf2e07ff3b74202a7e7b",
+  "files": 85
+}

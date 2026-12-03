@@ -1,0 +1,276 @@
+{
+  "counter": [
+    {
+      "claim_id": "claim-01",
+      "cells": [
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "violations",
+          "value": 0
+        },
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "observed_conflict",
+          "value": 0.0
+        },
+        {
+          "strategy": "NONE",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "observed_conflict",
+          "value": 0.0
+        }
+      ],
+      "why": "충돌율을 한 단계 내린 경합 2·0.5 칸은 위반이 0이고, 위반이 난 칸들조차 관측 충돌이 0.0이어서 위반이 설계된 충돌에서 왔다는 연결이 표에서 끊긴다."
+    },
+    {
+      "claim_id": "claim-02",
+      "cells": [
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 20.5445
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 20.5256
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 32.7673
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 26.1263
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "spread_pct.p95",
+          "value": 26.0162
+        }
+      ],
+      "why": "충돌율을 한 단계 올린 칸에서 PESSIMISTIC과 OPTIMISTIC의 순위가 뒤집히고, 경합을 한 단계 올린 칸에서는 세 전략 간 차가 6.6ms로 벌어지는데 그 칸의 회차 간 산포가 26%여서 1ms 안쪽이라는 좁힘 자체가 조건의 산물이다."
+    },
+    {
+      "claim_id": "claim-03",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "observed_conflict",
+          "value": 0.4
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "observed_conflict",
+          "value": 0.4
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "observed_conflict",
+          "value": 0.4
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "observed_conflict",
+          "value": 0.0
+        }
+      ],
+      "why": "충돌율을 한 단계 올리면 경합 10에서는 관측 충돌이 0.4로 뜨지만 경합 2에서는 여전히 0.0이라, 0.1 칸의 0.0은 전략의 성질이 아니라 생성 조건이 만든 값이다."
+    },
+    {
+      "claim_id": "claim-04",
+      "cells": [
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "spread_pct.p95",
+          "value": 11.6958
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "spread_pct.p50",
+          "value": 10.2039
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "max",
+          "value": 221.0719
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "over_budget_rate",
+          "value": 0.0017
+        }
+      ],
+      "why": "인용한 1.8ms 감소는 같은 칸들의 회차 간 산포 10~12%와 구분되지 않고, 경합을 한 단계 내린 칸에서는 꼬리가 221ms까지 올라 예산 초과가 생기므로 오르지 않는다는 성질이 p95 밖에서는 유지되지 않는다."
+    },
+    {
+      "claim_id": "claim-05",
+      "cells": [
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 26.3694
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "wait_share",
+          "value": 0.5589
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 19.7439
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "observed_conflict",
+          "value": 0.5
+        }
+      ],
+      "why": "경합을 한 단계 내리면 같은 충돌율 상승에서 p95가 19.7439ms에서 26.3694ms로만 움직이고 대기 몫도 0.5589에 머물러, 네 배 증폭과 0.9411이라는 그림은 경합 10에서만 성립한다."
+    },
+    {
+      "claim_id": "claim-06",
+      "cells": [
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "failure_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "NONE",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "failure_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "NONE",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "violations",
+          "value": 540
+        }
+      ],
+      "why": "경합을 한 단계 내린 칸에서 OPTIMISTIC의 실패율이 0.0으로 사라지고, 위반 540건이 난 칸의 실패율도 0.0으로 찍히므로 실패율 0.0이 안전함을 뜻하는 지표로 쓰이지 못한다."
+    },
+    {
+      "claim_id": "claim-07",
+      "cells": [
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 21.4091
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 20.1294
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 19.2508
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 20.0889
+        }
+      ],
+      "why": "충돌율을 한 단계 내린 0.5 칸에서는 두 전략의 차가 0.84ms로 줄고 0.0 칸에서는 REENTRANT_LOCK이 오히려 높아 순위가 뒤집힌다."
+    },
+    {
+      "claim_id": "claim-08",
+      "cells": [
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "spread_pct.max",
+          "value": 170.1357
+        },
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "throughput_min",
+          "value": 5.8406
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "spread_pct.max",
+          "value": 163.1234
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "throughput_min",
+          "value": 4.9825
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "max",
+          "value": 29.3272
+        }
+      ],
+      "why": "예산을 넘긴 두 칸은 모두 각 전략의 첫 격자점이고 회차 간 최대 산포가 160%를 넘으며 최소 라운드 처리량이 5rps 수준으로 떨어져, 초과율은 전략 성질이 아니라 워밍업과 단일 이상치가 만든 값으로 보인다."
+    }
+  ]
+}

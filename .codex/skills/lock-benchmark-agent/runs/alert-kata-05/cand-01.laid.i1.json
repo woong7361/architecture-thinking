@@ -1,0 +1,8 @@
+{
+  "paths": [
+    "src/test/java/com/thinking/tennis/kata/AlertDispatchBenchmarkFixture.java",
+    "src/test/java/com/thinking/tennis/kata/AlertDispatchBenchmarkTest.java",
+    "src/test/java/com/thinking/tennis/kata/DispatchSpan.java",
+    "src/test/java/com/thinking/tennis/kata/GrantingRedisCommands.java"
+  ]
+}

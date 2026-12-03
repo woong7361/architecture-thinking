@@ -1,0 +1,321 @@
+--- /dev/null
++++ b/src/test/java/com/thinking/tennis/kata/AlertDispatchBenchmarkFixture.java
++package com.thinking.tennis.kata;
++
++import com.thinking.bench.BenchmarkFixture;
++import com.thinking.bench.InvariantResult;
++import com.thinking.bench.Strategy;
++import com.thinking.bench.VariantSpec;
++import java.time.LocalDate;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Map;
++import java.util.Optional;
++import java.util.OptionalLong;
++import org.springframework.jdbc.core.JdbcTemplate;
++
++public final class AlertDispatchBenchmarkFixture implements BenchmarkFixture<SubscribeCommand> {
++    private static final long COURT_ID = 7L;
++    private static final LocalDate PLAY_DATE = LocalDate.of(2026, 11, 20);
++    private static final String TIME_SLOT = "19:00";
++    private static final long FIRST_USER_ID = 1L;
++    // 격자가 요구하는 키 수보다 넉넉히 준비해 keyIndex 가 0에서 시작하든 1에서 시작하든 선행 행이 있게 한다.
++    private static final int USER_SEATS = 64;
++    // OptimisticAlertService 가 쓰는 재시도 상한이다. 루프는 하네스가 돌린다.
++    private static final int OPTIMISTIC_MAX_ATTEMPTS = 5;
++
++    private final JdbcTemplate jdbc;
++    private final DispatchSpan span;
++
++    AlertDispatchBenchmarkFixture(JdbcTemplate jdbc, AlertService plain, PessimisticAlertService rowLock,
++                                  OptimisticSubscriptionAttempt versionCheck) {
++        this.jdbc = jdbc;
++        this.span = new DispatchSpan(plain, rowLock, versionCheck);
++    }
++
++    @Override
++    public SubscribeCommand request(int keyIndex, int seq) {
++        // 같은 keyIndex 의 요청은 같은 행을 다투어야 하므로 seq 는 키를 바꾸지 않는다.
++        return new SubscribeCommand(FIRST_USER_ID + keyIndex, COURT_ID, PLAY_DATE, TIME_SLOT);
++    }
++
++    @Override
++    public Object key(SubscribeCommand request) {
++        return request.userId() + "|" + request.courtId() + "|" + request.playDate() + "|" + request.timeSlot();
++    }
++
++    @Override
++    public void invoke(SubscribeCommand request) throws Exception {
++        span.plain(request);
++    }
++
++    @Override
++    public InvariantResult check() {
++        List<Integer> duplicated = jdbc.queryForList("""
++                SELECT COUNT(*) FROM alert_subscriptions
++                WHERE status = 'WATCHING'
++                GROUP BY user_id, court_id, play_date, time_slot
++                HAVING COUNT(*) > 1
++                """, Integer.class);
++        if (duplicated.isEmpty()) {
++            return InvariantResult.ok();
++        }
++        int extraRows = duplicated.stream().mapToInt(rows -> rows - 1).sum();
++        return new InvariantResult(duplicated.size(),
++                "conditions with more than one WATCHING row=" + duplicated.size() + " extraRows=" + extraRows);
++    }
++
++    @Override
++    public void reset() {
++        jdbc.update("DELETE FROM alert_subscriptions");
++        jdbc.update("DELETE FROM kata_users");
++        List<Object[]> seats = new ArrayList<>();
++        for (int seat = 0; seat < USER_SEATS; seat++) {
++            seats.add(new Object[] {FIRST_USER_ID + seat});
++        }
++        // 신청 행이 사용자 행을 외래 키로 가리키므로 모든 키의 선행 행을 여기서 커밋한다.
++        jdbc.batchUpdate("INSERT INTO kata_users (id, version) VALUES (?, 0)", seats);
++    }
++
++    @Override
++    public Optional<VariantSpec<SubscribeCommand>> variant(Strategy strategy) {
++        return switch (strategy) {
++            case PESSIMISTIC -> Optional.of(VariantSpec.once(span::withRowLock));
++            case OPTIMISTIC -> Optional.of(VariantSpec.retrying(span::withVersionCheck,
++                    OptimisticConflictException.class, OPTIMISTIC_MAX_ATTEMPTS));
++            default -> Optional.empty();
++        };
++    }
++
++    @Override
++    public OptionalLong rowLockWaits() {
++        List<Map<String, Object>> status = jdbc.queryForList("SHOW GLOBAL STATUS LIKE 'Innodb_row_lock_waits'");
++        if (status.isEmpty()) {
++            return OptionalLong.empty();
++        }
++        return OptionalLong.of(Long.parseLong(String.valueOf(status.get(0).get("Value"))));
++    }
++}
+
+--- /dev/null
++++ b/src/test/java/com/thinking/tennis/kata/AlertDispatchBenchmarkTest.java
++package com.thinking.tennis.kata;
++
++import com.thinking.bench.BenchHarness;
++import com.thinking.bench.LockAdapter;
++import com.thinking.bench.Strategy;
++import com.thinking.bench.adapter.NoLockAdapter;
++import com.thinking.bench.adapter.RedisLockAdapter;
++import com.thinking.bench.adapter.ReentrantLockAdapter;
++import com.thinking.bench.adapter.SynchronizedAdapter;
++import io.lettuce.core.RedisClient;
++import io.lettuce.core.RedisURI;
++import io.lettuce.core.api.StatefulRedisConnection;
++import java.time.Duration;
++import java.util.LinkedHashMap;
++import java.util.Map;
++import org.junit.jupiter.api.AfterAll;
++import org.junit.jupiter.api.BeforeAll;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
++import org.junit.jupiter.api.parallel.Execution;
++import org.junit.jupiter.api.parallel.ExecutionMode;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.context.SpringBootTest;
++import org.springframework.jdbc.core.JdbcTemplate;
++import org.springframework.test.context.DynamicPropertyRegistry;
++import org.springframework.test.context.DynamicPropertySource;
++import org.testcontainers.containers.GenericContainer;
++import org.testcontainers.junit.jupiter.Container;
++import org.testcontainers.junit.jupiter.Testcontainers;
++import org.testcontainers.mysql.MySQLContainer;
++
++// 측정과 판정은 라이브러리가 한다. 이 클래스는 픽스처와 어댑터 맵과 환경 맵만 만든다.
++@SpringBootTest
++@Testcontainers
++@Execution(ExecutionMode.SAME_THREAD)
++@EnabledIfSystemProperty(named = "bench", matches = "true")
++class AlertDispatchBenchmarkTest {
++    private static final String MYSQL_IMAGE = "mysql:8.4.8";
++    private static final String REDIS_IMAGE = "redis:7.4-alpine";
++    private static final int POOL_SIZE = 40;
++    private static final Duration SPIN_INTERVAL = Duration.ofMillis(1);
++    private static final Duration LEASE = Duration.ofSeconds(5);
++    private static final Duration RETRY_INTERVAL = Duration.ofMillis(1);
++    private static final Duration ACQUIRE_WAIT = Duration.ofSeconds(10);
++    private static final String REDIS_KEY_PREFIX = "bench:alert:";
++
++    @Container
++    static final MySQLContainer MYSQL = new MySQLContainer(MYSQL_IMAGE)
++            .withDatabaseName("alert_bench")
++            .withUsername("kata")
++            .withPassword(requiredPassword());
++
++    @Container
++    static final GenericContainer<?> REDIS = new GenericContainer<>(REDIS_IMAGE)
++            .withExposedPorts(6379);
++
++    private static RedisClient redisClient;
++    private static StatefulRedisConnection<String, String> redis;
++
++    @DynamicPropertySource
++    static void databaseProperties(DynamicPropertyRegistry registry) {
++        registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
++        registry.add("spring.datasource.username", MYSQL::getUsername);
++        registry.add("spring.datasource.password", MYSQL::getPassword);
++        // 격자의 최대 경합 수보다 크게 잡아 커넥션 대기가 측정에 섞이지 않게 한다.
++        registry.add("spring.datasource.hikari.maximum-pool-size", () -> POOL_SIZE);
++    }
++
++    private static String requiredPassword() {
++        String password = System.getenv("KATA_DB_PASSWORD");
++        if (password == null || password.isBlank()) {
++            throw new IllegalStateException("Set KATA_DB_PASSWORD to your chosen disposable test password");
++        }
++        return password;
++    }
++
++    @BeforeAll
++    static void connectRedis() {
++        redisClient = RedisClient.create(
++                RedisURI.Builder.redis(REDIS.getHost(), REDIS.getMappedPort(6379)).build());
++        redis = redisClient.connect();
++    }
++
++    @AfterAll
++    static void closeRedis() {
++        if (redis != null) {
++            redis.close();
++        }
++        if (redisClient != null) {
++            redisClient.shutdown(Duration.ofSeconds(5), Duration.ofSeconds(5));
++        }
++    }
++
++    @Autowired
++    JdbcTemplate jdbc;
++    @Autowired
++    AlertService plain;
++    @Autowired
++    PessimisticAlertService rowLock;
++    @Autowired
++    OptimisticSubscriptionAttempt versionCheck;
++
++    @Test
++    void compareStrategiesOnTheDispatchSpan() {
++        AlertDispatchBenchmarkFixture fixture =
++                new AlertDispatchBenchmarkFixture(jdbc, plain, rowLock, versionCheck);
++
++        Map<Strategy, LockAdapter> adapters = new LinkedHashMap<>();
++        adapters.put(Strategy.NONE, new NoLockAdapter());
++        adapters.put(Strategy.SYNCHRONIZED, new SynchronizedAdapter(SPIN_INTERVAL));
++        adapters.put(Strategy.REENTRANT_LOCK, new ReentrantLockAdapter(false));
++        adapters.put(Strategy.REDIS,
++                new RedisLockAdapter(redis.sync(), LEASE, RETRY_INTERVAL, ACQUIRE_WAIT, REDIS_KEY_PREFIX));
++
++        Map<String, Object> database = jdbc.queryForMap(
++                "SELECT VERSION() AS version, @@session.transaction_isolation AS isolation_level");
++        Map<String, Object> environment = new LinkedHashMap<>();
++        environment.put("database", "mysql");
++        environment.put("database_version", database.get("version"));
++        environment.put("isolation", database.get("isolation_level"));
++        environment.put("pool_size", POOL_SIZE);
++
++        BenchHarness.run(fixture, adapters, environment);
++    }
++}
+
+--- /dev/null
++++ b/src/test/java/com/thinking/tennis/kata/DispatchSpan.java
++package com.thinking.tennis.kata;
++
++import com.thinking.bench.LockNotAcquiredException;
++import java.time.Duration;
++import java.util.function.ToLongFunction;
++
++// 발송 경로가 신청락과 빈자리락을 함께 쥔 구간을 지나 신청 작업을 수행한다.
++// 세 경로가 같은 구간을 지나 같은 조회와 같은 저장을 부르고, 그 앞에서 행을 다루는 락만 다르다.
++final class DispatchSpan {
++    private static final Duration LEASE = Duration.ofSeconds(5);
++    private static final Duration RETRY_INTERVAL = Duration.ofMillis(1);
++    private static final Duration BUDGET = Duration.ofSeconds(10);
++
++    private final OrderedLockFacade facade;
++    private final AlertService plain;
++    private final PessimisticAlertService rowLock;
++    private final OptimisticSubscriptionAttempt versionCheck;
++
++    DispatchSpan(AlertService plain, PessimisticAlertService rowLock,
++                 OptimisticSubscriptionAttempt versionCheck) {
++        this.facade = new OrderedLockFacade(
++                new RedisSpinLock(GrantingRedisCommands.create(), LEASE, RETRY_INTERVAL, ReleaseMode.TOKEN_CHECKED),
++                LockOrder.GLOBAL, BUDGET);
++        this.plain = plain;
++        this.rowLock = rowLock;
++        this.versionCheck = versionCheck;
++    }
++
++    void plain(SubscribeCommand command) throws Exception {
++        run(command, plain::subscribe);
++    }
++
++    void withRowLock(SubscribeCommand command) throws Exception {
++        run(command, rowLock::subscribe);
++    }
++
++    void withVersionCheck(SubscribeCommand command) throws Exception {
++        run(command, versionCheck::subscribe);
++    }
++
++    // 작업 자리는 인자를 받지 않으므로 요청을 가둔 구현을 회마다 만든다.
++    private void run(SubscribeCommand command, ToLongFunction<SubscribeCommand> work) throws Exception {
++        LockPathSteps steps = new LockPathSteps() {
++            @Override
++            public void afterBothLocked() {
++                work.applyAsLong(command);
++            }
++        };
++        LockedOutcome outcome = new AlertDispatchService(facade, steps).dispatch(command);
++        // 작업이 돌지 않은 회차를 성공으로 세면 불변식을 관찰할 수 없으므로 포기를 실패로 올린다.
++        if (outcome.status() != LockedOutcome.Status.COMPLETED) {
++            throw new LockNotAcquiredException("dispatch ended as " + outcome.status());
++        }
++    }
++}
+
+--- /dev/null
++++ b/src/test/java/com/thinking/tennis/kata/GrantingRedisCommands.java
++package com.thinking.tennis.kata;
++
++import io.lettuce.core.api.sync.RedisCommands;
++import java.lang.reflect.InvocationHandler;
++import java.lang.reflect.Method;
++import java.lang.reflect.Proxy;
++
++// 창구가 쓰는 Redis 명령을 언제나 허가로 답하게 만든다. 배타성은 비교 대상 전략이 맡는 자리이므로
++// 측정에서는 기존 락이 아무도 막지 않아야 하고, 그 대신 창구를 지나는 경로와 비용은 그대로 남는다.
++final class GrantingRedisCommands implements InvocationHandler {
++
++    private GrantingRedisCommands() {
++    }
++
++    @SuppressWarnings("unchecked")
++    static RedisCommands<String, String> create() {
++        return (RedisCommands<String, String>) Proxy.newProxyInstance(
++                GrantingRedisCommands.class.getClassLoader(),
++                new Class<?>[] {RedisCommands.class},
++                new GrantingRedisCommands());
++    }
++
++    @Override
++    public Object invoke(Object proxy, Method method, Object[] args) {
++        return switch (method.getName()) {
++            case "set" -> "OK";                                // SET NX 가 언제나 성공한다
++            case "eval" -> 1L;                                 // 해제 스크립트는 자기 토큰을 지운 것으로 답한다
++            case "equals" -> proxy == args[0];
++            case "hashCode" -> System.identityHashCode(proxy);
++            case "toString" -> "granting-redis";
++            default -> null;                                   // get 이 비어 있어 보유 확인은 거짓이 된다. 기록용이고 획득을 막지 않는다
++        };
++    }
++}

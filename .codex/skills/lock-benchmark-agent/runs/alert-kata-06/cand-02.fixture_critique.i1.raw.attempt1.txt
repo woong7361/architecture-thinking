@@ -1,0 +1,11 @@
+```json
+{
+  "missed_sites": [
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/OptimisticAlertService.java",
+      "lines": [37, 63],
+      "why_same_resource": "이 재시도 루프는 attempt.subscribe 를 반복 호출해 같은 user_id, court_id, play_date, time_slot 키의 WATCHING 행을 조회하고 없으면 삽입하지만, 픽스처는 이 클래스에서 policy().maxAttempts() 만 읽고 subscribe 는 부르지 않는다."
+    }
+  ]
+}
+```

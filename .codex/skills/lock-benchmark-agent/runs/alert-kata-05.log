@@ -1,0 +1,17 @@
+사본 기준선 92fe4fd720c3, 파일 85개
+추출기가 본 대상에 있는 전략: ['OPTIMISTIC', 'PESSIMISTIC']
+발견 세션 1: 후보 7개 중 7개가 좌표 게이트를 지났다
+발견 세션 2: 후보 6개 중 6개가 좌표 게이트를 지났다
+발견 세션 3: 후보 9개 중 9개가 좌표 게이트를 지났다
+  cand-01 일치 2/3 existing_lock src/main/java/com/thinking/tennis/kata/AlertDispatchService.java#dispatch
+  cand-02 일치 2/3 read_modify_write src/main/java/com/thinking/tennis/kata/AlertService.java#subscribe
+cand-01: iteration 1 위반 1건 → 정제
+cand-01: iteration 2 위반 60건 → 정제
+cand-01: iteration 3 위반 60건 → 상한 초과
+cand-01: 얹은 것 64개를 기준선으로 되돌렸다
+cand-02: iteration 1 게이트 통과, 하한 미달 축 ['boundary'] → 정제
+cand-02: iteration 2 위반 101건 → 정제
+cand-02: iteration 3 위반 101건 → 상한 초과
+cand-02: 얹은 것 103개를 기준선으로 되돌렸다
+리포트 C:\Users\PC-220627-03\Desktop\project\task\architecture-thinking\.codex\skills\lock-benchmark-agent\runs\alert-kata-05\report.md
+EXIT=0

@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "id": "cand-02",
+      "axes": {
+        "invariant_meaning": {
+          "box": 3,
+          "basis": "불변식 \"한 사용자가 한 코트의 한 날짜 한 시간대를 지켜보는 WATCHING 신청은 많아야 한 건\"은 구현 세부가 아니라 운영자가 깨지면 장애로 보고할 상태다. 같은 키로 WATCHING 행이 둘이면 한 사용자에게 같은 시간대 알림이 중복 발송된다. 규칙을 적은 좌표가 evidence에 있다. AlertService.java:16-18 의 findActive().orElseGet(save) 는 활성 신청이 있으면 새로 만들지 않는다는 약속을 코드로 적고, AlertRepository.java:19-21 은 user_id·court_id·play_date·time_slot 과 status 로 그 활성 행을 식별한다. schema.sql:15 의 idx_active_lookup 도 같은 열 묶음을 가리킨다. 4 칸에서 멈춘 이유는 규칙이 허용하는 예외인 \"끝난 신청은 새 신청을 막지 않는다\"를 말하는 좌표가 evidence에 없다. invariant_check 는 status = 'WATCHING' 으로 그 예외를 조건에 반영했지만, 그것을 진술하는 자리는 AlertSubscriptionTest.java:126-133 의 endedSubscriptionDoesNotPreventANewSubscription 이고 evidence 는 이를 인용하지 않았다. 인용된 AlertRepository.java:19-21 의 and a.status = :status 는 파라미터로 받는 조회 조건이어서 비활성 행의 중복이 허용된다는 규칙 자체를 말하지는 않는다."
+        },
+        "boundary": {
+          "box": 4,
+          "basis": "넘겨받은 좌표 네 개를 하나씩 대조했다. AlertService.java:14 의 @Transactional 은 invoke 가 alertService.subscribe 를 부르므로 invoke 경로 안이다. AlertRepository.java:57 의 persist 는 같은 경로의 repository.save 가 지나는 줄이고 evidence 에도 있다. AlertRepository.java:34 의 find(PESSIMISTIC_WRITE) 와 AlertRepository.java:38 의 version 조회는 둘 다 out_of_scope 에 좌표와 이유가 적혀 있다. 전자는 잠그는 행이 kata_users 라 신청 행을 읽거나 쓰지 않는다는 이유, 후자는 kata_users.version 열만 읽는다는 이유다. 두 줄은 AlertRepository.java 를 열어 실제로 KataUser 와 kata_users 만 건드리는 것을 확인했다. 어느 쪽에도 속하지 않은 좌표는 없다."
+        },
+        "key_scope": {
+          "box": 4,
+          "basis": "명세의 lock_key 는 user_id, court_id, play_date, time_slot 이고 불변식의 식별 열도 같은 넷이다. 픽스처의 key() 는 request.userId() + \"/\" + courtId() + \"/\" + playDate() + \"/\" + timeSlot() 을 돌려주어 그 네 열로만 키를 만들므로 더 좁지도 넓지도 않다. check() 의 DUPLICATE_COUNT 도 GROUP BY user_id, court_id, play_date, time_slot 으로 같은 묶음을 센다. 4 칸 조건인 keyIndex 가 바꾸는 열도 맞다. 명세의 key_index_changes 가 user_id 라고 적었고, request(keyIndex, seq) 는 new SubscribeCommand(FIRST_USER_ID + keyIndex, COURT_ID, PLAY_DATE, TIME_SLOT) 로 사용자 열만 keyIndex 로 움직이고 나머지 셋은 상수로 고정한다. 그 열이 키의 식별 열에 들어 있어 keyIndex 가 다르면 락 키와 불변식 묶음이 함께 갈린다."
+        }
+      },
+      "unreadable": []
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+```json
+{
+  "spec": {
+    "candidate_id": "cand-02",
+    "target": {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+      "method": "AlertService.subscribe",
+      "lines": [14, 19]
+    },
+    "resource": "alert_subscriptions 의 WATCHING 행 가운데 user_id, court_id, play_date, time_slot 이 요청과 같은 행",
+    "lock_key": "user_id, court_id, play_date, time_slot",
+    "invariant": "한 사용자가 한 코트의 한 날짜 한 시간대를 지켜보는 WATCHING 신청은 많아야 한 건이다",
+    "invariant_check": "status = 'WATCHING' 행을 user_id, court_id, play_date, time_slot 으로 묶어 전체 행 수에서 서로 다른 묶음의 수를 뺀다. 묶음마다 한 건을 넘긴 행 수가 위반 건수가 된다",
+    "key_index_changes": "user_id",
+    "evidence": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [14, 14],
+        "quote": "@Transactional"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [16, 18],
+        "quote": "return repository.findActive(command)\n                .orElseGet(() -> repository.save(new AlertSubscription(command)))\n                .id();"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [19, 21],
+        "quote": "where a.userId = :userId and a.courtId = :courtId\n                  and a.playDate = :playDate and a.timeSlot = :timeSlot\n                  and a.status = :status"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [57, 57],
+        "quote": "entityManager.persist(subscription);"
+      },
+      {
+        "path": "src/test/resources/schema.sql",
+        "lines": [15, 15],
+        "quote": "INDEX idx_active_lookup (user_id, court_id, play_date, time_slot, status)"
+      }
+    ],
+    "out_of_scope": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticAlertService.java",
+        "lines": [37, 63],
+        "reason": "같은 읽고-없으면-쓰기를 재시도로 감싼 바깥 루프다. 하네스가 VariantSpec.retrying 으로 재시도와 대기를 직접 돌리므로 이 루프를 부르면 재시도가 두 겹이 되어 버린 시도의 시간을 두 번 센다. OPTIMISTIC 변형은 이 루프 안쪽의 한 번의 시도를 부른다"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [34, 34],
+        "reason": "PESSIMISTIC 변형이 사용자 행에 쓰기 잠금을 거는 줄이고 invoke 는 이 줄을 부르지 않는다. 잠그는 행은 kata_users 이므로 불변식이 걸린 신청 행을 읽거나 쓰지 않는다"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [38, 38],
+        "reason": "OPTIMISTIC 변형이 사용자 행의 버전을 읽는 줄이고 invoke 는 이 줄을 부르지 않는다. kata_users 의 version 열만 읽으므로 신청 행을 바꾸지 않는다"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+        "lines": [15, 15],
+        "reason": "OPTIMISTIC 변형이 들어가는 트랜잭션 경계다. invoke 는 AlertService 의 경계를 쓰므로 이 줄을 지나지 않는다. 이 경계가 버전 비교 실패를 한 번의 시도로 끊어 주고 그 재시도는 하네스가 맡는다"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+        "lines": [14, 14],
+        "reason": "PESSIMISTIC 변형이 들어가는 트랜잭션 경계다. invoke 는 AlertService 의 경계를 쓰므로 이 줄을 지나지 않는다. 경계 안에서 하는 일은 사용자 행 잠금 뒤의 같은 읽고-없으면-쓰기다"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+        "lines": [22, 54],
+        "reason": "같은 읽고-없으면-쓰기를 Redis 스핀락으로 감싸 부른다. 분산락은 하네스의 REDIS 어댑터가 key() 로 잡으므로 이 경로를 invoke 에 두면 같은 구간을 두 번 잠근 시간을 재게 된다"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+        "lines": [15, 21],
+        "reason": "신청락과 가용성락을 순서대로 잡은 뒤 발송 단계를 부른다. 두 자원을 잠그고 임계 구역의 업무도 신청 생성이 아니므로 같은 구간이 아니다"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java",
+        "lines": [16, 27],
+        "reason": "신청 키로 LockRequest.alert 를 만들어 창구에 추가로 잠그기만 하고 신청 행을 읽거나 쓰지 않는다. 이 구간이 닿는 것은 같은 이름의 락 키이고 자원 자체가 아니므로 불변식을 깰 수 없다. 더해서 이 경로가 만드는 키의 userId 는 0 인데 request 는 1 이상만 내므로 격자의 어느 키와도 겹치지 않는다"
+      }
+    ],
+    "instances_assumed": 1,
+    "variant_sources": {
+      "PESSIMISTIC": {
+        "origin": "target",
+        "calls": "PessimisticAlertService.subscribe"
+      },
+      "OPTIMISTIC": {
+        "origin": "target",
+        "calls": "OptimisticSubscriptionAttempt.subscribe"
+      }
+    }
+  },
+  "files": [
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/AlertSubscribeBenchFixture.java",
+      "role": "fixture"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/AlertSubscribeBenchTest.java",
+      "role": "test"
+    }
+  ],
+  "test_class": "AlertSubscribeBenchTest"
+}
+```
