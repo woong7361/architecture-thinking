@@ -188,6 +188,16 @@ def main() -> int:
         check("rollback: the untracked file is gone and the tracked one is back",
               not laid.exists() and "// edited" not in edited.read_text(encoding="utf-8"))
         check("rollback: it reports what it reverted", len(reverted) == 2)
+        built = ws_copy / "target/classes/demo/Counter.class"
+        built.parent.mkdir(parents=True, exist_ok=True)
+        built.write_bytes(b"\xca\xfe\xba\xbe")
+        (ws_copy / "run.log").write_text("mvn output\n", encoding="utf-8")
+        check("rollback: build output is not counted as laid on the baseline",
+              "target/classes/demo/Counter.class" not in W.paths_of(W.changes(ws_copy))
+              and "run.log" not in W.paths_of(W.changes(ws_copy)), str(W.changes(ws_copy)))
+        check("rollback: the target's own ignore file is untouched",
+              not (ws_copy / ".gitignore").exists() and (ws_copy / ".git/info/exclude").is_file())
+
         check("rollback: files that were in the baseline are untouched",
               (ws_copy / "pom.xml").exists() and (ws_copy / "src/main/java/demo/Counter.java").exists()
               and (ws_copy / "src/main/java/demo/Long.java").exists())

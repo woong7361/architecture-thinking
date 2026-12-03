@@ -88,6 +88,8 @@ def prepare(source: Path, run_dir: Path, exclude: list[str] | None = None) -> tu
     if (workspace / ".git").exists():
         report["reused"] = True
         report["baseline"] = baseline(workspace)
+        # 이어 돌릴 때도 무시 목록을 다시 적는다. 앞 run 이 이 목록 없이 만든 사본을 이어받을 수 있다.
+        report["ignored"] = write_exclude(workspace)
         return workspace, report
 
     if workspace.exists():
@@ -107,12 +109,30 @@ def prepare(source: Path, run_dir: Path, exclude: list[str] | None = None) -> tu
         report["bench_dependency_added"] = ensure_bench_dependency(pom)
 
     git(workspace, "init", "-b", "main")
+    report["ignored"] = write_exclude(workspace)
     git(workspace, "add", "-A")
     git(workspace, "commit", "-m", BASELINE_MESSAGE, "--no-verify")
     report["reused"] = False
     report["baseline"] = baseline(workspace)
     report["files"] = len(git(workspace, "ls-files").stdout.splitlines())
     return workspace, report
+
+
+# 빌드가 쓰는 자리. 기준선 대비 변경에서 뺀다.
+#
+# 복사에서 빼는 것만으로는 모자랐다. mvn 이 사본에서 돌면 이 자리들이 새로 생기고, 그러면 빌드 산출물이
+# "하네스가 얹은 것"으로 세어져 쓰기 범위 게이트가 멀쩡한 픽스처를 떨어뜨린다. 실제로 그렇게 위반 60건과
+# 101건이 나왔다. 대상의 `.gitignore` 를 고치지 않고 사본의 `.git/info/exclude` 에 적는다.
+BUILD_PATHS = ("/target/", "/build/", "*.class", "/bench-out/", "*.log", "/.gradle/", "/node_modules/")
+
+
+def write_exclude(workspace: Path) -> list[str]:
+    """빌드가 쓰는 자리를 사본 저장소에서만 무시하게 적는다. 대상의 무시 목록은 건드리지 않는다."""
+    path = workspace / ".git" / "info" / "exclude"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    body = "# 하네스가 적는다. 빌드 산출물을 기준선 대비 변경으로 세지 않는다.\n"
+    path.write_text(body + "\n".join(BUILD_PATHS) + "\n", encoding="utf-8")
+    return list(BUILD_PATHS)
 
 
 def baseline(workspace: Path) -> str:
