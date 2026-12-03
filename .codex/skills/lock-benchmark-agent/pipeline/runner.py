@@ -809,7 +809,10 @@ def main() -> int:
     parser.add_argument("--provider", default="claude")
     parser.add_argument("--model")
     parser.add_argument("--timeout", type=int, default=1800, help="모델 호출과 게이트 mvn 한 번의 상한, 초")
-    parser.add_argument("--grid-timeout", type=int, default=7200, help="격자 mvn 한 번의 상한, 초")
+    # 한 후보의 격자 하나에 걸리는 상한이다. 후보가 여럿이면 그만큼 곱해진다. 반복 2회의 48칸 격자가 2시간을
+    # 넘긴 적이 있어 4시간으로 둔다. 상한에 걸리면 벤치마크가 스코어카드를 쓰기 전에 죽으므로 그 후보의 측정은
+    # 버려진다. 격자를 줄이려면 --contentions 나 --min-requests 나 --runs 를 줄인다.
+    parser.add_argument("--grid-timeout", type=int, default=14400, help="격자 mvn 한 번의 상한, 초. 기본 4시간")
     parser.add_argument("--candidate-cap", type=int, default=5)
     parser.add_argument("--contentions", default="2,10,30")
     parser.add_argument("--min-requests", type=int, default=1000)

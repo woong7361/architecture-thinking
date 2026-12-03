@@ -48,6 +48,8 @@ python pipeline/report.py --run-id <run-id>
 
 프로필이 없으면 해석은 전략 하나를 고르지 않고 격자 구역별 조건부 권장을 낸다. 프로필 형식은 설계 문서의 「프로필」절에 있다.
 
+격자는 후보 하나당 `--grid-timeout` 초까지 돈다. 기본 4시간이고 후보가 여럿이면 그만큼 곱해진다. 반복 2회의 48칸 격자가 2시간을 넘긴 적이 있어 이 값으로 뒀다. 상한에 걸리면 그 후보의 측정은 버려지므로, 짧게 보려면 `--contentions`나 `--min-requests`나 `--runs`를 줄인다.
+
 run 폴더에 남는 것은 `ledger.jsonl`, `sites.json`, `discover.s{1,2,3}.json`, `candidates.json`, 후보마다 `cand-NN.{fixture_gen,fixture_critique,fixture_eval}.i*.json`, `cand-NN.gates.i*.{json,log}`, `cand-NN.fixture.json`, `cand-NN.scorecard.json`, `cand-NN.{analyze,critique,eval}.i*.json`, `cand-NN.interpretation.json`, 그리고 `report.md` 다. 모델 응답 원문은 `*.raw.*.txt` 로 남는다.
 
 ## 재사용과 새로 만든 것
