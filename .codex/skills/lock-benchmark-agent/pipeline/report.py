@@ -33,6 +33,8 @@ KNOWN_RULES = [
     "sample_insufficient", "spread_unflagged", "disqualified_recommended", "jvm_local_recommended",
     "conditional_required", "divergence_absent", "metric_unknown", "metric_absent",
     "empty_reason_unknown", "empty_contradicts_evidence", "coverage_gap",
+    "variant_source_absent", "variant_impl_missing", "same_work_absent", "variant_impl_unclaimed",
+    "write_scope",
 ]
 
 BARS = " ▁▂▃▄▅▆▇█"
@@ -174,6 +176,18 @@ def section_fixture(fixture: dict | None, ledger: list[dict], cid: str) -> list[
         lines.append("- 근거: " + ", ".join(f"`{e['path']}:{e['lines'][0]}-{e['lines'][1]}`" for e in spec.get("evidence", [])))
         for item in spec.get("out_of_scope", []):
             lines.append(f"- 범위 밖 `{item['path']}:{item['lines'][0]}-{item['lines'][1]}`: {item['reason']}")
+        sources = spec.get("variant_sources") or {}
+        if sources:
+            lines.append("")
+            lines.append("| 전략 | 코드가 어디서 왔나 | 부르는 것 | 같은 업무라고 보는 근거 |")
+            lines.append("| --- | --- | --- | --- |")
+            for strategy, entry in sorted(sources.items()):
+                origin = "대상에 있던 코드" if entry["origin"] == "target" else "**하네스가 더한 구현**"
+                lines.append(f"| {strategy} | {origin} | `{entry['calls']}` | {entry.get('same_work', '—')} |")
+            if any(e["origin"] == "harness" for e in sources.values()):
+                lines.append("")
+                lines.append("하네스가 더한 구현의 숫자는 대상의 코드에서 나온 것이 아니다. 얹힌 내용은 "
+                             f"`{cid}.laid.i{fixture.get('iteration')}.diff` 에 있고 사람이 대조할 자리다.")
     gates = fixture.get("gates") or []
     if gates:
         lines.append("")
@@ -399,6 +413,12 @@ def render(run_dir: Path) -> str:
             verdict_entries.append({"cid": cid, "item": "양쪽 빨간불", "kind": "측정",
                                     "content": ", ".join(f"{g['gate']}={g['status']}" for g in fixture.get("gates", [])) or fixture["status"],
                                     "where": f"`{cid}.gates.i{fixture.get('iteration')}.json`"})
+            for strategy, entry in sorted((spec.get("variant_sources") or {}).items()):
+                if entry["origin"] == "harness":
+                    verdict_entries.append({
+                        "cid": cid, "item": f"{strategy} 변형이 invoke 와 같은 업무인가", "kind": "추정",
+                        "content": entry.get("same_work", ""),
+                        "where": f"`{cid}.laid.i{fixture.get('iteration')}.diff`"})
         if cid in scorecards:
             banned = disqualified(scorecards[cid])
             verdict_entries.append({"cid": cid, "item": "실격 전략", "kind": "측정",

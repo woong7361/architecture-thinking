@@ -34,7 +34,29 @@ VariantSpec.retrying(service::method, TheConflictException.class, maxAttempts)
 
 획득 자체를 포기하는 방식이면 그 호출이 `LockNotAcquiredException`을 던지게 한다. `VariantSpec`과 두 타입의 원문은 `FIXTURE_CONTRACT_JSON.supporting_types`에 있다. 결과 객체를 직접 만들지 않는다.
 
-`EXPECTED_STRATEGIES_JSON`에 없는 전략은 비워 둔다. 대상에 없는 코드를 지어내지 않는다.
+`EXPECTED_STRATEGIES_JSON`에 없는 전략은 비워 둔다.
+
+### 대상의 코드가 이 임계 구역을 덮지 않으면 형제 구현을 더한다
+
+기대 목록에 든 전략인데 대상의 그 코드가 **다른 자원을 잠그거나 다른 업무를 한다면** 그것을 가리키지 않는다. 가리키면 다섯 전략이 서로 다른 작업을 한 시간을 비교하게 된다.
+
+그런 경우에는 **같은 업무를 그 락으로 하는 형제 구현을 직접 쓴다.** 규칙이 셋이다.
+
+- `src/test` 아래에 **더한다.** `src/main`은 고치지 않는다. 대상을 고치면 측정 대상 자체가 바뀌고, 고치지 않으면 다섯 전략이 한 번에 컴파일되어 같은 JVM과 같은 컨테이너에서 돈다. 쓰기 범위 밖에 쓰면 게이트가 떨어진다.
+- `invoke`가 하는 **업무를 그대로** 한다. 같은 조회와 같은 저장을 하고 락만 다르다. 일을 덜면 그 전략이 빨라 보인다.
+- 대상이 그 업무를 하는 방식을 따른다. 트랜잭션 경계와 저장소 호출을 대상에서 읽고 같은 모양으로 쓴다.
+
+### 변형의 출처를 적는다
+
+`spec.variant_sources`에 기대 목록의 전략마다 하나씩 적는다.
+
+```json
+"PESSIMISTIC": { "origin": "target", "calls": "PessimisticAlertService.subscribe" }
+"OPTIMISTIC":  { "origin": "harness", "calls": "VersionGuardedSubscribe.run",
+                 "same_work": "invoke 와 같은 findActive 와 save 를 부르고 버전 열만 조건부로 올린다" }
+```
+
+`harness`로 적은 전략은 `files`에 `variant_impl` 역할의 파일이 있어야 하고 `same_work`를 적어야 한다. 그 숫자가 대상의 코드에서 나온 것이 아니라는 사실을 리포트가 보여야 하기 때문이다.
 
 ## 테스트 클래스
 

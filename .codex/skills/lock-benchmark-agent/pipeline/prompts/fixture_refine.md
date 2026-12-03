@@ -17,7 +17,9 @@
 - `sequential`: 어떤 `keyIndex`를 경합 없이 호출했는데 실패했다. `reset`이 그 키의 선행 데이터를 준비하지 않은 것이 보통이다.
 - `breaks_at_full_conflict`: 락 없이 100% 충돌에서 불변식이 깨지지 않았다. 세 가지 중 하나다. 그 자리가 실제로 경쟁하지 않거나, `check()`가 깨짐을 관찰하지 못하거나, `invoke`가 임계 구역을 다 덮지 않는다.
 - `holds_at_zero_conflict`: 락 없이 0% 충돌에서 불변식이 깨졌다. `request`가 `keyIndex`를 바꿔도 같은 자원을 건드리고 있다. `key_index_changes`에 적은 열이 실제로 자원을 가르는 열인지 본다.
-- `variant`: `EXPECTED_STRATEGIES_JSON`에 든 전략의 변형이 없거나, 있는데 불변식을 어겼거나, 호출이 하나도 성공하지 못했다. `detail`이 어느 쪽인지 말한다. 대상의 그 코드를 찾아 부르고 `Entry`로 돌려준다. 없다고 적어 비우는 것은 이 전략에서는 통과가 아니다.
+- `variant`: `EXPECTED_STRATEGIES_JSON`에 든 전략의 변형이 없거나, 있는데 불변식을 어겼거나, 호출이 하나도 성공하지 못했다. `detail`이 어느 쪽인지 말한다. 대상의 그 코드가 이 임계 구역을 덮으면 그것을 가리키고, 덮지 않으면 같은 업무를 그 락으로 하는 형제 구현을 `src/test` 아래에 더한다. 비우는 것은 이 전략에서는 통과가 아니다.
+- `variant_source_absent`, `variant_impl_missing`, `same_work_absent`, `variant_impl_unclaimed`: `spec.variant_sources`의 신고와 실제 파일이 맞지 않는다. 기대 목록의 전략마다 출처를 적고, `harness`로 적었으면 `variant_impl` 역할의 파일과 `same_work`가 있어야 한다.
+- `write_scope`: 쓰기 범위 밖에 얹었다. `src/test` 아래에만 쓴다. `src/main`은 측정 대상이므로 고치지 않는다.
 - `unmeasured`: 게이트 자체가 돌지 못했다. 컨테이너나 설정 문제가 보통이고 `detail`에 이유가 있다.
 
 ## 내지 않는 것

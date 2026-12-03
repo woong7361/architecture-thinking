@@ -16,7 +16,7 @@
         "required": ["path", "role"],
         "properties": {
           "path": { "type": "string", "minLength": 1, "description": "워크스페이스 루트 기준 상대 경로" },
-          "role": { "enum": ["fixture", "test", "support"] }
+          "role": { "enum": ["fixture", "test", "support", "variant_impl"] }
         }
       }
     },

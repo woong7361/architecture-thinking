@@ -47,6 +47,12 @@ def rules_of(result: dict | list) -> list[str]:
     return sorted({v["rule"] for v in items})
 
 
+def fixture_gate(output, workspace, expected):
+    """좌표와 인용은 다른 검사가 보므로, 변형 출처와 관련된 위반만 골라 돌려준다."""
+    noise = {"coordinate_absent", "quote_mismatch", "file_missing", "schema_violation"}
+    return [v for v in R.fixture_file_gates(output, workspace, "cand-01", expected) if v["rule"] not in noise]
+
+
 JAVA = """package demo;
 
 public class Counter {
@@ -246,6 +252,43 @@ def main() -> int:
         gen_breach["spec"]["self_assessment"] = "맞다"
         check("schema: self_assessment in spec is a role breach",
               rules_of(validate_output(gen_breach, "fixture_gen_output.schema.json")) == ["role_breach"])
+
+        # --- 변형의 출처. 신고와 실제 파일이 맞아야 하고, 하네스가 더한 것은 근거를 요구한다.
+        target_src = copy.deepcopy(gen)
+        target_src["spec"]["variant_sources"] = {"PESSIMISTIC": {"origin": "target", "calls": "Svc.lockThenSave"}}
+        check("variant source: a target-sourced variant needs no added file",
+              fixture_gate(target_src, ws, ["PESSIMISTIC"]) == [])
+        check("variant source: an expected strategy with no declared source fails",
+              rules_of(fixture_gate(gen, ws, ["PESSIMISTIC"])) == ["variant_source_absent"])
+        harness_src = copy.deepcopy(target_src)
+        harness_src["spec"]["variant_sources"]["PESSIMISTIC"] = {
+            "origin": "harness", "calls": "LockedSubscribe.run", "same_work": "같은 조회와 같은 저장을 부른다"}
+        check("variant source: claiming a harness implementation without the file fails",
+              rules_of(fixture_gate(harness_src, ws, ["PESSIMISTIC"])) == ["variant_impl_missing"])
+        impl = ws / "src/test/java/demo/LockedSubscribe.java"
+        impl.parent.mkdir(parents=True, exist_ok=True)
+        impl.write_text("package demo;\nclass LockedSubscribe {}\n", encoding="utf-8")
+        with_impl = copy.deepcopy(harness_src)
+        with_impl["files"].append({"path": "src/test/java/demo/LockedSubscribe.java", "role": "variant_impl"})
+        check("variant source: a harness implementation with the file and a reason passes",
+              fixture_gate(with_impl, ws, ["PESSIMISTIC"]) == [], str(fixture_gate(with_impl, ws, ["PESSIMISTIC"])))
+        no_reason = copy.deepcopy(with_impl)
+        del no_reason["spec"]["variant_sources"]["PESSIMISTIC"]["same_work"]
+        check("variant source: a harness implementation without a reason fails",
+              rules_of(fixture_gate(no_reason, ws, ["PESSIMISTIC"])) == ["same_work_absent"])
+        unclaimed = copy.deepcopy(with_impl)
+        unclaimed["spec"]["variant_sources"]["PESSIMISTIC"]["origin"] = "target"
+        del unclaimed["spec"]["variant_sources"]["PESSIMISTIC"]["same_work"]
+        check("variant source: an added implementation that nobody claims fails",
+              rules_of(fixture_gate(unclaimed, ws, ["PESSIMISTIC"])) == ["variant_impl_unclaimed"])
+
+        # --- 쓰기 범위. 측정 대상인 src/main 이 움직이면 탈락이다.
+        check("write scope: test sources are inside the scope",
+              R.outside_write_scope(["src/test/java/demo/A.java"], "c") == [])
+        check("write scope: touching the measured code fails",
+              rules_of(R.outside_write_scope(["src/main/java/demo/Counter.java", "pom.xml"], "c")) == ["write_scope"])
+        check("write scope: it names every offending path",
+              len(R.outside_write_scope(["src/main/java/demo/Counter.java", "pom.xml"], "c")) == 2)
 
         # --- 채점 자산. 루브릭 축과 스키마 축이 같고, 근거에 섞인 점수는 역할 침범이다.
         fixture_rubric = yaml.safe_load((R.RUBRICS_DIR / "fixture.rubric.yaml").read_text(encoding="utf-8"))

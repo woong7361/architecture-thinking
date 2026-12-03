@@ -325,8 +325,8 @@ def stage_discover(args, client, run_dir: Path, workspace: Path, ledger: Ledger,
 
 # ---------------------------------------------------------------- 단계 2 픽스처
 
-def fixture_file_gates(output: dict, workspace: Path, cid: str) -> list[dict]:
-    """스키마를 지난 산출에 대해 좌표·인용·파일 실존을 본다."""
+def fixture_file_gates(output: dict, workspace: Path, cid: str, expected: list[str]) -> list[dict]:
+    """스키마를 지난 산출에 대해 좌표·인용·파일 실존과 쓰기 범위를 본다."""
     spec = output["spec"]
     violations = check_location(cid, "spec.target", spec["target"], workspace)
     violations += check_evidence(cid, spec.get("evidence", []), workspace)
@@ -338,6 +338,24 @@ def fixture_file_gates(output: dict, workspace: Path, cid: str) -> list[dict]:
     if spec.get("candidate_id") != cid:
         violations.append(violation("schema_violation", cid, "spec.candidate_id",
                                     f"후보 id 가 다르다: {spec.get('candidate_id')}"))
+
+    # 하네스가 더한 변형 구현은 신고와 실제가 맞아야 한다. 신고만 하고 안 쓰면 그 전략의 숫자가 어디서 왔는지 모른다.
+    sources = spec.get("variant_sources") or {}
+    impls = [item["path"] for item in output["files"] if item["role"] == "variant_impl"]
+    for strategy in expected:
+        entry = sources.get(strategy)
+        if entry is None:
+            violations.append(violation("variant_source_absent", cid, f"spec.variant_sources/{strategy}",
+                                        "대상에 있다고 추출기가 본 전략인데 변형의 출처가 적혀 있지 않다"))
+        elif entry["origin"] == "harness" and not impls:
+            violations.append(violation("variant_impl_missing", cid, f"spec.variant_sources/{strategy}",
+                                        "하네스가 더한 구현이라고 적었는데 variant_impl 역할의 파일이 없다"))
+        elif entry["origin"] == "harness" and not entry.get("same_work"):
+            violations.append(violation("same_work_absent", cid, f"spec.variant_sources/{strategy}",
+                                        "하네스가 더한 구현은 invoke 와 같은 업무를 한다는 근거를 적어야 한다"))
+    if impls and not any(e.get("origin") == "harness" for e in sources.values()):
+        violations.append(violation("variant_impl_unclaimed", cid, impls[0],
+                                    "variant_impl 파일이 있는데 어느 전략도 하네스 출처로 적혀 있지 않다"))
     return violations
 
 
@@ -383,6 +401,20 @@ def _gate_violations(gates: list[dict], cid: str, test_class: str) -> tuple[list
             status = "UNMEASURED" if status != "FAIL" else status
             violations.append(violation("unmeasured", cid, gate["gate"], gate["detail"], verdict="unmeasured"))
     return violations, gates, status
+
+
+# 하네스가 쓸 수 있는 자리. 측정 대상인 src/main 은 건드리지 않는다.
+#
+# 패치를 src/main 이 아니라 여기에 두는 이유가 있다. 변형은 같은 업무를 다른 락으로 하는 형제 구현이므로 대상을
+# 고칠 필요가 없고, 고치지 않으면 다섯 전략이 한 번에 컴파일되어 같은 JVM 과 같은 컨테이너에서 돈다. 전략마다
+# 되돌리고 다시 올리면 무대가 갈라져 전략 차이가 아니라 실행 환경 차이를 재게 된다.
+WRITE_SCOPE = ("src/test/",)
+
+
+def outside_write_scope(laid: list[str], cid: str) -> list[dict]:
+    """쓰기 범위 밖에 얹힌 것을 본다. 대상 코드가 움직이면 측정 대상 자체가 바뀐다."""
+    return [violation("write_scope", cid, path, f"쓰기 범위 {WRITE_SCOPE} 밖에 얹혔다")
+            for path in laid if not any(path.startswith(prefix) for prefix in WRITE_SCOPE)]
 
 
 def files_block(output: dict, workspace: Path) -> list[dict]:
@@ -502,6 +534,8 @@ def stage_fixture(args, client, run_dir: Path, workspace: Path, ledger: Ledger, 
     previous: dict | None = None
     violations: list[dict] = []
     weak: list[dict] = []
+    # 이 후보를 시작할 때 이미 얹혀 있던 것. 앞 후보가 쓴 파일을 이 후보의 산출로 세지 않는다.
+    baseline_changes = W.paths_of(W.changes(workspace))
 
     def finish(status: str, iteration: int, output: dict | None, **extra) -> dict:
         record = {"candidate_id": cid, "status": status, "iteration": iteration,
@@ -538,9 +572,16 @@ def stage_fixture(args, client, run_dir: Path, workspace: Path, ledger: Ledger, 
             ledger.append("stage", stage=stage, candidate=cid, iteration=iteration, path=str(out_path))
         previous = output
 
+        # 기준선 대비 얹힌 것을 기록한다. 모델의 신고가 아니라 실제로 움직인 것이다.
+        laid = W.added_since(workspace, baseline_changes)
+        write_json(run_dir / f"{cid}.laid.i{iteration}.json", {"paths": laid})
+        (run_dir / f"{cid}.laid.i{iteration}.diff").write_text(W.diff(workspace, laid), encoding="utf-8")
+        ledger.append("laid", stage=stage, candidate=cid, iteration=iteration, paths=laid)
+
         violations = validate_output(output, SCHEMA_BY_STAGE[stage])["violations"]
         if not violations:
-            violations = fixture_file_gates(output, workspace, cid)
+            violations = fixture_file_gates(output, workspace, cid, shared["expected_strategies"])
+            violations += outside_write_scope(laid, cid)
         gates: list[dict] = []
         status = "FAIL"
         if not violations:
@@ -571,9 +612,12 @@ def stage_fixture(args, client, run_dir: Path, workspace: Path, ledger: Ledger, 
             print(f"{cid}: iteration {iteration} 위반 {len(violations)}건 → "
                   f"{'정제' if iteration <= FIXTURE_REFINE_CAP else '상한 초과'}")
 
-    ledger.append("terminal", candidate=cid, status="FIXTURE_FAILED", reason="refine_cap")
+    # 상한을 넘겼으면 이 후보가 얹은 것을 걷어낸다. 남겨 두면 다음 후보의 컴파일과 측정에 섞인다.
+    reverted = W.revert(workspace, W.added_since(workspace, baseline_changes))
+    ledger.append("terminal", candidate=cid, status="FIXTURE_FAILED", reason="refine_cap", reverted=reverted)
+    print(f"{cid}: 얹은 것 {len(reverted)}개를 기준선으로 되돌렸다")
     return finish("FIXTURE_FAILED", FIXTURE_REFINE_CAP + 1, previous, violations=violations,
-                  weak=[w["axis"] for w in weak])
+                  weak=[w["axis"] for w in weak], reverted=reverted)
 
 
 # ---------------------------------------------------------------- 단계 4 격자
