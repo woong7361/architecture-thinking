@@ -237,6 +237,25 @@ def ensure_bench_core_installed(args, ledger: Ledger) -> None:
         raise SystemExit(f"bench-core 설치가 실패했다:\n{result.stdout[-2000:]}\n{result.stderr[-2000:]}")
 
 
+def kill_tree(pid: int) -> str:
+    """그 프로세스와 자손을 전부 죽인다. 무엇으로 죽였는지 돌려준다.
+
+    mvn 만 죽이면 surefire 가 띄운 자식 JVM 이 살아남는다. 실제로 상한에 걸린 격자의 JVM 이 두 시간 더 돌면서
+    로그에 측정값을 계속 썼고 테스트 컨테이너도 잡고 있었다. 그 상태로 다음 격자를 돌리면 두 측정이 같은
+    컨테이너와 같은 CPU 를 나눠 쓰므로, 전략 차이가 아니라 남은 프로세스의 간섭을 재게 된다.
+    """
+    if os.name == "nt":
+        result = run_command(["taskkill", "/F", "/T", "/PID", str(pid)])
+        return f"taskkill rc={result.returncode}"
+    import signal
+
+    try:
+        os.killpg(os.getpgid(pid), signal.SIGKILL)
+        return "killpg"
+    except (OSError, ProcessLookupError) as exc:
+        return f"killpg failed: {exc}"
+
+
 class MvnResult:
     def __init__(self, returncode: int, stdout: str, timed_out: bool) -> None:
         self.returncode = returncode
@@ -262,15 +281,21 @@ def run_mvn(args, workspace: Path, props: dict[str, str], test_class: str, log_p
     with log_path.open("wb") as log:
         log.write(f"$ {' '.join(command)}\n\n".encode("utf-8"))
         log.flush()
+        # POSIX 에서는 프로세스 그룹을 따로 만들어 둔다. 그래야 상한에 걸릴 때 자손까지 한 번에 죽일 수 있다.
         process = subprocess.Popen(command, cwd=str(workspace), stdout=log, stderr=subprocess.STDOUT,
-                                   env=mvn_env(args))
+                                   env=mvn_env(args), start_new_session=(os.name != "nt"))
         try:
             returncode = process.wait(timeout=timeout or args.timeout)
         except subprocess.TimeoutExpired:
             timed_out = True
-            process.kill()
+            how = kill_tree(process.pid)
             returncode = -1
-            log.write(f"\n--- runner: time limit {timeout or args.timeout}s reached, process killed\n".encode("utf-8"))
+            log.write(f"\n--- runner: time limit {timeout or args.timeout}s reached, "
+                      f"killed the process tree ({how})\n".encode("utf-8"))
+            try:
+                process.wait(timeout=60)
+            except subprocess.TimeoutExpired:
+                log.write(b"\n--- runner: the tree did not exit within 60s after the kill\n")
     raw = log_path.read_bytes()
     try:
         stdout = raw.decode("utf-8")

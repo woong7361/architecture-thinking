@@ -104,3 +104,9 @@ BENCH_SUMMARY strategy=PESSIMISTIC contention=2 conflict=0.10 requests=600 viola
 
 --- runner: time limit 7200s reached, process killed
 BENCH_SUMMARY strategy=PESSIMISTIC contention=2 conflict=0.50 requests=600 violations=0 min=9.8712 p50=14.0404 mean=14.5829 p95=19.7373 p99=NA max=26.4932 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=PESSIMISTIC contention=2 conflict=1.00 requests=600 violations=0 min=9.0619 p50=12.0400 mean=12.3748 p95=15.5255 p99=NA max=24.1390 overBudget=0.0000 observedConflict=0.5000 failRate=0.0000
+BENCH_SUMMARY strategy=PESSIMISTIC contention=10 conflict=0.00 requests=600 violations=0 min=14.9742 p50=24.2037 mean=31.1474 p95=63.0903 p99=NA max=164.9429 overBudget=0.0167 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=PESSIMISTIC contention=10 conflict=0.10 requests=600 violations=0 min=13.9464 p50=23.3359 mean=23.6191 p95=31.4753 p99=NA max=33.4040 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
+BENCH_SUMMARY strategy=PESSIMISTIC contention=10 conflict=0.50 requests=600 violations=0 min=13.0467 p50=20.7553 mean=20.6820 p95=25.4928 p99=NA max=28.8895 overBudget=0.0000 observedConflict=0.4000 failRate=0.0000
+BENCH_SUMMARY strategy=PESSIMISTIC contention=10 conflict=1.00 requests=600 violations=0 min=10.7951 p50=19.0499 mean=19.0025 p95=25.2651 p99=NA max=31.2454 overBudget=0.0000 observedConflict=0.9000 failRate=0.0000
+BENCH_SUMMARY strategy=OPTIMISTIC contention=2 conflict=0.00 requests=600 violations=0 min=10.9349 p50=14.9409 mean=15.8584 p95=21.4074 p99=NA max=34.0557 overBudget=0.0000 observedConflict=0.0000 failRate=0.0000
