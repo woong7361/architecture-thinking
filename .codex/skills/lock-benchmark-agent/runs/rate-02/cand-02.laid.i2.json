@@ -1,0 +1,6 @@
+{
+  "paths": [
+    "src/test/java/com/thinking/tennis/kata/AlertKataFixture.java",
+    "src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java"
+  ]
+}

@@ -1,0 +1,720 @@
+{
+  "claims": [
+    {
+      "id": "claim-01",
+      "sentence": "동시 요청 30, 충돌율 1.0에서 PESSIMISTIC의 p95 45.5171 ms는 SYNCHRONIZED 53.316 ms, REENTRANT_LOCK 59.8285 ms, OPTIMISTIC 145.1725 ms, REDIS 165.466 ms보다 낮다.",
+      "cells": [
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 30,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 45.5171
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 30,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 53.316
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 30,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 59.8285
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 30,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 145.1725
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 30,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 165.466
+        }
+      ],
+      "caveats": [
+        "spread"
+      ]
+    },
+    {
+      "id": "claim-02",
+      "sentence": "동시 요청 수만 한 단계 낮춘 동시 요청 10, 충돌율 1.0에서도 PESSIMISTIC의 p95 24.3456 ms와 p50 17.2324 ms가 REENTRANT_LOCK 27.3994 ms, SYNCHRONIZED 34.2141 ms, REDIS 66.9824 ms, OPTIMISTIC 83.8026 ms보다 낮다.",
+      "cells": [
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 24.3456
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "p50",
+          "value": 17.2324
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 27.3994
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 34.2141
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 66.9824
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 83.8026
+        }
+      ],
+      "caveats": [
+        "spread"
+      ]
+    },
+    {
+      "id": "claim-03",
+      "sentence": "충돌율만 한 단계 낮춘 동시 요청 30, 충돌율 0.5에서도 PESSIMISTIC의 p95 41.4491 ms가 REENTRANT_LOCK 46.3188 ms, SYNCHRONIZED 47.5523 ms, OPTIMISTIC 95.2392 ms, REDIS 101.6686 ms보다 낮다.",
+      "cells": [
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 30,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 41.4491
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 30,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 46.3188
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 30,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 47.5523
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 30,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 95.2392
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 30,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 101.6686
+        }
+      ],
+      "caveats": [
+        "spread"
+      ]
+    },
+    {
+      "id": "claim-04",
+      "sentence": "충돌율 1.0에서 PESSIMISTIC의 1위는 동시 요청 2에서 뒤집힌다. 동시 요청 10에서는 PESSIMISTIC의 p95 24.3456 ms가 SYNCHRONIZED 34.2141 ms보다 낮지만, 동시 요청 2에서는 SYNCHRONIZED가 p95 15.1139 ms와 p50 10.7784 ms로 PESSIMISTIC의 15.9998 ms와 11.4347 ms보다 낮다.",
+      "cells": [
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 24.3456
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 34.2141
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 15.1139
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "p95",
+          "value": 15.9998
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "p50",
+          "value": 10.7784
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "p50",
+          "value": 11.4347
+        }
+      ],
+      "caveats": [
+        "spread"
+      ]
+    },
+    {
+      "id": "claim-05",
+      "sentence": "동시 요청 30에서 PESSIMISTIC의 1위는 충돌율 0.5에서 0.1로 내려가면 뒤집힌다. 충돌율 0.5에서는 p95 41.4491 ms로 SYNCHRONIZED 47.5523 ms보다 낮지만, 충돌율 0.1에서는 37.4014 ms로 SYNCHRONIZED 30.2311 ms, REENTRANT_LOCK 31.858 ms, REDIS 33.5452 ms보다 높다.",
+      "cells": [
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 30,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 41.4491
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 30,
+          "conflict_rate": 0.5,
+          "metric": "p95",
+          "value": 47.5523
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 30,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 37.4014
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 30,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 30.2311
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 30,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 31.858
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 30,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 33.5452
+        }
+      ],
+      "caveats": [
+        "spread"
+      ]
+    },
+    {
+      "id": "claim-06",
+      "sentence": "동시 요청 2에서는 충돌율 0.0과 0.1 두 조건 모두 PESSIMISTIC의 p50이 가장 낮아 6.0099 ms와 11.7234 ms이고, 같은 조건의 REENTRANT_LOCK은 11.7994 ms와 11.9494 ms, SYNCHRONIZED는 12.2258 ms와 13.9673 ms다.",
+      "cells": [
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "p50",
+          "value": 6.0099
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "p50",
+          "value": 11.7994
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 2,
+          "conflict_rate": 0.0,
+          "metric": "p50",
+          "value": 12.2258
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p50",
+          "value": 11.7234
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p50",
+          "value": 11.9494
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "p50",
+          "value": 13.9673
+        }
+      ],
+      "caveats": [
+        "spread"
+      ]
+    },
+    {
+      "id": "claim-07",
+      "sentence": "동시 요청 10에서 충돌율 0.0과 0.1과 0.5 세 조건 모두 REENTRANT_LOCK의 p50이 19.8146 ms, 19.8998 ms, 18.6233 ms로 SYNCHRONIZED의 20.1091 ms, 20.0694 ms, 18.8286 ms보다 낮다.",
+      "cells": [
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p50",
+          "value": 19.8146
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 0.0,
+          "metric": "p50",
+          "value": 20.1091
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p50",
+          "value": 19.8998
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 0.1,
+          "metric": "p50",
+          "value": 20.0694
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "p50",
+          "value": 18.6233
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "p50",
+          "value": 18.8286
+        }
+      ]
+    },
+    {
+      "id": "claim-08",
+      "sentence": "동시 요청 30, 충돌율 0.1 이하 두 조건에서는 SYNCHRONIZED의 p50이 25.161 ms와 23.8365 ms, p95가 31.8026 ms와 30.2311 ms로 REENTRANT_LOCK의 p50 26.1687 ms와 26.7027 ms, p95 34.9881 ms와 31.858 ms보다 낮다.",
+      "cells": [
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 30,
+          "conflict_rate": 0.0,
+          "metric": "p50",
+          "value": 25.161
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 30,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 31.8026
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 30,
+          "conflict_rate": 0.0,
+          "metric": "p50",
+          "value": 26.1687
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 30,
+          "conflict_rate": 0.0,
+          "metric": "p95",
+          "value": 34.9881
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 30,
+          "conflict_rate": 0.1,
+          "metric": "p50",
+          "value": 23.8365
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 30,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 30.2311
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 30,
+          "conflict_rate": 0.1,
+          "metric": "p50",
+          "value": 26.7027
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 30,
+          "conflict_rate": 0.1,
+          "metric": "p95",
+          "value": 31.858
+        }
+      ],
+      "caveats": [
+        "spread"
+      ]
+    },
+    {
+      "id": "claim-09",
+      "sentence": "OPTIMISTIC의 failure_rate는 동시 요청 2, 충돌율 1.0과 동시 요청 10, 충돌율 0.5와 동시 요청 30, 충돌율 0.1에서 모두 0.0이고, 동시 요청 10, 충돌율 1.0에서 0.5, 동시 요청 30, 충돌율 0.5에서 0.3333, 동시 요청 30, 충돌율 1.0에서 0.833으로 올라간다.",
+      "cells": [
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "failure_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "failure_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 30,
+          "conflict_rate": 0.1,
+          "metric": "failure_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "failure_rate",
+          "value": 0.5
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 30,
+          "conflict_rate": 0.5,
+          "metric": "failure_rate",
+          "value": 0.3333
+        },
+        {
+          "strategy": "OPTIMISTIC",
+          "contention": 30,
+          "conflict_rate": 1.0,
+          "metric": "failure_rate",
+          "value": 0.833
+        }
+      ]
+    },
+    {
+      "id": "claim-10",
+      "sentence": "OPTIMISTIC이 요청을 잃는 동시 요청 10, 충돌율 1.0과 동시 요청 30, 충돌율 1.0에서 나머지 네 전략의 failure_rate는 모두 0.0이다.",
+      "cells": [
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "failure_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "PESSIMISTIC",
+          "contention": 30,
+          "conflict_rate": 1.0,
+          "metric": "failure_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 30,
+          "conflict_rate": 1.0,
+          "metric": "failure_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "REENTRANT_LOCK",
+          "contention": 30,
+          "conflict_rate": 1.0,
+          "metric": "failure_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 30,
+          "conflict_rate": 1.0,
+          "metric": "failure_rate",
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "id": "claim-11",
+      "sentence": "지연 예산 200 ms를 넘긴 요청이 나온 측정 조건은 SYNCHRONIZED 동시 요청 2, 충돌율 0.5의 over_budget_rate 0.002와 REDIS 동시 요청 30, 충돌율 1.0의 0.001 둘뿐이고, 그 이웃 조건은 모두 0.0이다.",
+      "cells": [
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 2,
+          "conflict_rate": 0.5,
+          "metric": "over_budget_rate",
+          "value": 0.002
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 2,
+          "conflict_rate": 0.1,
+          "metric": "over_budget_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "over_budget_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "SYNCHRONIZED",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "over_budget_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 30,
+          "conflict_rate": 1.0,
+          "metric": "over_budget_rate",
+          "value": 0.001
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 30,
+          "conflict_rate": 0.5,
+          "metric": "over_budget_rate",
+          "value": 0.0
+        },
+        {
+          "strategy": "REDIS",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "over_budget_rate",
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "id": "claim-12",
+      "sentence": "NONE은 동시 요청 30, 충돌율 0.1에서 violations 204, 동시 요청 2, 충돌율 1.0에서 1500, 동시 요청 10, 충돌율 0.5에서 1200, 동시 요청 10, 충돌율 1.0에서 2700, 동시 요청 30, 충돌율 0.5에서 1428, 동시 요청 30, 충돌율 1.0에서 2958을 내어 실격되었다.",
+      "cells": [
+        {
+          "strategy": "NONE",
+          "contention": 30,
+          "conflict_rate": 0.1,
+          "metric": "violations",
+          "value": 204
+        },
+        {
+          "strategy": "NONE",
+          "contention": 2,
+          "conflict_rate": 1.0,
+          "metric": "violations",
+          "value": 1500
+        },
+        {
+          "strategy": "NONE",
+          "contention": 10,
+          "conflict_rate": 0.5,
+          "metric": "violations",
+          "value": 1200
+        },
+        {
+          "strategy": "NONE",
+          "contention": 10,
+          "conflict_rate": 1.0,
+          "metric": "violations",
+          "value": 2700
+        },
+        {
+          "strategy": "NONE",
+          "contention": 30,
+          "conflict_rate": 0.5,
+          "metric": "violations",
+          "value": 1428
+        },
+        {
+          "strategy": "NONE",
+          "contention": 30,
+          "conflict_rate": 1.0,
+          "metric": "violations",
+          "value": 2958
+        }
+      ]
+    }
+  ],
+  "recommendation": {
+    "kind": "conditional",
+    "regions": [
+      {
+        "when": "인스턴스가 하나이고, MySQL 8.4.8의 REPEATABLE-READ와 Redis 7.4가 CPU 20개 한 호스트에 함께 있으며 Hikari 풀이 40인 이 구성에서, 충돌율 1.0이고 동시 요청 10 이상",
+        "strategy": "PESSIMISTIC"
+      },
+      {
+        "when": "인스턴스가 하나이고, MySQL 8.4.8의 REPEATABLE-READ와 Redis 7.4가 CPU 20개 한 호스트에 함께 있으며 Hikari 풀이 40인 이 구성에서, 충돌율 0.5이고 동시 요청 30",
+        "strategy": "PESSIMISTIC"
+      },
+      {
+        "when": "인스턴스가 하나이고, MySQL 8.4.8의 REPEATABLE-READ와 Redis 7.4가 CPU 20개 한 호스트에 함께 있으며 Hikari 풀이 40인 이 구성에서, 충돌율 0.1 이하이고 동시 요청 2",
+        "strategy": "PESSIMISTIC"
+      },
+      {
+        "when": "인스턴스가 하나이고, MySQL 8.4.8의 REPEATABLE-READ와 Redis 7.4가 CPU 20개 한 호스트에 함께 있으며 Hikari 풀이 40인 이 구성에서, 충돌율 0.5 이상이고 동시 요청 2",
+        "strategy": "SYNCHRONIZED"
+      },
+      {
+        "when": "인스턴스가 하나이고, MySQL 8.4.8의 REPEATABLE-READ와 Redis 7.4가 CPU 20개 한 호스트에 함께 있으며 Hikari 풀이 40인 이 구성에서, 충돌율 0.5 이하이고 동시 요청 10",
+        "strategy": "REENTRANT_LOCK"
+      },
+      {
+        "when": "인스턴스가 하나이고, MySQL 8.4.8의 REPEATABLE-READ와 Redis 7.4가 CPU 20개 한 호스트에 함께 있으며 Hikari 풀이 40인 이 구성에서, 충돌율 0.1 이하이고 동시 요청 30",
+        "strategy": "SYNCHRONIZED"
+      }
+    ],
+    "conditions": [
+      "contention",
+      "conflict_rate",
+      "instances",
+      "environment"
+    ],
+    "based_on": [
+      "claim-01",
+      "claim-02",
+      "claim-03",
+      "claim-04",
+      "claim-05",
+      "claim-06",
+      "claim-07",
+      "claim-08",
+      "claim-09",
+      "claim-10",
+      "claim-12"
+    ],
+    "gives_up": "PESSIMISTIC을 고른 구역은 모든 요청에 잠금용 DB 왕복을 하나 더 치러 동시 요청 30, 충돌율 0.5에서 p50이 28.655 ms로 SYNCHRONIZED의 25.0882 ms보다 높고, in-JVM 락을 고른 구역은 인스턴스가 하나라는 전제 자체를 치른다."
+  },
+  "divergence": {
+    "general_claim": "충돌이 드물면 낙관적 락이 비관적 락보다 빠르다.",
+    "cells": [
+      {
+        "strategy": "OPTIMISTIC",
+        "contention": 2,
+        "conflict_rate": 0.0,
+        "metric": "p50",
+        "value": 13.8287
+      },
+      {
+        "strategy": "PESSIMISTIC",
+        "contention": 2,
+        "conflict_rate": 0.0,
+        "metric": "p50",
+        "value": 6.0099
+      },
+      {
+        "strategy": "OPTIMISTIC",
+        "contention": 2,
+        "conflict_rate": 0.0,
+        "metric": "wait_share",
+        "value": 0.0
+      },
+      {
+        "strategy": "OPTIMISTIC",
+        "contention": 2,
+        "conflict_rate": 0.0,
+        "metric": "observed_conflict",
+        "value": 0.0
+      },
+      {
+        "strategy": "OPTIMISTIC",
+        "contention": 2,
+        "conflict_rate": 0.0,
+        "metric": "failure_rate",
+        "value": 0.0
+      },
+      {
+        "strategy": "OPTIMISTIC",
+        "contention": 30,
+        "conflict_rate": 0.0,
+        "metric": "p50",
+        "value": 33.875
+      },
+      {
+        "strategy": "PESSIMISTIC",
+        "contention": 30,
+        "conflict_rate": 0.0,
+        "metric": "p50",
+        "value": 29.943
+      }
+    ],
+    "mechanism": "이 조건에서 OPTIMISTIC의 wait_share는 0.0이고 observed_conflict도 0.0이며 failure_rate도 0.0이다. 기다린 요청도 없고 실패한 시도도 없으므로 p50 13.8287 ms와 PESSIMISTIC의 6.0099 ms의 차이는 경합이나 재시도에서 나온 것이 아니라 요청마다 고정으로 붙는 작업에서 나온다. 낙관적 락 변형은 version 조회와 조건부 UPDATE를 요청마다 수행하고, 비관적 락 변형은 잠금 조회 왕복 하나를 수행한다. 충돌이 없다는 전제는 낙관적 락이 아낀다고 말하는 대기 시간을 0으로 만들어 버리고, 남는 것은 더해진 작업뿐이다. 동시 요청 30, 충돌율 0.0에서도 같은 방향으로 33.875 ms와 29.943 ms로 벌어진다.",
+    "holds_when": "이 표 안에는 그 일반론이 참이 되는 측정 조건이 없다. 열두 조합 전부에서 PESSIMISTIC의 p50과 p95가 OPTIMISTIC보다 낮다. 참이 되려면 비관적 락이 쥐는 구간이 길어 다른 요청의 대기가 요청당 추가 작업보다 커지거나, 잠금을 얻는 왕복 자체가 version 확인과 조건부 UPDATE보다 비싼 무대여야 하고, 이 측정은 그런 조건을 포함하지 않는다."
+  },
+  "limits": [
+    "구역별 순위는 1순위 지표인 over_budget_rate가 거의 모든 조건에서 0.0이므로 p95로 정하고, p95 차이가 그 조건의 산포 안에 들어가는 자리에서만 p50으로 갈랐다. 다른 기준을 쓰면 구역 경계가 달라진다.",
+    "SYNCHRONIZED와 REENTRANT_LOCK의 차이는 동시 요청 10의 충돌율 0.5 이하에서 p95로 0.2에서 1.1 ms이고 그 조건들의 p95 산포가 그 폭을 넘는다. 두 전략의 구역 경계는 이 표로 가려지지 않으며, 그 구역의 선택은 산포가 작은 p50에서 나왔다.",
+    "측정이 단일 JVM에서 이루어졌다. SYNCHRONIZED와 REENTRANT_LOCK의 값은 인스턴스가 하나일 때만 해당하며, 인스턴스가 둘 이상인 환경의 값은 이 표에 없다. 그러므로 위 구역은 인스턴스 1 밖으로 넓어지지 않는다.",
+    "값은 이 하드웨어와 컨테이너 구성에서 나온 것이므로 절대값을 다른 환경으로 옮길 수 없다. 전략 사이의 상대 순서만 이 환경 안에서 읽을 수 있다.",
+    "불변식은 추정이다. 활성 신청이 하나를 넘지 않아야 한다는 조건을 업무가 장애로 보는지는 이 측정이 확인하지 않았다.",
+    "값이 빈 조건은 없고 백분위를 비워 둔 조건도 없으나, 조건마다 반복이 세 번뿐이어서 산포 판정 자체의 표본이 작다.",
+    "다수의 조건에서 산포가 임계를 넘었고 특히 p99와 max가 그렇다. 그 통계를 인용한 비교는 반복 사이 흔들림 안에 들어갈 수 있다.",
+    "NONE의 observed_conflict는 설계 충돌율이 1.0인 조건에서도 모두 0.0이다. 락이 없는 기준선에서는 충돌이 집계되지 않으므로 관측 충돌율을 전략 사이에 같은 뜻으로 비교할 수 없다.",
+    "설계 충돌율과 관측 충돌율이 어긋난 조건이 있다. 동시 요청 2, 충돌율 1.0에서 관측값이 0.5이고, SYNCHRONIZED와 REENTRANT_LOCK과 REDIS와 OPTIMISTIC의 동시 요청 2, 충돌율 0.5 조건에서는 0.0이므로 설계대로 충돌이 일어나지 않은 자리가 있다. 충돌율로 나눈 구역 경계도 그만큼 흐리다.",
+    "지연 예산을 넘긴 조건이 둘뿐이어서 1순위 지표로는 전략을 거의 가릴 수 없다. 순위는 사실상 p95와 p50에서 나왔다.",
+    "표는 전략마다 쥐는 구간이 다른 상태로 측정되었다. 비관적 락과 낙관적 락은 대상 코드가 잠그는 경로를 가리키고 나머지는 호출 전체를 감싸므로, 같은 조건의 숫자에 변형 경로의 추가 작업이 섞여 있다.",
+    "도메인 프로필이 없어 어느 구역이 실제 트래픽에 해당하는지 이 측정으로는 고를 수 없다. 구역 하나로 좁히려면 운영의 동시 요청 수와 충돌율이 필요하다."
+  ]
+}

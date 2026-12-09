@@ -1,0 +1,163 @@
+{
+  "candidate_id": "cand-02",
+  "status": "UNMEASURED",
+  "iteration": 1,
+  "spec": {
+    "candidate_id": "cand-02",
+    "target": {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+      "method": "subscribe",
+      "lines": [
+        14,
+        19
+      ]
+    },
+    "resource": "alert_subscriptions 테이블에서 userId·courtId·playDate·timeSlot이 모두 같고 status='WATCHING'인 행",
+    "lock_key": "user_id, court_id, play_date, time_slot",
+    "invariant": "한 사용자가 같은 코트의 같은 날짜 같은 시간대에 대해 유효한 알림 신청을 둘 이상 가지지 않는다. 같은 조건으로 다시 신청하면 이미 가진 신청 하나를 그대로 받는다.",
+    "invariant_check": "check() 가 alert_subscriptions 에서 status = 'WATCHING' 인 행만 골라 user_id, court_id, play_date, time_slot 으로 묶고 COUNT(*) > 1 인 묶음마다 COUNT(*) - 1 을 위반 건수로 더한다. 묶음이 하나로 남으면 subscribe 가 돌려준 신청이 그 한 행이다. status 가 WATCHING 이 아닌 행은 세지 않으므로 끝난 신청은 집계에서 빠진다.",
+    "key_index_changes": "alert_subscriptions.user_id. keyIndex + 1 을 user_id 로 쓰고 court_id 와 play_date 와 time_slot 은 고정한다. user_id 는 불변식의 식별 열이므로 keyIndex 가 다르면 자원도 다르다.",
+    "evidence": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [
+          16,
+          16
+        ],
+        "quote": "return repository.findActive(command)"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [
+          17,
+          17
+        ],
+        "quote": ".orElseGet(() -> repository.save(new AlertSubscription(command)))"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          57,
+          57
+        ],
+        "quote": "entityManager.persist(subscription);"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+        "lines": [
+          16,
+          16
+        ],
+        "quote": "repository.lockUserForUpdate(command.userId());"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+        "lines": [
+          18,
+          18
+        ],
+        "quote": "if (!repository.advanceUserVersion(command.userId(), version)) {"
+      }
+    ],
+    "out_of_scope": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+        "lines": [
+          22,
+          54
+        ],
+        "reason": "같은 AlertService.subscribe 를 Redis 락으로 감싸는 경로다. 이 측정의 REDIS 전략은 하네스 어댑터가 픽스처 키로 잠그므로 이 클래스를 거치지 않고, 이 경로가 쓰는 키 이름공간도 어댑터의 것과 달라 측정 중 서로를 막지 않는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertLockKey.java",
+        "lines": [
+          7,
+          9
+        ],
+        "reason": "대상의 락 키 생성이다. court_id 와 play_date 와 time_slot 으로만 키를 만들어 user_id 가 빠지므로 불변식의 식별 열과 범위가 다르다. 픽스처는 이 코드를 쓰지 않고 네 열로 키를 만든다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+        "lines": [
+          15,
+          21
+        ],
+        "reason": "신청 락과 빈자리 락을 함께 얻는 발송 경로다. alert_subscriptions 행을 읽거나 쓰지 않고 invoke 경로가 이 락들을 얻지도 않으므로 측정에 들어가지 않는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java",
+        "lines": [
+          16,
+          27
+        ],
+        "reason": "발송 경로와 같은 두 락을 반대 순서로 얻는 갱신 경로다. invoke 경로와 변형 경로가 이 두 락을 얻지 않으므로 그 순서 차이의 위험은 이 측정의 숫자에 나타나지 않는다."
+      }
+    ],
+    "instances_assumed": 1,
+    "variant_sources": {
+      "PESSIMISTIC": {
+        "origin": "target",
+        "calls": "PessimisticAlertService.subscribe",
+        "extra_work": "invoke 보다 왕복이 하나 많다. kata_users 행을 PESSIMISTIC_WRITE 로 잡는 조회를 먼저 하고 그 뒤에 invoke 와 같은 findActive 와 persist 를 한다.",
+        "extra_work_metric": "지연 분포. 그 한 왕복이 충돌이 없는 요청의 지연에도 더해진다. 기다림은 DB 안에서 일어나 호출자에게 보이지 않으므로 관측 충돌에는 잡히지 않고 rowLockWaits 의 회차 전후 차이로만 나타난다."
+      },
+      "OPTIMISTIC": {
+        "origin": "target",
+        "calls": "OptimisticSubscriptionAttempt.subscribe",
+        "extra_work": "invoke 보다 왕복이 둘 많다. kata_users 의 version 을 읽는 SELECT 와 그 값을 조건으로 version 을 올리는 UPDATE 를 먼저 하고, 그 UPDATE 가 0행을 고치면 트랜잭션을 버리고 처음부터 다시 한다. 재시도 상한 5 는 OptimisticAlertService 의 기본 정책과 같은 값이다.",
+        "extra_work_metric": "지연 분포와 요청당 재시도 횟수. 버린 시도에 쓴 두 왕복이 그 요청의 지연에 들어가고, 재시도가 DB 호출 수를 늘리므로 처리한 속도에도 섞인다."
+      }
+    },
+    "lock_section": {
+      "held_work": "어댑터가 감싸는 네 전략은 invoke 전체를 쥔다. AlertService.subscribe 의 트랜잭션 하나이고, 활성 신청을 찾는 findActive 조회와 없을 때의 persist 와 커밋이 그 안에 있다. 변형으로 붙는 두 전략은 kata_users 행 잠금을 얻은 시점부터 같은 트랜잭션이 커밋될 때까지 쥔다. 비관적은 PESSIMISTIC_WRITE 조회가 성공한 뒤부터이고, 낙관적은 version 을 올리는 UPDATE 가 한 행을 고친 뒤부터다.",
+      "beyond_invariant": "없음. 잠금을 쥔 동안 하는 업무는 findActive 조회와 persist 뿐이고 둘 다 불변식 판정에 쓰인다. 다만 두 변형이 잡는 것은 kata_users 행 하나이므로 범위는 불변식보다 넓다. 같은 사용자의 다른 코트나 날짜나 시간대 요청까지 한 줄로 세운다. 이 측정은 코트와 날짜와 시간대를 고정하므로 그 넓은 부분이 작동하지 않고, 두 변형의 숫자는 범위가 락 키와 같을 때의 값이다.",
+      "acquisitions": [
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+          "lines": [
+            33,
+            35
+          ],
+          "note": "kata_users 행을 PESSIMISTIC_WRITE 로 잠근다. 비관적 변형이 가장 먼저 얻는 잠금이다."
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+          "lines": [
+            44,
+            53
+          ],
+          "note": "version 을 조건으로 하는 UPDATE 가 같은 kata_users 행의 배타 잠금을 얻는다. 낙관적 변형이 가장 먼저 얻는 잠금이다."
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+          "lines": [
+            57,
+            57
+          ],
+          "note": "persist 가 새 alert_subscriptions 행의 배타 잠금과 외래 키가 가리키는 kata_users 행의 공유 잠금을 얻는다. invoke 경로에서는 유일한 잠금이고, 두 변형 경로에서는 위의 kata_users 행 잠금 다음 두 번째로 얻는다."
+        }
+      ],
+      "reversed_order_paths": []
+    }
+  },
+  "files": [
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/AlertSubscribeRateFixture.java",
+      "role": "fixture"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/AlertSubscribeRateBenchTest.java",
+      "role": "test"
+    }
+  ],
+  "test_class": "AlertSubscribeRateBenchTest",
+  "violations": [
+    {
+      "rule": "unmeasured",
+      "point": "cand-02",
+      "where": "AlertSubscribeRateBenchTest",
+      "detail": "이 회차에 쓰지 않은 파일이 컴파일되지 않았다. 모델이 고칠 수 없는 원인이다: LockBenchmarkTest.java. 로그 꼬리:\n[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/rate-01/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[156,89] cannot find symbol\n  symbol:   method conflictRate()\n  location: class com.thinking.bench.Cell\n[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/rate-01/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[211,73] cannot find symbol\n  symbol:   method contention()\n  location: class com.thinking.bench.Cell\n[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/rate-01/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[212,36] cannot find symbol\n  symbol:   method conflictRate()\n  location: class com.thinking.bench.Cell\n[INFO] 5 errors \n[INFO] -------------------------------------------------------------\n[INFO] ------------------------------------------------------------------------\n[INFO] BUILD FAILURE\n[INFO] ------------------------------------------------------------------------\n[INFO] Total time:  2.546 s\n[INFO] Finished at: 2026-12-08T16:32:51+09:00\n[INFO] ------------------------------------------------------------------------\n[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.14.1:testCompile (default-testCompile) on project alert-kata: Compilation failure: Compilation failure: \n[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/rate-01/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[127,35] cannot find symbol\n[ERROR]   symbol:   method contentions()\n[ERROR]   location: variable config of type com.thinking.bench.GridConfig\n[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/rate-01/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[128,44] cannot find symbol\n[ERROR]   symbol:   method assign(int,double)\n[ERROR]   location: class com.thinking.bench.KeyPlan\n[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/rate-01/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[156,89] cannot find symbol\n[ERROR]   symbol:   method conflictRate()\n[ERROR]   location: class com.thinking.bench.Cell\n[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/rate-01/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[211,73] cannot find symbol\n[ERROR]   symbol:   method contention()\n[ERROR]   location: class com.thinking.bench.Cell\n[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/rate-01/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[212,36] cannot find symbol\n[ERROR]   symbol:   method conflictRate()\n[ERROR]   location: class com.thinking.bench.Cell\n[ERROR] -> [Help 1]\n[ERROR] \n[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.\n[ERROR] Re-run Maven using the -X switch to enable full debug logging.\n[ERROR] \n[ERROR] For more information about the errors and possible solutions, please read the following articles:\n[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",
+      "verdict": "unmeasured"
+    }
+  ]
+}

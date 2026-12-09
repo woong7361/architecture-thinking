@@ -1,0 +1,22 @@
+사본 기준선 92bed92883b1 (이어 돌림)
+추출기가 본 대상에 있는 전략: ['OPTIMISTIC', 'PESSIMISTIC']
+JDK 점검: 대상이 요구하는 릴리스 17, mvn 이 쓰는 JDK 17
+발견 세션 1: 후보 6개 중 6개가 좌표 게이트를 지났다
+발견 세션 2: 후보 6개 중 6개가 좌표 게이트를 지났다
+발견 세션 3: 후보 6개 중 6개가 좌표 게이트를 지났다
+  cand-01 일치 3/3 existing_lock src/main/java/com/thinking/tennis/kata/AlertDispatchService.java#dispatch
+  cand-02 일치 3/3 read_modify_write src/main/java/com/thinking/tennis/kata/AlertService.java#subscribe
+  cand-03 일치 3/3 existing_lock src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java#refresh
+  cand-04 일치 3/3 existing_lock src/main/java/com/thinking/tennis/kata/DistributedAlertService.java#subscribe
+  cand-05 일치 3/3 existing_lock src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java#subscribe
+  cand-06 일치 3/3 existing_lock src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java#subscribe
+압축: 후보 6개 가운데 묶음 1개, 폐기 2개, 채점 탈락 0개
+  폐기 cand-01: 두 락을 어떤 순서로 잡느냐에서 오는 위험이고, 반대 순서로 잡는 경로와 맞물리면 서로를 기다려 아무도 진행하지 못하는 것이 
+  폐기 cand-03: 이미 쥔 락에 다른 락을 뒤늦게 더해 생기는 순서 역전의 위험이고, 결과는 두 요청이 서로가 쥔 키를 기다려 획득 예산이 끝날
+  측정 cand-02 일치 3/3 read_modify_write src/main/java/com/thinking/tennis/kata/AlertService.java#subscribe
+cand-02: iteration 1 위반 1건 → 정제
+cand-02: iteration 2 위반 1건 → 정제
+cand-02: iteration 3 위반 1건 → 정제
+cand-02: iteration 4 위반 1건 → 상한 초과
+cand-02: 얹은 것 2개를 기준선으로 되돌렸다
+리포트 C:\Users\PC-220627-03\Desktop\project\task\architecture-thinking\.codex\skills\lock-benchmark-agent\runs\compress-02\report.md

@@ -20,7 +20,7 @@ class BenchHarnessTest {
 
     @AfterEach
     void clearProperties() {
-        for (String key : new String[] {"bench.mode", "bench.out", "bench.contentions", "bench.rates",
+        for (String key : new String[] {"bench.mode", "bench.out", "bench.rates", "bench.groups", "bench.sendForMs",
                 "bench.minRequests", "bench.runs"}) {
             System.clearProperty(key);
         }
@@ -30,8 +30,10 @@ class BenchHarnessTest {
     void gatesModeWritesGatesOnly() throws Exception {
         System.setProperty("bench.mode", "gates");
         System.setProperty("bench.out", dir.resolve("gates.json").toString());
-        System.setProperty("bench.contentions", "2,4");
-        System.setProperty("bench.minRequests", "100");
+        System.setProperty("bench.rates", "2000,4000");
+        System.setProperty("bench.groups", "1,4");
+        // 가장 빠른 속도 4000건/초 × 2밀리초 = 8건이고, CounterFixture 가 준비하는 자리 수와 같다.
+        System.setProperty("bench.sendForMs", "2");
 
         BenchHarness.Result result = BenchHarness.run(CounterFixture.correct(),
                 Map.of(Strategy.NONE, new NoLockAdapter()), Map.of());
@@ -47,16 +49,16 @@ class BenchHarnessTest {
     void bothModeRunsTheGridOnlyWhenGatesPass() throws Exception {
         System.setProperty("bench.mode", "both");
         System.setProperty("bench.out", dir.resolve("both.json").toString());
-        System.setProperty("bench.contentions", "2");
-        System.setProperty("bench.rates", "1.0");
-        System.setProperty("bench.minRequests", "100");
+        System.setProperty("bench.rates", "2000");
+        System.setProperty("bench.groups", "4");
+        System.setProperty("bench.sendForMs", "40");
         System.setProperty("bench.runs", "1");
 
         BenchHarness.Result passing = BenchHarness.run(CounterFixture.correct(),
                 Map.of(Strategy.NONE, new NoLockAdapter(), Strategy.REENTRANT_LOCK, new ReentrantLockAdapter(false)),
                 Map.of());
         assertNotNull(passing.scorecard());
-        assertEquals(6, passing.scorecard().expected());
+        assertEquals(6, passing.scorecard().expected(), "전략 여섯 × 속도 하나 × 쏠림 하나");
 
         System.setProperty("bench.out", dir.resolve("failing.json").toString());
         BenchHarness.Result failing = BenchHarness.run(CounterFixture.alwaysTrue(),

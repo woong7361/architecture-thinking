@@ -1,0 +1,130 @@
+{
+  "sessions": 3,
+  "received": 6,
+  "groups": 1,
+  "pruned": [
+    {
+      "candidate_id": "cand-01",
+      "reason": "두 락을 어떤 순서로 잡느냐에서 오는 위험이고, 반대 순서로 잡는 경로와 맞물리면 서로를 기다려 아무도 진행하지 못하는 것이 결과다. 락을 쥔 구간에서 수행하는 작업은 아무 데이터도 읽거나 쓰지 않으므로 요청이 끝난 뒤 깨졌는지 확인할 데이터 조건이 없다. 진행이 막히는 위험이라 요청 뒤 데이터 조건을 세는 이 측정으로는 재지 못한다.",
+      "where": {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+        "lines": [
+          15,
+          21
+        ]
+      }
+    },
+    {
+      "candidate_id": "cand-03",
+      "reason": "이미 쥔 락에 다른 락을 뒤늦게 더해 생기는 순서 역전의 위험이고, 결과는 두 요청이 서로가 쥔 키를 기다려 획득 예산이 끝날 때까지 진행하지 못하는 것이다. 락을 쥔 구간의 작업이 데이터를 건드리지 않아 요청이 끝난 뒤 참이어야 할 데이터 조건을 적을 수 없고, 측정되는 것은 락 획득 기구의 순서 판정뿐이다. 진행이 막히는 위험이라 이 측정으로는 재지 못한다.",
+      "where": {
+        "path": "src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java",
+        "lines": [
+          16,
+          27
+        ]
+      }
+    }
+  ],
+  "dropped": [],
+  "selected": [
+    "cand-02"
+  ],
+  "cut": [],
+  "candidates": [
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+      "method": "subscribe",
+      "lines": [
+        14,
+        19
+      ],
+      "kind": "read_modify_write",
+      "resource": "alert_subscriptions 테이블에서 userId, courtId, playDate, timeSlot이 command와 같고 status가 'WATCHING'인 행",
+      "evidence": [
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+          "lines": [
+            14,
+            14
+          ],
+          "quote": "    @Transactional"
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+          "lines": [
+            16,
+            18
+          ],
+          "quote": "        return repository.findActive(command)\n                .orElseGet(() -> repository.save(new AlertSubscription(command)))\n                .id();"
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+          "lines": [
+            14,
+            14
+          ],
+          "quote": "@Transactional"
+        }
+      ],
+      "why": [
+        "두 요청이 같은 조건의 활성 신청을 동시에 조회하면 둘 다 없음으로 보고 각각 저장해 같은 조건의 행이 둘 생긴다.",
+        "두 요청이 같은 조건으로 동시에 조회하면 둘 다 기존 행을 찾지 못해 같은 WATCHING 행을 두 건 저장한다.",
+        "두 요청이 같은 조건으로 동시에 조회하면 둘 다 기존 행을 찾지 못해 각각 저장하므로 WATCHING 신청이 같은 조건으로 두 건 생긴다."
+      ],
+      "sessions": [
+        1,
+        2,
+        3
+      ],
+      "agreement": 3,
+      "id": "cand-02",
+      "members": [
+        "cand-02",
+        "cand-04",
+        "cand-05",
+        "cand-06"
+      ],
+      "invariant": "한 사용자가 같은 코트의 같은 날짜 같은 시간대를 지켜보는 활성 알림 신청은 요청이 모두 끝난 뒤 한 건만 남는다. 같은 조건으로 활성 신청이 두 건 이상 남으면 빈자리가 생길 때 같은 사람에게 같은 알림이 여러 번 발송된다.",
+      "identifying_columns": "user_id, court_id, play_date, time_slot",
+      "lock_key": "user_id, court_id, play_date, time_slot",
+      "invariant_evidence": [
+        {
+          "path": "src/test/java/com/thinking/tennis/kata/AlertSubscriptionTest.java",
+          "lines": [
+            102,
+            106
+          ],
+          "quote": "    void sequentialDuplicateReturnsTheExistingSubscription() {\n        long first = service.subscribe(SAME_REQUEST);\n        long second = service.subscribe(SAME_REQUEST);\n        assertEquals(first, second);\n        assertEquals(1, activeCount(SAME_REQUEST));"
+        },
+        {
+          "path": "src/test/java/com/thinking/tennis/kata/AlertSubscriptionTest.java",
+          "lines": [
+            286,
+            289
+          ],
+          "quote": "        return jdbc.queryForObject(\"\"\"\n                SELECT COUNT(*) FROM alert_subscriptions\n                WHERE user_id = ? AND court_id = ? AND play_date = ? AND time_slot = ? AND status = 'WATCHING'\n                \"\"\", Integer.class, command.userId(), command.courtId(), command.playDate(), command.timeSlot());"
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+          "lines": [
+            19,
+            21
+          ],
+          "quote": "                where a.userId = :userId and a.courtId = :courtId\n                  and a.playDate = :playDate and a.timeSlot = :timeSlot\n                  and a.status = :status"
+        }
+      ],
+      "exception": "종료된 신청은 이 규칙이 세는 대상이 아니다. 같은 조건의 신청이 종료 상태로 바뀐 뒤 다시 신청하면 종료된 행과 새 활성 행이 같은 조건으로 함께 남는다.",
+      "exception_evidence": [
+        {
+          "path": "src/test/java/com/thinking/tennis/kata/AlertSubscriptionTest.java",
+          "lines": [
+            126,
+            132
+          ],
+          "quote": "    void endedSubscriptionDoesNotPreventANewSubscription() {\n        long endedId = service.subscribe(SAME_REQUEST);\n        jdbc.update(\"UPDATE alert_subscriptions SET status = 'ENDED' WHERE id = ?\", endedId);\n        long newId = service.subscribe(SAME_REQUEST);\n        assertNotEquals(endedId, newId);\n        assertEquals(1, activeCount(SAME_REQUEST));\n        assertEquals(2, jdbc.queryForObject(\"SELECT COUNT(*) FROM alert_subscriptions\", Integer.class));"
+        }
+      ]
+    }
+  ]
+}

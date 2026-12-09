@@ -1,0 +1,549 @@
+$ C:\apache-maven-3.9.12\bin\mvn.CMD -B -ntp -Dbench=true -Djava.version=17 -Dmaven.compiler.release=17 -Dbench.mode=gates -Dbench.out=C:\Users\PC-220627-03\Desktop\project\task\architecture-thinking\.codex\skills\lock-benchmark-agent\runs\compress-02\cand-02.gates.i4.json -Dbench.contentions=2,10,30 -Dbench.minRequests=1000 -Dbench.expect=OPTIMISTIC,PESSIMISTIC -Dtest=Cand02AlertSubscribeBenchTest -Dsurefire.failIfNoSpecifiedTests=false test
+
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------------< com.thinking:alert-kata >-----------------------
+[INFO] Building alert-kata 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ alert-kata ---
+[INFO] skip non existing resourceDirectory C:\Users\PC-220627-03\Desktop\project\task\architecture-thinking\.codex\skills\lock-benchmark-agent\runs\compress-02\workspace\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\PC-220627-03\Desktop\project\task\architecture-thinking\.codex\skills\lock-benchmark-agent\runs\compress-02\workspace\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ alert-kata ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ alert-kata ---
+[INFO] Copying 2 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ alert-kata ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 18 source files with javac [debug parameters release 17] to target\test-classes
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[3,26] cannot access com.thinking.bench.BenchmarkFixture
+  bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/BenchmarkFixture.class)
+    class file has wrong version 69.0, should be 61.0
+    Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[4,26] cannot access com.thinking.bench.InvariantResult
+  bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/InvariantResult.class)
+    class file has wrong version 69.0, should be 61.0
+    Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[5,26] cannot access com.thinking.bench.Strategy
+  bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/Strategy.class)
+    class file has wrong version 69.0, should be 61.0
+    Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[6,26] cannot access com.thinking.bench.VariantSpec
+  bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/VariantSpec.class)
+    class file has wrong version 69.0, should be 61.0
+    Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[27,41] cannot find symbol
+  symbol: class BenchmarkFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[64,12] cannot find symbol
+  symbol:   class InvariantResult
+  location: class com.thinking.tennis.kata.AlertKataFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[99,60] cannot find symbol
+  symbol:   class Strategy
+  location: class com.thinking.tennis.kata.AlertKataFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[99,21] cannot find symbol
+  symbol:   class VariantSpec
+  location: class com.thinking.tennis.kata.AlertKataFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[3,26] cannot access com.thinking.bench.BenchHarness
+  bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/BenchHarness.class)
+    class file has wrong version 69.0, should be 61.0
+    Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[4,26] cannot access com.thinking.bench.LockAdapter
+  bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/LockAdapter.class)
+    class file has wrong version 69.0, should be 61.0
+    Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[6,34] cannot access com.thinking.bench.adapter.NoLockAdapter
+  bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/adapter/NoLockAdapter.class)
+    class file has wrong version 69.0, should be 61.0
+    Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[7,34] cannot access com.thinking.bench.adapter.RedisLockAdapter
+  bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/adapter/RedisLockAdapter.class)
+    class file has wrong version 69.0, should be 61.0
+    Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[8,34] cannot access com.thinking.bench.adapter.ReentrantLockAdapter
+  bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/adapter/ReentrantLockAdapter.class)
+    class file has wrong version 69.0, should be 61.0
+    Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[9,34] cannot access com.thinking.bench.adapter.SynchronizedAdapter
+  bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/adapter/SynchronizedAdapter.class)
+    class file has wrong version 69.0, should be 61.0
+    Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[25,52] cannot find symbol
+  symbol: class BenchmarkFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[65,12] cannot find symbol
+  symbol:   class InvariantResult
+  location: class com.thinking.tennis.kata.Cand02AlertSubscribeFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[102,60] cannot find symbol
+  symbol:   class Strategy
+  location: class com.thinking.tennis.kata.Cand02AlertSubscribeFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[102,21] cannot find symbol
+  symbol:   class VariantSpec
+  location: class com.thinking.tennis.kata.Cand02AlertSubscribeFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[7,26] cannot access com.thinking.bench.CellResult
+  bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/CellResult.class)
+    class file has wrong version 69.0, should be 61.0
+    Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[8,26] cannot access com.thinking.bench.GridConfig
+  bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/GridConfig.class)
+    class file has wrong version 69.0, should be 61.0
+    Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[9,26] cannot access com.thinking.bench.GridRunner
+  bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/GridRunner.class)
+    class file has wrong version 69.0, should be 61.0
+    Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[10,26] cannot access com.thinking.bench.Json
+  bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/Json.class)
+    class file has wrong version 69.0, should be 61.0
+    Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[11,26] cannot access com.thinking.bench.KeyPlan
+  bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/KeyPlan.class)
+    class file has wrong version 69.0, should be 61.0
+    Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[13,26] cannot access com.thinking.bench.RedGates
+  bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/RedGates.class)
+    class file has wrong version 69.0, should be 61.0
+    Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[174,20] cannot find symbol
+  symbol:   class GridConfig
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[191,41] package GridRunner does not exist
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[191,76] package RedGates does not exist
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[208,56] package GridRunner does not exist
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[208,78] cannot find symbol
+  symbol:   class Strategy
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[208,29] cannot find symbol
+  symbol:   class CellResult
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[48,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[53,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[58,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[63,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[81,20] cannot find symbol
+  symbol:   class InvariantResult
+  location: class com.thinking.tennis.kata.AlertKataFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[84,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[98,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[102,18] cannot find symbol
+  symbol:   variable PESSIMISTIC
+  location: class com.thinking.tennis.kata.AlertKataFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[102,45] cannot find symbol
+  symbol:   variable VariantSpec
+  location: class com.thinking.tennis.kata.AlertKataFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[104,18] cannot find symbol
+  symbol:   variable OPTIMISTIC
+  location: class com.thinking.tennis.kata.AlertKataFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[104,44] cannot find symbol
+  symbol:   variable VariantSpec
+  location: class com.thinking.tennis.kata.AlertKataFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[110,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[108,13] cannot find symbol
+  symbol:   class Strategy
+  location: class com.thinking.tennis.kata.Cand02AlertSubscribeBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[108,23] cannot find symbol
+  symbol:   class LockAdapter
+  location: class com.thinking.tennis.kata.Cand02AlertSubscribeBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[109,22] cannot find symbol
+  symbol:   variable Strategy
+  location: class com.thinking.tennis.kata.Cand02AlertSubscribeBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[109,41] cannot find symbol
+  symbol:   class NoLockAdapter
+  location: class com.thinking.tennis.kata.Cand02AlertSubscribeBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[110,22] cannot find symbol
+  symbol:   variable Strategy
+  location: class com.thinking.tennis.kata.Cand02AlertSubscribeBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[110,49] cannot find symbol
+  symbol:   class SynchronizedAdapter
+  location: class com.thinking.tennis.kata.Cand02AlertSubscribeBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[111,22] cannot find symbol
+  symbol:   variable Strategy
+  location: class com.thinking.tennis.kata.Cand02AlertSubscribeBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[111,51] cannot find symbol
+  symbol:   class ReentrantLockAdapter
+  location: class com.thinking.tennis.kata.Cand02AlertSubscribeBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[112,22] cannot find symbol
+  symbol:   variable Strategy
+  location: class com.thinking.tennis.kata.Cand02AlertSubscribeBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[112,42] cannot find symbol
+  symbol:   class RedisLockAdapter
+  location: class com.thinking.tennis.kata.Cand02AlertSubscribeBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[115,9] cannot find symbol
+  symbol:   variable BenchHarness
+  location: class com.thinking.tennis.kata.Cand02AlertSubscribeBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[49,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[54,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[59,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[64,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[83,20] cannot find symbol
+  symbol:   class InvariantResult
+  location: class com.thinking.tennis.kata.Cand02AlertSubscribeFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[86,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[101,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[105,18] cannot find symbol
+  symbol:   variable PESSIMISTIC
+  location: class com.thinking.tennis.kata.Cand02AlertSubscribeFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[105,45] cannot find symbol
+  symbol:   variable VariantSpec
+  location: class com.thinking.tennis.kata.Cand02AlertSubscribeFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[107,18] cannot find symbol
+  symbol:   variable OPTIMISTIC
+  location: class com.thinking.tennis.kata.Cand02AlertSubscribeFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[107,44] cannot find symbol
+  symbol:   variable VariantSpec
+  location: class com.thinking.tennis.kata.Cand02AlertSubscribeFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[113,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[125,9] cannot find symbol
+  symbol:   class GridConfig
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[128,20] cannot find symbol
+  symbol:   variable KeyPlan
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[128,37] cannot find symbol
+  symbol:   variable KeyPlan
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[133,22] package RedGates does not exist
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[134,17] cannot find symbol
+  symbol:   variable RedGates
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[134,55] cannot find symbol
+  symbol:   variable Strategy
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[134,77] cannot find symbol
+  symbol:   variable Strategy
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[139,13] cannot find symbol
+  symbol:   class Strategy
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[139,23] cannot find symbol
+  symbol:   class LockAdapter
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[140,17] cannot find symbol
+  symbol:   variable Strategy
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[140,36] cannot find symbol
+  symbol:   class NoLockAdapter
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[141,17] cannot find symbol
+  symbol:   variable Strategy
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[141,44] cannot find symbol
+  symbol:   class SynchronizedAdapter
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[142,17] cannot find symbol
+  symbol:   variable Strategy
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[142,46] cannot find symbol
+  symbol:   class ReentrantLockAdapter
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[143,17] cannot find symbol
+  symbol:   variable Strategy
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[143,37] cannot find symbol
+  symbol:   class RedisLockAdapter
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[145,19] package GridRunner does not exist
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[145,46] cannot find symbol
+  symbol:   class GridRunner
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[151,22] package RedGates does not exist
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[152,34] package RedGates does not exist
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[155,14] cannot find symbol
+  symbol:   class CellResult
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[156,61] cannot find symbol
+  symbol:   variable Strategy
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[163,18] cannot find symbol
+  symbol:   class CellResult
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[163,64] cannot find symbol
+  symbol:   variable Strategy
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[164,18] cannot find symbol
+  symbol:   class CellResult
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[164,63] cannot find symbol
+  symbol:   variable Strategy
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[175,16] cannot find symbol
+  symbol:   variable BenchHarness
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[204,33] cannot find symbol
+  symbol:   variable Json
+  location: class com.thinking.tennis.kata.LockBenchmarkTest
+[INFO] 94 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  2.588 s
+[INFO] Finished at: 2026-12-08T12:22:45+09:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.14.1:testCompile (default-testCompile) on project alert-kata: Compilation failure: Compilation failure: 
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[3,26] cannot access com.thinking.bench.BenchmarkFixture
+[ERROR]   bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/BenchmarkFixture.class)
+[ERROR]     class file has wrong version 69.0, should be 61.0
+[ERROR]     Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[4,26] cannot access com.thinking.bench.InvariantResult
+[ERROR]   bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/InvariantResult.class)
+[ERROR]     class file has wrong version 69.0, should be 61.0
+[ERROR]     Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[5,26] cannot access com.thinking.bench.Strategy
+[ERROR]   bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/Strategy.class)
+[ERROR]     class file has wrong version 69.0, should be 61.0
+[ERROR]     Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[6,26] cannot access com.thinking.bench.VariantSpec
+[ERROR]   bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/VariantSpec.class)
+[ERROR]     class file has wrong version 69.0, should be 61.0
+[ERROR]     Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[27,41] cannot find symbol
+[ERROR]   symbol: class BenchmarkFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[64,12] cannot find symbol
+[ERROR]   symbol:   class InvariantResult
+[ERROR]   location: class com.thinking.tennis.kata.AlertKataFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[99,60] cannot find symbol
+[ERROR]   symbol:   class Strategy
+[ERROR]   location: class com.thinking.tennis.kata.AlertKataFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[99,21] cannot find symbol
+[ERROR]   symbol:   class VariantSpec
+[ERROR]   location: class com.thinking.tennis.kata.AlertKataFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[3,26] cannot access com.thinking.bench.BenchHarness
+[ERROR]   bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/BenchHarness.class)
+[ERROR]     class file has wrong version 69.0, should be 61.0
+[ERROR]     Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[4,26] cannot access com.thinking.bench.LockAdapter
+[ERROR]   bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/LockAdapter.class)
+[ERROR]     class file has wrong version 69.0, should be 61.0
+[ERROR]     Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[6,34] cannot access com.thinking.bench.adapter.NoLockAdapter
+[ERROR]   bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/adapter/NoLockAdapter.class)
+[ERROR]     class file has wrong version 69.0, should be 61.0
+[ERROR]     Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[7,34] cannot access com.thinking.bench.adapter.RedisLockAdapter
+[ERROR]   bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/adapter/RedisLockAdapter.class)
+[ERROR]     class file has wrong version 69.0, should be 61.0
+[ERROR]     Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[8,34] cannot access com.thinking.bench.adapter.ReentrantLockAdapter
+[ERROR]   bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/adapter/ReentrantLockAdapter.class)
+[ERROR]     class file has wrong version 69.0, should be 61.0
+[ERROR]     Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[9,34] cannot access com.thinking.bench.adapter.SynchronizedAdapter
+[ERROR]   bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/adapter/SynchronizedAdapter.class)
+[ERROR]     class file has wrong version 69.0, should be 61.0
+[ERROR]     Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[25,52] cannot find symbol
+[ERROR]   symbol: class BenchmarkFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[65,12] cannot find symbol
+[ERROR]   symbol:   class InvariantResult
+[ERROR]   location: class com.thinking.tennis.kata.Cand02AlertSubscribeFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[102,60] cannot find symbol
+[ERROR]   symbol:   class Strategy
+[ERROR]   location: class com.thinking.tennis.kata.Cand02AlertSubscribeFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[102,21] cannot find symbol
+[ERROR]   symbol:   class VariantSpec
+[ERROR]   location: class com.thinking.tennis.kata.Cand02AlertSubscribeFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[7,26] cannot access com.thinking.bench.CellResult
+[ERROR]   bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/CellResult.class)
+[ERROR]     class file has wrong version 69.0, should be 61.0
+[ERROR]     Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[8,26] cannot access com.thinking.bench.GridConfig
+[ERROR]   bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/GridConfig.class)
+[ERROR]     class file has wrong version 69.0, should be 61.0
+[ERROR]     Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[9,26] cannot access com.thinking.bench.GridRunner
+[ERROR]   bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/GridRunner.class)
+[ERROR]     class file has wrong version 69.0, should be 61.0
+[ERROR]     Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[10,26] cannot access com.thinking.bench.Json
+[ERROR]   bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/Json.class)
+[ERROR]     class file has wrong version 69.0, should be 61.0
+[ERROR]     Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[11,26] cannot access com.thinking.bench.KeyPlan
+[ERROR]   bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/KeyPlan.class)
+[ERROR]     class file has wrong version 69.0, should be 61.0
+[ERROR]     Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[13,26] cannot access com.thinking.bench.RedGates
+[ERROR]   bad class file: C:\Users\PC-220627-03\.m2\repository\com\thinking\bench\bench-core\0.1.0\bench-core-0.1.0.jar(/com/thinking/bench/RedGates.class)
+[ERROR]     class file has wrong version 69.0, should be 61.0
+[ERROR]     Please remove or make sure it appears in the correct subdirectory of the classpath.
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[174,20] cannot find symbol
+[ERROR]   symbol:   class GridConfig
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[191,41] package GridRunner does not exist
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[191,76] package RedGates does not exist
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[208,56] package GridRunner does not exist
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[208,78] cannot find symbol
+[ERROR]   symbol:   class Strategy
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[208,29] cannot find symbol
+[ERROR]   symbol:   class CellResult
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[48,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[53,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[58,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[63,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[81,20] cannot find symbol
+[ERROR]   symbol:   class InvariantResult
+[ERROR]   location: class com.thinking.tennis.kata.AlertKataFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[84,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[98,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[102,18] cannot find symbol
+[ERROR]   symbol:   variable PESSIMISTIC
+[ERROR]   location: class com.thinking.tennis.kata.AlertKataFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[102,45] cannot find symbol
+[ERROR]   symbol:   variable VariantSpec
+[ERROR]   location: class com.thinking.tennis.kata.AlertKataFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[104,18] cannot find symbol
+[ERROR]   symbol:   variable OPTIMISTIC
+[ERROR]   location: class com.thinking.tennis.kata.AlertKataFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[104,44] cannot find symbol
+[ERROR]   symbol:   variable VariantSpec
+[ERROR]   location: class com.thinking.tennis.kata.AlertKataFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/AlertKataFixture.java:[110,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[108,13] cannot find symbol
+[ERROR]   symbol:   class Strategy
+[ERROR]   location: class com.thinking.tennis.kata.Cand02AlertSubscribeBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[108,23] cannot find symbol
+[ERROR]   symbol:   class LockAdapter
+[ERROR]   location: class com.thinking.tennis.kata.Cand02AlertSubscribeBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[109,22] cannot find symbol
+[ERROR]   symbol:   variable Strategy
+[ERROR]   location: class com.thinking.tennis.kata.Cand02AlertSubscribeBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[109,41] cannot find symbol
+[ERROR]   symbol:   class NoLockAdapter
+[ERROR]   location: class com.thinking.tennis.kata.Cand02AlertSubscribeBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[110,22] cannot find symbol
+[ERROR]   symbol:   variable Strategy
+[ERROR]   location: class com.thinking.tennis.kata.Cand02AlertSubscribeBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[110,49] cannot find symbol
+[ERROR]   symbol:   class SynchronizedAdapter
+[ERROR]   location: class com.thinking.tennis.kata.Cand02AlertSubscribeBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[111,22] cannot find symbol
+[ERROR]   symbol:   variable Strategy
+[ERROR]   location: class com.thinking.tennis.kata.Cand02AlertSubscribeBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[111,51] cannot find symbol
+[ERROR]   symbol:   class ReentrantLockAdapter
+[ERROR]   location: class com.thinking.tennis.kata.Cand02AlertSubscribeBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[112,22] cannot find symbol
+[ERROR]   symbol:   variable Strategy
+[ERROR]   location: class com.thinking.tennis.kata.Cand02AlertSubscribeBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[112,42] cannot find symbol
+[ERROR]   symbol:   class RedisLockAdapter
+[ERROR]   location: class com.thinking.tennis.kata.Cand02AlertSubscribeBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java:[115,9] cannot find symbol
+[ERROR]   symbol:   variable BenchHarness
+[ERROR]   location: class com.thinking.tennis.kata.Cand02AlertSubscribeBenchTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[49,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[54,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[59,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[64,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[83,20] cannot find symbol
+[ERROR]   symbol:   class InvariantResult
+[ERROR]   location: class com.thinking.tennis.kata.Cand02AlertSubscribeFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[86,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[101,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[105,18] cannot find symbol
+[ERROR]   symbol:   variable PESSIMISTIC
+[ERROR]   location: class com.thinking.tennis.kata.Cand02AlertSubscribeFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[105,45] cannot find symbol
+[ERROR]   symbol:   variable VariantSpec
+[ERROR]   location: class com.thinking.tennis.kata.Cand02AlertSubscribeFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[107,18] cannot find symbol
+[ERROR]   symbol:   variable OPTIMISTIC
+[ERROR]   location: class com.thinking.tennis.kata.Cand02AlertSubscribeFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[107,44] cannot find symbol
+[ERROR]   symbol:   variable VariantSpec
+[ERROR]   location: class com.thinking.tennis.kata.Cand02AlertSubscribeFixture
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java:[113,5] method does not override or implement a method from a supertype
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[125,9] cannot find symbol
+[ERROR]   symbol:   class GridConfig
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[128,20] cannot find symbol
+[ERROR]   symbol:   variable KeyPlan
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[128,37] cannot find symbol
+[ERROR]   symbol:   variable KeyPlan
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[133,22] package RedGates does not exist
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[134,17] cannot find symbol
+[ERROR]   symbol:   variable RedGates
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[134,55] cannot find symbol
+[ERROR]   symbol:   variable Strategy
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[134,77] cannot find symbol
+[ERROR]   symbol:   variable Strategy
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[139,13] cannot find symbol
+[ERROR]   symbol:   class Strategy
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[139,23] cannot find symbol
+[ERROR]   symbol:   class LockAdapter
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[140,17] cannot find symbol
+[ERROR]   symbol:   variable Strategy
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[140,36] cannot find symbol
+[ERROR]   symbol:   class NoLockAdapter
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[141,17] cannot find symbol
+[ERROR]   symbol:   variable Strategy
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[141,44] cannot find symbol
+[ERROR]   symbol:   class SynchronizedAdapter
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[142,17] cannot find symbol
+[ERROR]   symbol:   variable Strategy
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[142,46] cannot find symbol
+[ERROR]   symbol:   class ReentrantLockAdapter
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[143,17] cannot find symbol
+[ERROR]   symbol:   variable Strategy
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[143,37] cannot find symbol
+[ERROR]   symbol:   class RedisLockAdapter
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[145,19] package GridRunner does not exist
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[145,46] cannot find symbol
+[ERROR]   symbol:   class GridRunner
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[151,22] package RedGates does not exist
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[152,34] package RedGates does not exist
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[155,14] cannot find symbol
+[ERROR]   symbol:   class CellResult
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[156,61] cannot find symbol
+[ERROR]   symbol:   variable Strategy
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[163,18] cannot find symbol
+[ERROR]   symbol:   class CellResult
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[163,64] cannot find symbol
+[ERROR]   symbol:   variable Strategy
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[164,18] cannot find symbol
+[ERROR]   symbol:   class CellResult
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[164,63] cannot find symbol
+[ERROR]   symbol:   variable Strategy
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[175,16] cannot find symbol
+[ERROR]   symbol:   variable BenchHarness
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] /C:/Users/PC-220627-03/Desktop/project/task/architecture-thinking/.codex/skills/lock-benchmark-agent/runs/compress-02/workspace/src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java:[204,33] cannot find symbol
+[ERROR]   symbol:   variable Json
+[ERROR]   location: class com.thinking.tennis.kata.LockBenchmarkTest
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

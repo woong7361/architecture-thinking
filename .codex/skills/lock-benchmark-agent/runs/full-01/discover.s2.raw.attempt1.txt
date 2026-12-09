@@ -1,0 +1,156 @@
+```json
+{
+  "candidates": [
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+      "method": "subscribe",
+      "lines": [14, 19],
+      "kind": "read_modify_write",
+      "resource": "alert_subscriptions 테이블에서 userId, courtId, playDate, timeSlot이 같고 status가 'WATCHING'인 행",
+      "evidence": [
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+          "lines": [14, 14],
+          "quote": "@Transactional"
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+          "lines": [16, 16],
+          "quote": "return repository.findActive(command)"
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+          "lines": [17, 17],
+          "quote": ".orElseGet(() -> repository.save(new AlertSubscription(command)))"
+        }
+      ],
+      "why": "같은 조건으로 들어온 두 요청이 모두 findActive에서 없음을 보고 각각 persist하면 같은 userId, courtId, playDate, timeSlot 조합의 WATCHING 행이 두 개 남는다."
+    },
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+      "method": "subscribe",
+      "lines": [14, 20],
+      "kind": "existing_lock",
+      "resource": "kata_users 테이블의 id = command.userId() 행과, 같은 userId, courtId, playDate, timeSlot, status='WATCHING' 조건의 alert_subscriptions 행",
+      "evidence": [
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+          "lines": [16, 16],
+          "quote": "repository.lockUserForUpdate(command.userId());"
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+          "lines": [34, 34],
+          "quote": "entityManager.find(KataUser.class, userId, LockModeType.PESSIMISTIC_WRITE);"
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+          "lines": [17, 17],
+          "quote": "return repository.findActive(command)"
+        }
+      ],
+      "why": "잠그는 대상이 사용자 행이므로 같은 userId의 요청은 한 줄로 서지만 userId가 다른 요청은 같은 코트와 날짜와 시간대를 두고도 서로를 기다리지 않아 조회와 삽입이 겹친다."
+    },
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/OptimisticAlertService.java",
+      "method": "subscribe",
+      "lines": [37, 63],
+      "kind": "existing_lock",
+      "resource": "kata_users 테이블 id = command.userId() 행의 version 열과, 같은 userId, courtId, playDate, timeSlot, status='WATCHING' 조건의 alert_subscriptions 행",
+      "evidence": [
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/OptimisticAlertService.java",
+          "lines": [39, 39],
+          "quote": "for (int attemptNumber = 1; attemptNumber <= policy.maxAttempts(); attemptNumber++) {"
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+          "lines": [17, 18],
+          "quote": "long version = repository.currentUserVersion(command.userId());\n        if (!repository.advanceUserVersion(command.userId(), version)) {"
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+          "lines": [48, 48],
+          "quote": "WHERE id = ? AND version = ?"
+        }
+      ],
+      "why": "두 요청이 같은 version을 읽고 조건부 UPDATE를 함께 시도하면 한쪽만 1행을 갱신하고 나머지는 충돌로 떨어져 재시도 예산을 소모하며, 예산이 바닥나면 신청 자체가 실패한다."
+    },
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+      "method": "subscribe",
+      "lines": [22, 54],
+      "kind": "existing_lock",
+      "resource": "Redis 키 lock:alert:court{courtId}:{playDate}:{timeSlot}와 그 키가 감싸는 userId, courtId, playDate, timeSlot, status='WATCHING' 조건의 alert_subscriptions 행",
+      "evidence": [
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+          "lines": [23, 23],
+          "quote": "String key = AlertLockKey.of(command);"
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+          "lines": [25, 25],
+          "quote": "Optional<LockToken> acquired = acquireWait.isZero() ? lock.tryAcquire(key) : lock.acquire(key, acquireWait);"
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+          "lines": [41, 41],
+          "quote": "long subscriptionId = inner.subscribe(command);"
+        }
+      ],
+      "why": "락 키에 userId가 없어 같은 코트와 날짜와 시간대의 요청이 모두 한 키를 두고 다투므로 획득에 실패하거나 리스가 작업보다 먼저 만료되면 임계 구역이 겹쳐 중복 WATCHING 행이 생긴다."
+    },
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+      "method": "dispatch",
+      "lines": [15, 21],
+      "kind": "existing_lock",
+      "resource": "Redis 키 lock:alert:court{courtId}:{playDate}:{timeSlot}와 lock:availability:court{courtId}:{playDate} 두 키를 동시에 보유하는 구간",
+      "evidence": [
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+          "lines": [16, 16],
+          "quote": "LockRequest alert = LockRequest.alert(subscription);"
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+          "lines": [20, 20],
+          "quote": "return facade.inOrder(List.of(alert, availability), session -> steps.afterBothLocked());"
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/OrderedLockFacade.java",
+          "lines": [24, 24],
+          "quote": "planned.sort(LockRequest.GLOBAL_ORDER);"
+        }
+      ],
+      "why": "같은 코트와 날짜의 두 키를 차례로 잡는 동안 다른 경로가 반대 순서로 같은 두 키를 잡으면 서로 상대가 쥔 다음 키를 기다려 예산이 끝날 때까지 아무도 진행하지 못한다."
+    },
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java",
+      "method": "refresh",
+      "lines": [16, 27],
+      "kind": "existing_lock",
+      "resource": "Redis 키 lock:availability:court{courtId}:{playDate}를 먼저 잡고 작업 도중 lock:alert:court{courtId}:{playDate}:{foundTimeSlot}를 추가로 잡는 구간",
+      "evidence": [
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java",
+          "lines": [18, 18],
+          "quote": "LockRequest availability = LockRequest.availability(courtId, playDate);"
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java",
+          "lines": [21, 21],
+          "quote": "return facade.inOrder(List.of(availability), session -> {"
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java",
+          "lines": [23, 23],
+          "quote": "if (session.escalate(alert) == EscalateResult.ACQUIRED) {"
+        }
+      ],
+      "why": "빈자리 키를 쥔 채 작업 도중에 알림 키를 추가로 요구하므로 알림 키를 먼저 쥔 요청과 맞물리면 두 요청이 서로의 보유 키를 기다려 멈춘다."
+    }
+  ]
+}
+```

@@ -36,12 +36,12 @@
     {
       "cell": {
         "strategy": "NONE",
-        "contention": 2,
-        "conflict_rate": 1.0
+        "arrival_rate": 100,
+        "group_size": 200
       },
       "samples": {
         "requests": 200,
-        "rounds": 100,
+        "places": 1,
         "runs": 1
       },
       "invariant": {
@@ -60,8 +60,30 @@
         "tail_ratio": null,
         "over_budget_rate": 0.0,
         "histogram": {
-          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
-          "counts": [0, 0, 199, 1, 0, 0, 0, 0, 0, 0]
+          "edges_ms": [
+            0.0,
+            2.0,
+            5.0,
+            10.0,
+            20.0,
+            50.0,
+            100.0,
+            200.0,
+            500.0,
+            1000.0
+          ],
+          "counts": [
+            0,
+            0,
+            199,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
         },
         "spread_pct": {
           "p50": 0.0,
@@ -75,13 +97,13 @@
         ]
       },
       "wait_ms": null,
-      "throughput_rps": {
-        "median_round": 299.413,
-        "min_round": 191.4938
-      },
       "conflict": {
-        "designed": 1.0,
-        "observed": 0.0
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": null,
+          "per_request_p95": null,
+          "total": null
+        }
       },
       "failure": {
         "rate": 0.0,
@@ -91,17 +113,27 @@
           "exception": 0,
           "violation": 100
         }
+      },
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 299.413,
+        "kept_up": true,
+        "send_lag_ms": {
+          "p50": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        }
       }
     },
     {
       "cell": {
         "strategy": "SYNCHRONIZED",
-        "contention": 2,
-        "conflict_rate": 1.0
+        "arrival_rate": 100,
+        "group_size": 200
       },
       "samples": {
         "requests": 200,
-        "rounds": 100,
+        "places": 1,
         "runs": 1
       },
       "invariant": {
@@ -119,8 +151,30 @@
         "tail_ratio": null,
         "over_budget_rate": 0.0,
         "histogram": {
-          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
-          "counts": [0, 33, 166, 1, 0, 0, 0, 0, 0, 0]
+          "edges_ms": [
+            0.0,
+            2.0,
+            5.0,
+            10.0,
+            20.0,
+            50.0,
+            100.0,
+            200.0,
+            500.0,
+            1000.0
+          ],
+          "counts": [
+            0,
+            33,
+            166,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
         },
         "spread_pct": {
           "p50": 0.0,
@@ -139,13 +193,13 @@
         "max": 9.0052,
         "share": 0.413
       },
-      "throughput_rps": {
-        "median_round": 269.6328,
-        "min_round": 181.1397
-      },
       "conflict": {
-        "designed": 1.0,
-        "observed": 0.5
+        "observed": 0.5,
+        "attempts": {
+          "per_request_p50": null,
+          "per_request_p95": null,
+          "total": null
+        }
       },
       "failure": {
         "rate": 0.0,
@@ -155,17 +209,27 @@
           "exception": 0,
           "violation": 0
         }
+      },
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 269.6328,
+        "kept_up": true,
+        "send_lag_ms": {
+          "p50": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        }
       }
     },
     {
       "cell": {
         "strategy": "REENTRANT_LOCK",
-        "contention": 2,
-        "conflict_rate": 1.0
+        "arrival_rate": 100,
+        "group_size": 200
       },
       "samples": {
         "requests": 200,
-        "rounds": 100,
+        "places": 1,
         "runs": 1
       },
       "invariant": {
@@ -183,8 +247,30 @@
         "tail_ratio": null,
         "over_budget_rate": 0.0,
         "histogram": {
-          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
-          "counts": [0, 48, 145, 7, 0, 0, 0, 0, 0, 0]
+          "edges_ms": [
+            0.0,
+            2.0,
+            5.0,
+            10.0,
+            20.0,
+            50.0,
+            100.0,
+            200.0,
+            500.0,
+            1000.0
+          ],
+          "counts": [
+            0,
+            48,
+            145,
+            7,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
         },
         "spread_pct": {
           "p50": 0.0,
@@ -203,13 +289,13 @@
         "max": 11.2413,
         "share": 0.4131
       },
-      "throughput_rps": {
-        "median_round": 281.8016,
-        "min_round": 144.6268
-      },
       "conflict": {
-        "designed": 1.0,
-        "observed": 0.5
+        "observed": 0.5,
+        "attempts": {
+          "per_request_p50": null,
+          "per_request_p95": null,
+          "total": null
+        }
       },
       "failure": {
         "rate": 0.0,
@@ -219,17 +305,27 @@
           "exception": 0,
           "violation": 0
         }
+      },
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 281.8016,
+        "kept_up": true,
+        "send_lag_ms": {
+          "p50": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        }
       }
     },
     {
       "cell": {
         "strategy": "REDIS",
-        "contention": 2,
-        "conflict_rate": 1.0
+        "arrival_rate": 100,
+        "group_size": 200
       },
       "samples": {
         "requests": 200,
-        "rounds": 100,
+        "places": 1,
         "runs": 1
       },
       "invariant": {
@@ -247,8 +343,30 @@
         "tail_ratio": null,
         "over_budget_rate": 0.0,
         "histogram": {
-          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
-          "counts": [0, 0, 146, 53, 1, 0, 0, 0, 0, 0]
+          "edges_ms": [
+            0.0,
+            2.0,
+            5.0,
+            10.0,
+            20.0,
+            50.0,
+            100.0,
+            200.0,
+            500.0,
+            1000.0
+          ],
+          "counts": [
+            0,
+            0,
+            146,
+            53,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
         },
         "spread_pct": {
           "p50": 0.0,
@@ -267,13 +385,13 @@
         "max": 17.1664,
         "share": 0.5147
       },
-      "throughput_rps": {
-        "median_round": 198.4129,
-        "min_round": 98.1104
-      },
       "conflict": {
-        "designed": 1.0,
-        "observed": 0.5
+        "observed": 0.5,
+        "attempts": {
+          "per_request_p50": null,
+          "per_request_p95": null,
+          "total": null
+        }
       },
       "failure": {
         "rate": 0.0,
@@ -283,17 +401,27 @@
           "exception": 0,
           "violation": 0
         }
+      },
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 198.4129,
+        "kept_up": true,
+        "send_lag_ms": {
+          "p50": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        }
       }
     },
     {
       "cell": {
         "strategy": "PESSIMISTIC",
-        "contention": 2,
-        "conflict_rate": 1.0
+        "arrival_rate": 100,
+        "group_size": 200
       },
       "samples": {
         "requests": 200,
-        "rounds": 100,
+        "places": 1,
         "runs": 1
       },
       "invariant": {
@@ -311,8 +439,30 @@
         "tail_ratio": null,
         "over_budget_rate": 0.0,
         "histogram": {
-          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
-          "counts": [0, 0, 198, 2, 0, 0, 0, 0, 0, 0]
+          "edges_ms": [
+            0.0,
+            2.0,
+            5.0,
+            10.0,
+            20.0,
+            50.0,
+            100.0,
+            200.0,
+            500.0,
+            1000.0
+          ],
+          "counts": [
+            0,
+            0,
+            198,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
         },
         "spread_pct": {
           "p50": 0.0,
@@ -326,13 +476,13 @@
         ]
       },
       "wait_ms": null,
-      "throughput_rps": {
-        "median_round": 281.8529,
-        "min_round": 108.3723
-      },
       "conflict": {
-        "designed": 1.0,
-        "observed": 0.5
+        "observed": 0.5,
+        "attempts": {
+          "per_request_p50": null,
+          "per_request_p95": null,
+          "total": null
+        }
       },
       "failure": {
         "rate": 0.0,
@@ -342,17 +492,27 @@
           "exception": 0,
           "violation": 0
         }
+      },
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 281.8529,
+        "kept_up": true,
+        "send_lag_ms": {
+          "p50": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        }
       }
     },
     {
       "cell": {
         "strategy": "OPTIMISTIC",
-        "contention": 2,
-        "conflict_rate": 1.0
+        "arrival_rate": 100,
+        "group_size": 200
       },
       "samples": {
         "requests": 200,
-        "rounds": 100,
+        "places": 1,
         "runs": 1
       },
       "invariant": {
@@ -370,8 +530,30 @@
         "tail_ratio": null,
         "over_budget_rate": 0.0,
         "histogram": {
-          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
-          "counts": [0, 0, 98, 100, 2, 0, 0, 0, 0, 0]
+          "edges_ms": [
+            0.0,
+            2.0,
+            5.0,
+            10.0,
+            20.0,
+            50.0,
+            100.0,
+            200.0,
+            500.0,
+            1000.0
+          ],
+          "counts": [
+            0,
+            0,
+            98,
+            100,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
         },
         "spread_pct": {
           "p50": 0.0,
@@ -390,13 +572,13 @@
         "max": 36.1822,
         "share": 0.3729
       },
-      "throughput_rps": {
-        "median_round": 157.8732,
-        "min_round": 46.6844
-      },
       "conflict": {
-        "designed": 1.0,
-        "observed": 0.5
+        "observed": 0.5,
+        "attempts": {
+          "per_request_p50": null,
+          "per_request_p95": null,
+          "total": null
+        }
       },
       "failure": {
         "rate": 0.0,
@@ -405,6 +587,16 @@
           "exhausted": 0,
           "exception": 0,
           "violation": 0
+        }
+      },
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 157.8732,
+        "kept_up": true,
+        "send_lag_ms": {
+          "p50": 0.0,
+          "p95": 0.0,
+          "max": 0.0
         }
       }
     }

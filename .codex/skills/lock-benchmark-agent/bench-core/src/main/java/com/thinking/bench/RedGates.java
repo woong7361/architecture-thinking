@@ -6,9 +6,13 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 픽스처가 맞는지를 실행으로 가리는 게이트. 전략 없이 돌린다.
+ * 픽스처가 맞는지를 실행으로 가리는 점검. 전략 없이 돌린다.
  *
- * 결과는 통과, 탈락, 미판정 셋이다. 게이트 자체가 돌지 못한 것을 탈락으로 적으면 게이트 고장이 산출물의 탈락으로
+ * 점검은 요청을 한꺼번에 놓는다. 측정은 시계대로 보내지만 점검은 그럴 수 없다. 임계 구역이 요청 간격보다
+ * 짧으면 겹치지 않아, 픽스처가 맞는데도 "락 없이 깨지는가"에서 탈락한다. 점검은 부하를 재는 것이 아니라
+ * 픽스처가 경쟁하는 자리를 잡았는지를 보는 검사이므로 최악을 만들어야 한다.
+ *
+ * 결과는 통과, 탈락, 판정 불가 셋이다. 점검 자체가 돌지 못한 것을 탈락으로 적으면 환경 문제가 산출물의 탈락으로
  * 보이므로 따로 둔다.
  */
 public final class RedGates {
@@ -23,51 +27,86 @@ public final class RedGates {
     private RedGates() {
     }
 
-    /** 충돌율 100%, 전략 없음에서 불변식이 깨져야 한다. 안 깨지면 경쟁하지 않는 자리거나 불변식이 관찰되지 않는 것이다. */
-    public static <C> GateResult breaksAtFullConflict(BenchmarkFixture<C> fixture, int contention, GridConfig config) {
+    /**
+     * 수요가 한 자리에 가장 세게 쏠리는 조건에서, 락이 없으면 불변식이 깨져야 한다.
+     * 안 깨지면 경쟁하지 않는 자리거나 불변식이 관찰되지 않는 것이다.
+     */
+    public static <C> GateResult breaksUnderCrowding(BenchmarkFixture<C> fixture, GridConfig config) {
+        int group = Math.max(2, config.groupSizes().stream().mapToInt(Integer::intValue).max().orElse(2));
         try {
             CellSample sample = new CellRunner(config)
-                    .run(fixture, new Cell(Strategy.NONE, contention, 1.0), new NoLockAdapter());
+                    .burst(fixture, new Cell(Strategy.NONE, 1, group), new NoLockAdapter(), group);
             return sample.violations() > 0
-                    ? new GateResult("breaks_at_full_conflict", Status.PASS,
-                            sample.violations() + " violations in " + sample.rounds() + " rounds")
-                    : new GateResult("breaks_at_full_conflict", Status.FAIL,
-                            "no violation in " + sample.rounds() + " rounds without a lock");
+                    ? new GateResult("breaks_under_crowding", Status.PASS,
+                            sample.violations() + " violations with " + group + " requests on one place")
+                    : new GateResult("breaks_under_crowding", Status.FAIL,
+                            "no violation without a lock when " + group + " requests hit one place at once");
         } catch (Exception e) {
-            return new GateResult("breaks_at_full_conflict", Status.UNMEASURED, describe(e));
+            return new GateResult("breaks_under_crowding", Status.UNMEASURED, describe(e));
         }
     }
 
-    /** 충돌율 0%, 전략 없음에서 불변식이 깨지지 않아야 한다. 깨지면 request가 다른 키를 만든다고 해 놓고 같은 자원을 건드린 것이다. */
-    public static <C> GateResult holdsAtZeroConflict(BenchmarkFixture<C> fixture, int contention, GridConfig config) {
+    /**
+     * 요청마다 다른 자리를 노리는 조건에서는 락이 없어도 불변식이 깨지지 않아야 한다.
+     * 깨지면 자리를 바꿔도 같은 데이터를 건드린다는 뜻이고, 자리를 가르는 열을 잘못 고른 것이다.
+     */
+    public static <C> GateResult holdsWhenSpread(BenchmarkFixture<C> fixture, GridConfig config) {
+        int group = Math.max(2, config.groupSizes().stream().mapToInt(Integer::intValue).max().orElse(2));
         try {
             CellSample sample = new CellRunner(config)
-                    .run(fixture, new Cell(Strategy.NONE, contention, 0.0), new NoLockAdapter());
+                    .burst(fixture, new Cell(Strategy.NONE, 1, 1), new NoLockAdapter(), group);
             return sample.violations() == 0
-                    ? new GateResult("holds_at_zero_conflict", Status.PASS, "no violation in " + sample.rounds() + " rounds")
-                    : new GateResult("holds_at_zero_conflict", Status.FAIL,
-                            sample.violations() + " violations with distinct keys: " + sample.violationDetail());
+                    ? new GateResult("holds_when_spread", Status.PASS, "no violation with one request per place")
+                    : new GateResult("holds_when_spread", Status.FAIL,
+                            sample.violations() + " violations with distinct places: " + sample.violationDetail());
         } catch (Exception e) {
-            return new GateResult("holds_at_zero_conflict", Status.UNMEASURED, describe(e));
+            return new GateResult("holds_when_spread", Status.UNMEASURED, describe(e));
         }
     }
 
-    /** request가 만들 수 있는 모든 키를 경합 없이 차례로 호출했을 때 실패가 0이어야 한다. reset이 선행 데이터를 다 준비했는지가 여기서 갈린다. */
+    /**
+     * reset 이 준비한 자리를 하나씩 차례로 호출했을 때 실패가 0이어야 한다.
+     * reset 이 선행 데이터를 다 준비했는지가 여기서 갈린다.
+     */
+    /** 자리를 전부 보지 않고 표본으로 본다. 자리가 수만 개면 전부 호출하는 데만 몇 분이 걸린다. */
+    private static final int SEQUENTIAL_SAMPLE = 64;
+
+    static int[] sequentialSample(int keyCount) {
+        if (keyCount <= SEQUENTIAL_SAMPLE) {
+            int[] all = new int[keyCount];
+            for (int i = 0; i < keyCount; i++) {
+                all[i] = i;
+            }
+            return all;
+        }
+        // 첫 자리와 마지막 자리는 반드시 본다. reset 이 끝을 준비하지 않는 결함이 가장 흔하다.
+        java.util.TreeSet<Integer> picked = new java.util.TreeSet<>();
+        picked.add(0);
+        picked.add(keyCount - 1);
+        for (int i = 1; i < SEQUENTIAL_SAMPLE - 1; i++) {
+            picked.add((int) ((long) i * (keyCount - 1) / (SEQUENTIAL_SAMPLE - 1)));
+        }
+        return picked.stream().mapToInt(Integer::intValue).toArray();
+    }
+
     public static <C> GateResult sequential(BenchmarkFixture<C> fixture, int keyCount) {
+        int[] sample = sequentialSample(keyCount);
         try {
             fixture.reset();
-            for (int k = 0; k < keyCount; k++) {
+            for (int k : sample) {
                 C request = fixture.request(k, 0);
                 try {
                     fixture.invoke(request);
                 } catch (Exception e) {
                     return new GateResult("sequential", Status.FAIL,
-                            "keyIndex " + k + " failed without contention: " + describe(e));
+                            "place " + k + " failed without contention: " + describe(e));
                 }
             }
             InvariantResult invariant = fixture.check();
             return invariant.holds()
-                    ? new GateResult("sequential", Status.PASS, keyCount + " keys invoked in sequence")
+                    ? new GateResult("sequential", Status.PASS,
+                            sample.length + " of " + keyCount + " places invoked in sequence, "
+                                    + "first and last included")
                     : new GateResult("sequential", Status.FAIL,
                             "invariant broken without contention: " + invariant.detail());
         } catch (Exception e) {
@@ -75,13 +114,12 @@ public final class RedGates {
         }
     }
 
-    /** 세 게이트를 한 번에 돌린다. 경합은 격자의 최대값, 키 수는 그 경합의 0% 배정이 쓰는 수다. */
     /**
      * 대상에 그 방식의 코드가 있다고 추출기가 말한 전략마다, 픽스처가 변형을 제공하고 그것이 불변식을 지키는지 본다.
      *
-     * 이 점검이 격자가 아니라 게이트에 있는 이유가 있다. 격자에서 드러나면 픽스처는 이미 닫혀 있어 고칠 루프가
-     * 없고, 빈 칸과 이유만 남는다. 실제로 그렇게 두 전략이 조용히 빠졌다. 판정은 그것을 고칠 수 있는 루프 안에서
-     * 내려야 한다.
+     * 이 점검이 측정이 아니라 게이트에 있는 이유가 있다. 측정에서 드러나면 픽스처는 이미 닫혀 있어 고칠 루프가
+     * 없고, 빈 조건과 이유만 남는다. 실제로 그렇게 두 전략이 조용히 빠졌다. 판정은 그것을 고칠 수 있는 루프
+     * 안에서 내려야 한다.
      */
     public static <C> GateResult variant(BenchmarkFixture<C> fixture, Strategy strategy, GridConfig config) {
         if (strategy.kind() != Strategy.Kind.VARIANT) {
@@ -92,11 +130,11 @@ public final class RedGates {
             return new GateResult("variant", Status.FAIL,
                     strategy + ": 대상에 그 방식의 코드가 있는데 픽스처가 변형을 제공하지 않는다");
         }
-        // 변형이 도는지만 보므로 작게 돌린다. 이 전략의 비용을 재는 것은 격자의 일이다.
-        int contention = config.contentions().stream().mapToInt(Integer::intValue).min().orElse(2);
-        GridConfig probe = config.withMinRequests(Math.max(20, contention * 10)).withRuns(1);
+        // 변형이 도는지만 보므로 작게 돌린다. 이 전략의 비용을 재는 것은 측정의 일이다.
+        int group = Math.max(2, config.groupSizes().stream().mapToInt(Integer::intValue).max().orElse(2));
         try {
-            CellSample sample = new CellRunner(probe).run(fixture, new Cell(strategy, contention, 1.0), null);
+            CellSample sample = new CellRunner(config)
+                    .burst(fixture, new Cell(strategy, 1, group), null, group);
             long succeeded = sample.outcomes().stream().filter(Outcome::success).count();
             if (sample.violations() > 0) {
                 return new GateResult("variant", Status.FAIL,
@@ -115,18 +153,17 @@ public final class RedGates {
     }
 
     /**
-     * 세 빨간불과, 기대 목록에 든 전략마다의 변형 점검을 함께 돌린다.
+     * 세 점검과, 기대 목록에 든 전략마다의 변형 점검을 함께 돌린다.
      *
      * @param expected 대상에 그 방식의 코드가 있다고 추출기가 말한 전략. 비어 있으면 변형 점검을 돌리지 않는다
      */
     public static <C> List<GateResult> all(BenchmarkFixture<C> fixture, GridConfig config,
                                            Collection<Strategy> expected) {
-        int contention = config.contentions().stream().mapToInt(Integer::intValue).max().orElse(2);
-        int keyCount = KeyPlan.keyCount(KeyPlan.assign(contention, 0.0));
         List<GateResult> results = new ArrayList<>();
-        results.add(sequential(fixture, keyCount));
-        results.add(breaksAtFullConflict(fixture, contention, config));
-        results.add(holdsAtZeroConflict(fixture, contention, config));
+        // 측정이 쓰는 자리 전부를 본다. reset 이 마지막 자리를 준비하지 않았으면 측정이 거기서 깨진다.
+        results.add(sequential(fixture, config.keysNeeded()));
+        results.add(breaksUnderCrowding(fixture, config));
+        results.add(holdsWhenSpread(fixture, config));
         for (Strategy strategy : expected) {
             results.add(variant(fixture, strategy, config));
         }

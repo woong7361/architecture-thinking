@@ -1,0 +1,119 @@
+{
+  "sessions": 3,
+  "received": 6,
+  "groups": 1,
+  "pruned": [
+    {
+      "candidate_id": "cand-01",
+      "reason": "두 락을 정해진 순서로 요구하다 반대 순서 경로와 맞물려 서로를 기다리는 자리다. 깨지는 것은 데이터 조건이 아니라 진행이며, 잠긴 구간이 하는 일도 데이터 변경이 아니라 순서 기록 훅이므로 요청이 끝난 뒤 참이어야 할 데이터 조건을 적을 수 없다.",
+      "where": {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+        "lines": [
+          15,
+          21
+        ]
+      }
+    },
+    {
+      "candidate_id": "cand-03",
+      "reason": "이미 쥔 락 위에 다른 락을 작업 도중 추가해 상대 경로와 서로의 보유 락을 기다리는 자리다. 위험이 진행 중단과 획득 예산 소진으로 나타나고 잠긴 구간이 변경하는 데이터가 없어, 요청이 끝난 뒤 확인할 데이터 조건이 없다.",
+      "where": {
+        "path": "src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java",
+        "lines": [
+          16,
+          27
+        ]
+      }
+    }
+  ],
+  "dropped": [],
+  "selected": [
+    "cand-02"
+  ],
+  "cut": [],
+  "candidates": [
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+      "method": "subscribe",
+      "lines": [
+        14,
+        19
+      ],
+      "kind": "read_modify_write",
+      "resource": "alert_subscriptions 테이블에서 userId·courtId·playDate·timeSlot이 모두 같고 status='WATCHING'인 행",
+      "evidence": [
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+          "lines": [
+            16,
+            16
+          ],
+          "quote": "return repository.findActive(command)"
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+          "lines": [
+            17,
+            17
+          ],
+          "quote": ".orElseGet(() -> repository.save(new AlertSubscription(command)))"
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+          "lines": [
+            57,
+            57
+          ],
+          "quote": "entityManager.persist(subscription);"
+        }
+      ],
+      "why": [
+        "두 요청이 같은 조건의 활성 신청을 동시에 조회하면 둘 다 없음을 보고 각각 저장하므로 같은 조건의 WATCHING 행이 두 개 생긴다.",
+        "같은 키 조합의 두 요청이 동시에 findActive에서 모두 빈 결과를 받으면 둘 다 persist를 수행해 같은 조건의 WATCHING 신청이 두 건 남는다.",
+        "두 요청이 같은 조합을 동시에 조회하면 둘 다 빈 결과를 받아 각각 저장하므로 WATCHING 신청 행이 중복으로 삽입된다."
+      ],
+      "sessions": [
+        1,
+        2,
+        3
+      ],
+      "agreement": 3,
+      "id": "cand-02",
+      "members": [
+        "cand-02",
+        "cand-04",
+        "cand-05",
+        "cand-06"
+      ],
+      "invariant": "한 사용자는 같은 코트의 같은 날짜 같은 시간대에 대해 활성 상태인 빈자리 알림 신청을 한 건만 가진다. 같은 조건의 활성 신청이 두 건 이상 남아 있으면 위반이다.",
+      "identifying_columns": "user_id, court_id, play_date, time_slot",
+      "lock_key": "user_id, court_id, play_date, time_slot",
+      "invariant_evidence": [
+        {
+          "path": "src/test/java/com/thinking/tennis/kata/LockComparisonTest.java",
+          "lines": [
+            78,
+            78
+          ],
+          "quote": "void bothLockStrategiesPreserveTheOneSubscriptionContract(LockStrategy strategy) throws Exception {"
+        },
+        {
+          "path": "src/test/java/com/thinking/tennis/kata/LockComparisonTest.java",
+          "lines": [
+            103,
+            103
+          ],
+          "quote": "() -> assertEquals(1, rows, strategy + \" active rows at round \" + currentRound),"
+        },
+        {
+          "path": "src/test/java/com/thinking/tennis/kata/LockComparisonTest.java",
+          "lines": [
+            165,
+            165
+          ],
+          "quote": "WHERE user_id = ? AND court_id = ? AND play_date = ? AND time_slot = ? AND status = 'WATCHING'"
+        }
+      ]
+    }
+  ]
+}

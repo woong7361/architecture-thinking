@@ -1,0 +1,62 @@
+{
+  "mode": "gates",
+  "expected_strategies": [
+    "OPTIMISTIC",
+    "PESSIMISTIC"
+  ],
+  "config": {
+    "strategies": [
+      "NONE",
+      "SYNCHRONIZED",
+      "REENTRANT_LOCK",
+      "REDIS",
+      "PESSIMISTIC",
+      "OPTIMISTIC"
+    ],
+    "arrival_rates": [
+      10,
+      100,
+      1000
+    ],
+    "group_sizes": [
+      1,
+      2,
+      10,
+      30
+    ],
+    "send_for_ms": 20000,
+    "max_in_flight": 256,
+    "keys_needed": 20000,
+    "runs": 3,
+    "latency_budget_ms": 200,
+    "immediate_threshold_ms": 1.0,
+    "spread_threshold_pct": 10.0
+  },
+  "gates": [
+    {
+      "gate": "sequential",
+      "status": "PASS",
+      "detail": "64 of 20000 places invoked in sequence, first and last included"
+    },
+    {
+      "gate": "breaks_under_crowding",
+      "status": "PASS",
+      "detail": "1 violations with 30 requests on one place"
+    },
+    {
+      "gate": "holds_when_spread",
+      "status": "PASS",
+      "detail": "no violation with one request per place"
+    },
+    {
+      "gate": "variant",
+      "status": "PASS",
+      "detail": "OPTIMISTIC: 5/30건 성공, 위반 0"
+    },
+    {
+      "gate": "variant",
+      "status": "PASS",
+      "detail": "PESSIMISTIC: 30/30건 성공, 위반 0"
+    }
+  ]
+}

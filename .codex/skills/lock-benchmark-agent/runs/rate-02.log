@@ -1,0 +1,16 @@
+압축 게이트 위반 coordinate_absent cand-02 파일이 없다: src/test/java/com/thinking/tennis/kata/AlertKataFixture.java
+압축 게이트 위반 coordinate_absent cand-02 파일이 없다: src/test/java/com/thinking/tennis/kata/AlertKataFixture.java
+사본 기준선 5268c9fbd65e, 파일 91개
+추출기가 본 대상에 있는 전략: ['OPTIMISTIC', 'PESSIMISTIC']
+JDK 점검: mvn 이 쓰는 JDK 25, 대상이 요구하는 릴리스 25, bench-core 가 요구하는 릴리스 25
+발견 세션 1: 후보 6개 중 6개가 좌표 게이트를 지났다
+발견 세션 2: 후보 6개 중 6개가 좌표 게이트를 지났다
+발견 세션 3: 후보 6개 중 6개가 좌표 게이트를 지났다
+  cand-01 일치 3/3 existing_lock src/main/java/com/thinking/tennis/kata/AlertDispatchService.java#dispatch
+  cand-02 일치 3/3 read_modify_write src/main/java/com/thinking/tennis/kata/AlertService.java#subscribe
+  cand-03 일치 3/3 existing_lock src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java#refresh
+  cand-04 일치 3/3 existing_lock src/main/java/com/thinking/tennis/kata/DistributedAlertService.java#subscribe
+  cand-05 일치 3/3 existing_lock src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java#subscribe
+  cand-06 일치 3/3 existing_lock src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java#subscribe
+리포트 C:\Users\PC-220627-03\Desktop\project\task\architecture-thinking\.codex\skills\lock-benchmark-agent\runs\rate-02\report.md
+압축이 게이트를 지나지 못했다. 원장을 보라.

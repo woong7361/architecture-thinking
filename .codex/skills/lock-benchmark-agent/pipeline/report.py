@@ -19,6 +19,7 @@ PIPELINE_DIR = Path(__file__).resolve().parent
 SKILL_ROOT = PIPELINE_DIR.parent
 sys.path.insert(0, str(PIPELINE_DIR))
 
+import chart  # noqa: E402
 from gates.interpretation import disqualified  # noqa: E402
 
 RUNS_DIR = SKILL_ROOT / "runs"
@@ -34,6 +35,10 @@ KNOWN_RULES = [
     "conditional_required", "divergence_absent", "metric_unknown", "metric_absent",
     "empty_reason_unknown", "empty_contradicts_evidence", "coverage_gap",
     "variant_source_absent", "variant_impl_missing", "same_work_absent", "variant_impl_unclaimed",
+    "candidate_dropped", "candidate_twice", "candidate_unknown", "lead_not_member",
+    "key_misses_columns", "exception_unsourced",
+    "invariant_drift", "target_moved", "target_in_out_of_scope",
+    "extra_work_absent", "extra_work_metric_absent",
     "write_scope",
 ]
 
@@ -62,6 +67,22 @@ def fmt(value, digits: int = 3) -> str:
 
 def pct(value) -> str:
     return "—" if value is None else f"{float(value) * 100:.1f}%"
+
+
+def refilled(lat: dict, name: str) -> tuple[str, bool]:
+    """백분위 칸의 표시 문자열과 되읽은 값인지 여부.
+
+    표본이 모자라 비운 백분위는 합친 히스토그램에서 되읽어 채운다. 비워 두면 분포의 위쪽을 전혀 볼
+    수 없고, 되읽은 값이라도 어느 구간에 있는지는 알려 준다. 측정한 값과 섞이지 않게 근사 기호를 붙인다.
+    """
+    value = lat.get(name)
+    if value is not None:
+        return fmt(value), False
+    p = int(name[1:]) / 100.0
+    derived = chart.quantile(chart.cdf(lat.get("histogram") or {"edges_ms": [], "counts": []}), p)
+    if derived is None:
+        return "—", False
+    return f"≈{derived:.1f}", True
 
 
 def sparkline(counts: list[int]) -> str:
@@ -100,13 +121,14 @@ def rank(cells: list[dict], scorecard: dict) -> list[tuple[str, str]]:
 
 
 def cellref(ref: dict) -> str:
-    return f"{ref['strategy']} c{ref['contention']} r{ref['conflict_rate']} {ref['metric']}={fmt(ref.get('value'), 4)}"
+    return (f"{ref['strategy']} 초당 {ref['arrival_rate']}건 한 자리에 {ref['group_size']}건 "
+            f"{ref['metric']}={fmt(ref.get('value'), 4)}")
 
 
 # ---------------------------------------------------------------- 절
 
 def section_summary(run_dir: Path, ledger: list[dict], candidates: dict | None, fixtures: list[dict],
-                    scorecards: dict[str, dict]) -> list[str]:
+                    scorecards: dict[str, dict], selected: dict | None = None) -> list[str]:
     lines = ["## run 요약", ""]
     run = next((r for r in ledger if r["kind"] == "run"), {})
     lines.append(f"- 대상: `{run.get('source', '?')}`")
@@ -116,8 +138,13 @@ def section_summary(run_dir: Path, ledger: list[dict], candidates: dict | None, 
         lines.append(f"- 추출기가 대상에서 찾은 전략: {', '.join(expected) or '없음'}. "
                      f"이 전략들은 픽스처가 변형을 제공해야 게이트를 지난다.")
     if candidates:
-        lines.append(f"- 발견 세션 {candidates['sessions']}개. 후보 {len(candidates['candidates'])}개가 들어가고 "
-                     f"{len(candidates['cut'])}개가 상한에 잘렸다.")
+        lines.append(f"- 발견 세션 {candidates['sessions']}개가 서로 다른 자리 "
+                     f"{len(candidates['candidates'])}개를 냈다.")
+    if selected:
+        lines.append(f"- 압축: 자리 {selected['received']}개 가운데 묶음 {selected['groups']}개, "
+                     f"폐기 {len(selected['pruned'])}개, 채점 탈락 {len(selected['dropped'])}개. "
+                     f"측정까지 간 후보 {len(selected['selected'])}개, 상한에 밀린 후보 "
+                     f"{len(selected['cut'])}개.")
     status = Counter(f["status"] for f in fixtures)
     lines.append("- 픽스처 상태: " + (", ".join(f"{k} {v}" for k, v in sorted(status.items())) or "없음"))
     empty = sum(len(s.get("empty", [])) for s in scorecards.values())
@@ -144,13 +171,46 @@ def section_summary(run_dir: Path, ledger: list[dict], candidates: dict | None, 
     return lines
 
 
+def section_compression(selected: dict | None) -> list[str]:
+    """압축이 무엇을 버렸는지 적는다. 측정하지 않은 자리는 리포트에만 남는다."""
+    if not selected:
+        return []
+    lines = ["## 압축", "", "발견한 자리를 그 자리가 지키는 불변식으로 묶었다. 데이터 불변식이 없는 자리는 "
+             "이 측정으로 다룰 수 없어 버렸다.", ""]
+    if selected["pruned"]:
+        lines += ["### 폐기한 자리", "", "| 후보 | 근거 위치 | 이유 |", "| --- | --- | --- |"]
+        for item in selected["pruned"]:
+            where = item.get("where", {})
+            spot = f"`{where.get('path', '?')}:{where.get('lines', ['?'])[0]}`"
+            lines.append(f"| {item['candidate_id']} | {spot} | {item['reason']} |")
+        lines.append("")
+    if selected["dropped"]:
+        lines += ["### 채점에서 떨어진 묶음", "",
+                  "불변식이 업무 규칙이 아니라고 판정된 묶음이다. 고치지 않고 버린다.", "",
+                  "| 묶음 | 이유 |", "| --- | --- |"]
+        for item in selected["dropped"]:
+            lines.append(f"| {item['lead']} | {item['detail']} |")
+        lines.append("")
+    if selected["cut"]:
+        lines.append(f"- 상한에 밀려 측정하지 않은 묶음: {', '.join(selected['cut'])}")
+        lines.append("")
+    return lines
+
+
 def section_discovery(candidate: dict) -> list[str]:
     lines = ["#### 발견", ""]
-    lines.append(f"- 좌표: `{candidate['path']}` `{candidate['method']}` {candidate['lines'][0]}-{candidate['lines'][1]}행")
+    lines.append(f"- 위치: `{candidate['path']}` `{candidate['method']}` {candidate['lines'][0]}-{candidate['lines'][1]}행")
     lines.append(f"- 종류: {candidate['kind']}, 일치 {candidate['agreement']}, 세션 {candidate['sessions']}")
     lines.append(f"- 자원: {candidate['resource']}")
     for why in candidate.get("why", []):
         lines.append(f"- 왜 깨지는가: {why}")
+    if candidate.get("invariant"):
+        lines.append(f"- 확정된 불변식: {candidate['invariant']}")
+        lines.append(f"- 식별 열: {candidate.get('identifying_columns', '?')} / 락 키: {candidate.get('lock_key', '?')}")
+        if candidate.get("members") and len(candidate["members"]) > 1:
+            lines.append(f"- 같은 불변식을 지키는 자리: {', '.join(candidate['members'])}")
+        if candidate.get("exception"):
+            lines.append(f"- 규칙이 허용하는 예외: {candidate['exception']}")
     for ev in candidate.get("evidence", [])[:1]:
         lines.append(f"- 근거 `{ev['path']}:{ev['lines'][0]}-{ev['lines'][1]}`")
         lines.append("")
@@ -236,40 +296,65 @@ def section_scorecard(scorecard: dict | None, grid_violations: list[dict] | None
     if banned:
         lines.append(f"- 실격 (불변식 위반): {', '.join(sorted(banned))}")
     for e in scorecard.get("empty", []):
-        lines.append(f"- 빈 칸 {e['strategy']} c{e['contention']} r{e['conflict_rate']}: "
+        lines.append(f"- 빈 조건 {e['strategy']} 초당 {e['arrival_rate']}건 한 자리에 {e['group_size']}건: "
                      f"`{e.get('code')}` {e.get('detail', '')}")
     lines.append("")
-    conditions = sorted({(c["cell"]["contention"], c["cell"]["conflict_rate"]) for c in scorecard.get("cells", [])})
-    for contention, rate in conditions:
-        cells = [c for c in scorecard["cells"] if c["cell"]["contention"] == contention and c["cell"]["conflict_rate"] == rate]
-        designed = next((c["conflict"].get("designed") for c in cells), None)
-        lines.append(f"##### 경합 {contention}, 충돌율 {rate}")
+    conditions = sorted({(c["cell"]["arrival_rate"], c["cell"]["group_size"]) for c in scorecard.get("cells", [])})
+    for rate, group in conditions:
+        cells = [c for c in scorecard["cells"]
+                 if c["cell"]["arrival_rate"] == rate and c["cell"]["group_size"] == group]
+        places = next((c["samples"].get("places") for c in cells), None)
+        lines.append(f"##### 초당 {rate}건이 들어오고 한 자리에 {group}건씩 몰린다")
         lines.append("")
-        if designed is not None and abs(float(designed) - float(rate)) > 1e-9:
-            lines.append(f"설계 충돌율은 {designed}이다. 요청 {contention}건의 {rate}는 키를 함께 쓰는 요청이 둘 미만이라 "
-                         f"충돌할 상대가 없다. 이 조건은 충돌율 {designed}과 같은 조건으로 읽는다.")
+        crowd = ("요청마다 다른 자리를 노려 서로 기다릴 일이 없다" if group == 1
+                 else f"{group}건이 같은 자리를 노린 뒤 다음 자리로 넘어간다. 그 {group}건은 "
+                      f"{group / rate * 1000:.0f}ms 안에 들어온다")
+        lines.append(f"{crowd}. 쓰이는 자리는 {places}개다. 충돌이 실제로 일어났는지는 관측 충돌 칸에 있다.")
+        lines.append("")
+        behind = [c["cell"]["strategy"] for c in cells if not (c.get("load") or {}).get("kept_up", True)]
+        if behind:
+            lines.append(f"**이 속도를 따라가지 못한 전략**: {', '.join(sorted(behind))}. "
+                         f"지연 분포만 보면 느린 전략과 구별되지 않으므로 처리한 속도를 함께 읽는다.")
             lines.append("")
-        lines.append("| 전략 | 최소 | p50 | p95 | p99 | 최대 | 예산 초과 | 꼬리 비율 | 대기 비중 | 설계 충돌 | 관측 충돌 | 실패 | 위반 | 표시 |")
-        lines.append("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |")
+        lines.append("| 전략 | 최소 | p50 | p95 | p99 | 최대 | 예산 초과 | 처리한 속도 | 따라감 | 대기 비중 | 관측 충돌 | 재시도 p95 | 실패 | 위반 | 표시 |")
+        lines.append("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | --- |")
         for c in sorted(cells, key=lambda x: x["cell"]["strategy"]):
             lat = c["latency_ms"]
             wait = c.get("wait_ms") or {}
             flags = []
+            p95_text, p95_refilled = refilled(lat, "p95")
+            p99_text, p99_refilled = refilled(lat, "p99")
             if lat.get("insufficient"):
-                flags.append("표본 부족 " + "/".join(lat["insufficient"]))
+                marks = [n for n in lat["insufficient"]
+                         if (n == "p95" and p95_refilled) or (n == "p99" and p99_refilled)]
+                flags.append(f"{'/'.join(marks)} 는 표본이 모자라 되읽은 값" if marks == lat["insufficient"]
+                             else "표본 부족 " + "/".join(lat["insufficient"])
+                             + (f", {'/'.join(marks)} 는 되읽은 값" if marks else ""))
             if lat.get("spread_exceeded"):
                 flags.append("산포 큼 " + "/".join(lat["spread_exceeded"]))
+            load = c.get("load") or {}
+            attempts = (c.get("conflict") or {}).get("attempts") or {}
             lines.append(
-                f"| {c['cell']['strategy']} | {fmt(lat.get('min'))} | {fmt(lat.get('p50'))} | {fmt(lat.get('p95'))} | "
-                f"{fmt(lat.get('p99'))} | {fmt(lat.get('max'))} | {pct(lat.get('over_budget_rate'))} | "
-                f"{fmt(lat.get('tail_ratio'), 1)} | {pct(wait.get('share')) if wait else '—'} | "
-                f"{pct(c['conflict'].get('designed'))} | {pct(c['conflict'].get('observed'))} | {pct(c['failure'].get('rate'))} | "
+                f"| {c['cell']['strategy']} | {fmt(lat.get('min'))} | {fmt(lat.get('p50'))} | {p95_text} | "
+                f"{p99_text} | {fmt(lat.get('max'))} | {pct(lat.get('over_budget_rate'))} | "
+                f"{fmt(load.get('achieved_rps'), 0)} | {'예' if load.get('kept_up') else '**아니오**'} | "
+                f"{pct(wait.get('share')) if wait else '—'} | {pct(c['conflict'].get('observed'))} | "
+                f"{fmt(attempts.get('per_request_p95'), 1)} | {pct(c['failure'].get('rate'))} | "
                 f"{c['invariant'].get('violations')} | {', '.join(flags)} |")
         lines.append("")
         edges = None
         for c in cells:
             edges = c["latency_ms"]["histogram"]["edges_ms"]
             break
+        lines.append(f"![{chart.condition_title(rate, group)}](chart-{rate}-{group}.svg)")
+        lines.append("")
+        lines.append("가로축은 지연이고 세로축은 그 지연 아래로 들어온 요청의 비율이다. "
+                     "선이 왼쪽에서 빨리 올라갈수록 빠르고, 오른쪽으로 길게 누울수록 느린 요청이 길게 남는다.")
+        lines.append("")
+        if any(c["latency_ms"].get("insufficient") for c in cells):
+            lines.append("근사 기호가 붙은 백분위는 이 그림의 분포에서 되읽은 값이다. 표의 다른 백분위는 실행마다 "
+                         "따로 구한 뒤 실행 사이 중앙값을 적은 값이므로, 되읽은 값이 최대 칸보다 클 수 있다.")
+            lines.append("")
         if edges:
             lines.append("지연 분포. 구간 경계 ms: " + ", ".join(str(int(e)) for e in edges) + ", 이상")
             lines.append("")
@@ -343,7 +428,8 @@ def section_interpretation(interp: dict | None) -> list[str]:
         lines.append("반론이 지목한 반대 칸:")
         for item in interp["counter"]:
             lines.append(f"- {item['claim_id']}: " + "; ".join(
-                f"{c['strategy']} c{c['contention']} r{c['conflict_rate']} {c.get('metric') or ''}" for c in item["cells"]))
+                f"{c['strategy']} 초당 {c['arrival_rate']}건 한 자리에 {c['group_size']}건 "
+                f"{c.get('metric') or ''}" for c in item["cells"]))
     for v in interp.get("violations", []) or []:
         lines.append(f"- 남은 위반 `{v['rule']}` {v.get('where', '')}: {v['detail'][:300]}")
     lines.append("")
@@ -366,10 +452,11 @@ def render(run_dir: Path) -> str:
     ledger_path = run_dir / "ledger.jsonl"
     ledger = [json.loads(line) for line in ledger_path.read_text(encoding="utf-8").splitlines() if line] if ledger_path.exists() else []
     candidates = read_json(run_dir / "candidates.json")
+    selected = read_json(run_dir / "selected.json")
     fixtures: list[dict] = []
     scorecards: dict[str, dict] = {}
     interpretations: dict[str, dict] = {}
-    ordered = (candidates or {}).get("candidates", [])
+    ordered = (selected or candidates or {}).get("candidates", [])
     for cand in ordered:
         cid = cand["id"]
         fixture = read_json(run_dir / f"{cid}.fixture.json")
@@ -383,7 +470,8 @@ def render(run_dir: Path) -> str:
             interpretations[cid] = interp
 
     lines = [f"# 락 벤치마크 리포트 — run `{run_dir.name}`", "", f"> {WARNING}", ""]
-    lines += section_summary(run_dir, ledger, candidates, fixtures, scorecards)
+    lines += section_summary(run_dir, ledger, candidates, fixtures, scorecards, selected)
+    lines += section_compression(selected)
 
     verdict_entries: list[dict] = []
     lines.append("## 후보")
@@ -437,6 +525,23 @@ def render(run_dir: Path) -> str:
     return "\n".join(lines) + "\n"
 
 
+def write_charts(run_dir: Path) -> int:
+    """조건마다 누적 분포 그림을 하나씩 쓴다. report.md 가 상대 경로로 건다."""
+    drawn = 0
+    for path in sorted(run_dir.glob("*.scorecard.json")):
+        scorecard = read_json(path) or {}
+        cells = scorecard.get("cells", [])
+        conditions = sorted({(c["cell"]["arrival_rate"], c["cell"]["group_size"]) for c in cells})
+        for rate, group in conditions:
+            same = [c for c in cells
+                    if c["cell"]["arrival_rate"] == rate and c["cell"]["group_size"] == group]
+            image = chart.svg(same, chart.condition_title(rate, group))
+            if image:
+                (run_dir / f"chart-{rate}-{group}.svg").write_text(image, encoding="utf-8")
+                drawn += 1
+    return drawn
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-id", required=True)
@@ -448,7 +553,8 @@ def main() -> int:
     text = render(run_dir)
     out = run_dir / "report.md"
     out.write_text(text, encoding="utf-8")
-    print(f"{out} ({len(text.splitlines())}줄)")
+    drawn = write_charts(run_dir)
+    print(f"{out} ({len(text.splitlines())}줄), 그림 {drawn}장")
     return 0
 
 

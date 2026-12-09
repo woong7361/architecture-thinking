@@ -1,0 +1,15 @@
+{
+  "workspace": "C:\\Users\\PC-220627-03\\Desktop\\project\\task\\architecture-thinking\\.codex\\skills\\lock-benchmark-agent\\runs\\compress-03\\workspace",
+  "excluded": [],
+  "reused": true,
+  "baseline": "d7dfdb091716f80f8b55fd2132fa5877332b5c3d",
+  "ignored": [
+    "/target/",
+    "/build/",
+    "*.class",
+    "/bench-out/",
+    "*.log",
+    "/.gradle/",
+    "/node_modules/"
+  ]
+}

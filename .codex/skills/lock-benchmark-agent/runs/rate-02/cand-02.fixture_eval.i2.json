@@ -1,0 +1,26 @@
+{
+  "items": [
+    {
+      "id": "cand-02",
+      "axes": {
+        "boundary": {
+          "box": 4,
+          "basis": "넘겨받은 여섯 지점이 모두 픽스처가 부르는 경로 안에 있다. AlertService.java:14 의 @Transactional subscribe 는 invoke 가 `alertService.subscribe(request)` 로 직접 부르고, AlertRepository.java:57 `entityManager.persist(subscription);` 은 그 안의 save 경로다. AlertRepository.java:34 `entityManager.find(KataUser.class, userId, LockModeType.PESSIMISTIC_WRITE)` 와 PessimisticAlertService.java:14 는 variant(PESSIMISTIC) 이 가리키는 `pessimistic.subscribe(command)` 가 밟고, AlertRepository.java:38 의 `SELECT version FROM kata_users WHERE id = ?` 와 OptimisticSubscriptionAttempt.java:15 의 REQUIRES_NEW 는 variant(OPTIMISTIC) 이 가리키는 `optimisticAttempt.subscribe(command)` 가 밟는다. 목록 밖이지만 같은 행을 만드는 DistributedAlertService 22-54 와 OptimisticAlertService 37-63 은 out_of_scope 에 이유와 함께 적혀 있다. 설명되지 않은 지점은 없다."
+        },
+        "key_scope": {
+          "box": 4,
+          "basis": "불변식이 쓰는 식별 열은 user_id·court_id·play_date·time_slot 이고, lock_key 가 \"user_id, court_id, play_date, time_slot\" 으로 그 넷과 같다. 코드의 `key` 도 `new SubscriptionKey(request.userId(), request.courtId(), request.playDate(), request.timeSlot())` 로 같은 넷이므로 키가 좁지도 넓지도 않다. keyIndex 에 대해서는 key_index_changes 가 user_id 만 바뀌고 나머지 세 열은 상수라고 적었고, `request` 가 `FIRST_USER_ID + keyIndex` 에 COURT_ID=7L, PLAY_DATE=2026-10-10, TIME_SLOT=\"09:00-10:00\" 상수를 짝지어 돌려주는 코드가 그것을 확인해 준다. 대상의 AlertLockKey 는 user_id 를 빼므로 쓰지 않았다는 주석도 코드와 맞다."
+        },
+        "section_shape": {
+          "box": 4,
+          "basis": "held_work 가 어댑터 경로는 AlertService.subscribe 의 트랜잭션 하나이고 커넥션 획득·findActive·persist·커밋이 잠금 안이라고 적었는데 AlertService.java:14-19 의 @Transactional 범위와 맞고, 변형 두 경로의 시작 시점도 PessimisticAlertService.java:16 과 AlertRepository.java:44-54 의 조건부 UPDATE 와 맞는다. beyond_invariant 가 커넥션 풀 대기, 사용자 행 잠금 왕복, version 올리는 UPDATE 를 불변식에 필요하지 않은 작업으로 갈라 두었고 불변식이 alert_subscriptions 행에만 걸린다는 근거도 invariant_check 와 일치한다. acquisitions 는 33-35, 44-54, 56-59 세 자리를 파일 위치로 적고 변형에서 사용자 행이 먼저, persist 가 두 번째이며 어댑터 경로에서는 persist 가 유일하다고 순서까지 밝혔다. 두 DB 잠금을 거꾸로 얻는 경로를 main 에서 찾을 수 없고 AlertRepository 가 쓰는 잠금은 lockUserForUpdate 하나뿐이어서 reversed_order_paths 가 빈 배열인 것이 코드와 어긋나지 않는다. AlertDispatchService:20 과 AvailabilityRefreshService:21-23 이 서로 반대 순서로 얻는 것은 OrderedLockFacade 의 알림·빈자리 키 잠금이고 측정 경로가 쥐는 행 잠금이 아니다."
+        },
+        "equivalence": {
+          "box": 4,
+          "basis": "PESSIMISTIC 의 extra_work 가 \"kata_users 행을 PESSIMISTIC_WRITE 로 먼저 잠그는 왕복 하나\" 로 횟수를 밝혔고 PessimisticAlertService.java:16 의 `repository.lockUserForUpdate(command.userId());` 가 invoke 에 없는 왕복 하나라는 점이 확인된다. OPTIMISTIC 은 시도마다 SELECT 하나와 UPDATE 하나가 더 있다고 적었는데 OptimisticSubscriptionAttempt.java:17-18 의 currentUserVersion 과 advanceUserVersion 이 그 둘이고, 충돌 후 다시 부르면 findActive 와 save 까지 다시 돈다는 서술도 같은 메서드가 21-22 줄에서 처음부터 다시 도는 구조와 맞다. 어느 전략도 '없음' 으로 적지 않았고, 그 차이가 섞이는 자리를 extra_work_metric 이 지연 분포와 Innodb_row_lock_waits 에서 오는 관측 충돌, 그리고 요청당 재시도 횟수로 지목했다."
+        }
+      },
+      "unreadable": []
+    }
+  ]
+}

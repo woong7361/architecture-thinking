@@ -7,8 +7,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 격자 전체를 돌려 스코어카드를 만든다. 전략 × 경합 수 × 충돌율의 칸마다 runs번 실행해 집계한다.
- * 칸을 못 채우면 비우고 이유를 적는다. 커버리지 게이트는 모든 칸이 채워졌거나 이유와 함께 비었는지를 센다.
+ * 조건 전부를 돌려 스코어카드를 만든다. 전략 × 초당 요청 수 × 한 자리에 몰리는 요청 수의 조건마다
+ * runs번 실행해 집계한다. 조건을 못 채우면 비우고 이유를 적는다. 커버리지 게이트는 모든 조건이 채워졌거나
+ * 이유와 함께 비었는지를 센다.
  */
 public final class GridRunner {
 
@@ -37,8 +38,8 @@ public final class GridRunner {
             json.put("empty", empty.stream().map(e -> {
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("strategy", e.cell().strategy());
-                m.put("contention", e.cell().contention());
-                m.put("conflict_rate", e.cell().conflictRate());
+                m.put("arrival_rate", e.cell().arrivalRate());
+                m.put("group_size", e.cell().groupSize());
                 m.put("code", e.code());
                 m.put("detail", e.detail());
                 return m;
@@ -60,16 +61,16 @@ public final class GridRunner {
         CellRunner runner = new CellRunner(config);
         List<CellResult> cells = new ArrayList<>();
         List<EmptyCell> empty = new ArrayList<>();
-        int expected = config.strategies().size() * config.contentions().size() * config.conflictRates().size();
+        int expected = config.strategies().size() * config.arrivalRates().size() * config.groupSizes().size();
 
         for (Strategy strategy : config.strategies()) {
             LockAdapter adapter = adapters.get(strategy);
             boolean reportsWait = strategy.kind() == Strategy.Kind.EXTERNAL
                     ? adapter != null && adapter.reportsWait()
                     : strategy == Strategy.OPTIMISTIC;
-            for (int contention : config.contentions()) {
-                for (double rate : config.conflictRates()) {
-                    Cell cell = new Cell(strategy, contention, rate);
+            for (int arrivalRate : config.arrivalRates()) {
+                for (int groupSize : config.groupSizes()) {
+                    Cell cell = new Cell(strategy, arrivalRate, groupSize);
                     List<CellSample> samples = new ArrayList<>();
                     EmptyReason code = null;
                     String detail = null;
@@ -86,8 +87,8 @@ public final class GridRunner {
                     }
                     if (code != null) {
                         empty.add(new EmptyCell(cell, code, detail));
-                        out.println("BENCH_EMPTY strategy=" + strategy + " contention=" + contention
-                                + " conflict=" + rate + " code=" + code + " detail=\"" + detail + "\"");
+                        out.println("BENCH_EMPTY strategy=" + strategy + " rate=" + arrivalRate
+                                + " group=" + groupSize + " code=" + code + " detail=\"" + detail + "\"");
                         continue;
                     }
                     CellResult result = CellResult.aggregate(samples, config, reportsWait);

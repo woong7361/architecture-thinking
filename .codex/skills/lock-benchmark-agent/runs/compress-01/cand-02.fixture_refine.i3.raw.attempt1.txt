@@ -1,0 +1,117 @@
+```json
+{
+  "spec": {
+    "candidate_id": "cand-02",
+    "target": {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+      "method": "subscribe",
+      "lines": [14, 19]
+    },
+    "resource": "alert_subscriptions 테이블에서 userId, courtId, playDate, timeSlot이 command와 같고 status가 'WATCHING'인 행",
+    "lock_key": "user_id, court_id, play_date, time_slot",
+    "invariant": "한 사용자가 같은 코트의 같은 날짜 같은 시간대를 지켜보는 활성 알림 신청은 요청이 모두 끝난 뒤 한 건만 남는다. 같은 조건으로 활성 신청이 두 건 이상 남으면 빈자리가 생길 때 같은 사람에게 같은 알림이 여러 번 발송된다.",
+    "invariant_check": "status가 'WATCHING'인 행을 user_id, court_id, play_date, time_slot으로 묶어 COUNT(*) > 1 인 묶음을 가져오고, 묶음마다 한 건을 넘는 초과분을 더해 위반 건수로 돌려준다. 종료 상태 행은 WHERE 절이 걸러내므로 세지 않는다.",
+    "key_index_changes": "user_id. 불변식의 식별 열 가운데 하나이고 court_id와 play_date와 time_slot은 픽스처가 고정한다",
+    "evidence": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [16, 18],
+        "quote": "        return repository.findActive(command)\n                .orElseGet(() -> repository.save(new AlertSubscription(command)))\n                .id();"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [33, 35],
+        "quote": "    public void lockUserForUpdate(long userId) {\n        entityManager.find(KataUser.class, userId, LockModeType.PESSIMISTIC_WRITE);\n    }"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+        "lines": [17, 20],
+        "quote": "        long version = repository.currentUserVersion(command.userId());\n        if (!repository.advanceUserVersion(command.userId(), version)) {\n            throw new OptimisticConflictException(command.userId());\n        }"
+      },
+      {
+        "path": "src/test/resources/schema.sql",
+        "lines": [14, 15],
+        "quote": "    CONSTRAINT fk_alert_user FOREIGN KEY (user_id) REFERENCES kata_users(id),\n    INDEX idx_active_lookup (user_id, court_id, play_date, time_slot, status)"
+      }
+    ],
+    "out_of_scope": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+        "lines": [22, 54],
+        "reason": "같은 AlertService.subscribe를 Redis 스핀 락으로 감싸 부르는 경로다. 픽스처는 AlertService를 바로 부르고 REDIS 전략은 하네스 어댑터가 감싸므로 이 경로는 측정에 들어오지 않는다. 이 클래스는 빈으로 등록되지 않아 컨텍스트에도 없다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java",
+        "lines": [16, 27],
+        "reason": "같은 코트와 날짜와 시간대의 신청 락을 빈자리 락과 함께 얻는 갱신 경로다. alert_subscriptions 행을 읽거나 쓰지는 않지만 같은 조건의 키를 잠근다. invoke 경로 밖이므로 측정에 들어오지 않는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+        "lines": [15, 21],
+        "reason": "신청을 받아 신청 락과 빈자리 락을 함께 얻는 발송 경로다. 같은 조건의 키를 잠그지만 alert_subscriptions 행을 읽거나 쓰지 않고 invoke 경로 밖이다."
+      }
+    ],
+    "instances_assumed": 1,
+    "variant_sources": {
+      "PESSIMISTIC": {
+        "origin": "target",
+        "calls": "PessimisticAlertService.subscribe",
+        "extra_work": "kata_users 행을 PESSIMISTIC_WRITE로 조회해 잠그는 왕복이 invoke보다 하나 많다. 잠그는 단위도 user_id 한 열이라 불변식의 네 열보다 넓다. 픽스처가 court_id와 play_date와 time_slot을 고정하므로 측정에 쓰이는 키에서는 두 단위가 1:1로 맞는다.",
+        "extra_work_metric": "지연 분포와 처리량. 잠금 왕복 하나가 충돌이 없는 조건에서도 모든 요청의 지연에 더해진다."
+      },
+      "OPTIMISTIC": {
+        "origin": "target",
+        "calls": "OptimisticSubscriptionAttempt.subscribe",
+        "extra_work": "kata_users의 version을 읽는 조회 하나와 version을 조건부로 올리는 UPDATE 하나가 invoke보다 많다. 충돌하면 그 시도에 쓴 왕복이 버려지고 새 트랜잭션으로 다시 부른다. 대상의 OptimisticAlertService가 돌리는 재시도 루프 대신 하네스가 같은 상한 5회로 재시도한다.",
+        "extra_work_metric": "지연 분포와 처리량과 충돌율. 버린 시도에 쓴 시간이 대기로 집계되고, 조건부 UPDATE가 0행을 고쳐 나온 예외가 충돌로 집계된다."
+      }
+    },
+    "lock_section": {
+      "held_work": "어댑터가 감싸는 전략은 invoke 전체를 쥔 상태에서 수행한다. 커넥션을 받고 트랜잭션을 열고 findActive로 활성 신청을 조회하고 없으면 insert하고 커밋하기까지다. 비관적 변형은 kata_users 행을 잠근 시점부터 같은 조회와 insert와 커밋까지를 쥐고, 낙관적 변형은 조건부 UPDATE가 kata_users 행 잠금을 얻은 시점부터 같은 조회와 insert와 커밋까지를 쥔다.",
+      "beyond_invariant": "어댑터로 감싸는 전략은 커넥션 풀에서 커넥션을 받고 트랜잭션을 여는 구간까지 잠금 안에 둔다. 불변식은 조회와 저장이 한 줄로 서면 지켜지므로 그 구간은 불변식에 필요하지 않다. 변형 둘은 잠금을 쥔 동안 조회와 저장과 커밋만 한다.",
+      "acquisitions": [
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+          "lines": [56, 59],
+          "note": "invoke 경로가 얻는 유일한 잠금이다. persist가 alert_subscriptions에 insert하며 새 행의 잠금을 커밋까지 쥔다."
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+          "lines": [16, 16],
+          "note": "비관적 변형이 첫째로 얻는 잠금을 요청하는 자리다. kata_users 행을 먼저 잠그고, 둘째로 insert의 행 잠금을 얻는다."
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+          "lines": [33, 35],
+          "note": "위 요청이 실제로 잠그는 자리다. PESSIMISTIC_WRITE로 kata_users 한 행을 잠근다."
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+          "lines": [18, 18],
+          "note": "낙관적 변형이 첫째로 얻는 잠금이다. 조건부 UPDATE가 kata_users 행 잠금을 얻고, 둘째로 insert의 행 잠금을 얻는다."
+        }
+      ],
+      "reversed_order_paths": []
+    }
+  },
+  "files": [
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/SubscribeBenchFixture.java",
+      "role": "fixture"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/SubscribeBenchTest.java",
+      "role": "test"
+    }
+  ],
+  "test_class": "SubscribeBenchTest"
+}
+```
+
+`compile` 위반은 내 쓰기 범위에서 닫지 못했다. 보고된 모든 오류가 `src/main/java/com/thinking/tennis/kata/RedisSpinLock.java`에서 나왔고, 이 파일은 `git status` 기준으로 baseline 커밋과 같다. 내 파일은 `src/test` 아래 둘뿐이고 main 컴파일은 그보다 먼저 돈다.
+
+오류 패턴을 보면 원인은 문법이 아니라 컴파일러의 언어 수준이다. 로그 꼬리의 좌표가 전부 텍스트 블록과 switch 식에만 걸린다. 20~37번 줄의 `"""`가 `""` + 열린 문자열로 읽혀 30번과 37번 줄에 "unclosed string literal"이 뜨고, 83번 줄 `return switch (...)`에 "illegal start of expression"이 뜬다. 그 사이 39~82번 줄에는 오류가 없는데, 그 구간은 두 기능을 쓰지 않는다. 파일 자체는 숨은 비ASCII 문자나 여는 구분자 뒤 잔여 문자가 없음을 확인했고 `java.version`은 pom에서 25다. 같은 워크스페이스의 `evidence/bench/scorecard-20261202-104552.json`에는 `"java": "25.0.4.1"`로 돈 기록이 있다. 게이트가 쓴 JDK나 source/release 설정이 15 미만으로 떨어진 쪽을 봐야 한다.
+
+내 파일에서 할 수 있는 몫만 했다. `variant()`의 `VariantSpec` 생성에 타입 인자를 명시해, switch 식을 거치는 추론에 기대지 않게 고쳤다. 명세의 모든 좌표와 인용은 파일을 다시 열어 대조했고 어긋난 곳은 없었다.
+
+이 세션은 Bash가 없어 빌드를 직접 돌려 확인하지 못했다. `.codex/skills/lock-benchmark-agent/bench-core` 소스를 읽으려 한 Glob도 작업 디렉터리 밖이라 권한 거부로 막혔으므로, bench-core API는 `FIXTURE_CONTRACT_JSON`에 적힌 원문만 근거로 삼았다.

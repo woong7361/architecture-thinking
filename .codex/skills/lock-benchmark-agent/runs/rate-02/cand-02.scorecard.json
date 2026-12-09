@@ -1,0 +1,5552 @@
+{
+  "mode": "grid",
+  "expected_strategies": [],
+  "config": {
+    "strategies": [
+      "NONE",
+      "SYNCHRONIZED",
+      "REENTRANT_LOCK",
+      "REDIS",
+      "PESSIMISTIC",
+      "OPTIMISTIC"
+    ],
+    "arrival_rates": [
+      10,
+      100,
+      1000
+    ],
+    "group_sizes": [
+      1,
+      2,
+      10,
+      30
+    ],
+    "send_for_ms": 20000,
+    "max_in_flight": 256,
+    "keys_needed": 20000,
+    "runs": 3,
+    "latency_budget_ms": 200,
+    "immediate_threshold_ms": 1.0,
+    "spread_threshold_pct": 10.0
+  },
+  "gates": [],
+  "environment": {
+    "db": "MySQL",
+    "db_version": "8.4.8",
+    "isolation": "REPEATABLE-READ",
+    "pool_size": 300,
+    "mysql_image": "mysql:8.4.8",
+    "redis_image": "redis:7.4-alpine",
+    "java": "25.0.5.1",
+    "cpus": 20
+  },
+  "coverage": {
+    "expected": 72,
+    "measured": 72,
+    "empty": 0,
+    "covered": true
+  },
+  "cells": [
+    {
+      "cell": {
+        "strategy": "NONE",
+        "arrival_rate": 10,
+        "group_size": 1
+      },
+      "samples": {
+        "requests": 600,
+        "places": 200,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 6.3996,
+        "p50": 8.8924,
+        "mean": 9.8242,
+        "p90": 12.5119,
+        "p95": 14.6985,
+        "p99": null,
+        "max": 38.5987,
+        "tail_ratio": null,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 467, 118, 12, 1, 1, 1, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 14.0266,
+          "p95": 40.5164,
+          "p99": null,
+          "max": 699.9098
+        },
+        "spread_exceeded": [
+          "p50",
+          "p95",
+          "max"
+        ],
+        "insufficient": [
+          "p99"
+        ]
+      },
+      "wait_ms": null,
+      "load": {
+        "offered_rps": 10.0,
+        "achieved_rps": 10.0457,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0035,
+          "p95": 0.0221,
+          "max": 0.1937
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "NONE",
+        "arrival_rate": 10,
+        "group_size": 2
+      },
+      "samples": {
+        "requests": 600,
+        "places": 100,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 2.8656,
+        "p50": 6.4702,
+        "mean": 6.5213,
+        "p90": 9.6726,
+        "p95": 10.8373,
+        "p99": null,
+        "max": 23.7435,
+        "tail_ratio": null,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 246, 298, 50, 6, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 7.9209,
+          "p95": 46.7423,
+          "p99": null,
+          "max": 35.2859
+        },
+        "spread_exceeded": [
+          "p95",
+          "max"
+        ],
+        "insufficient": [
+          "p99"
+        ]
+      },
+      "wait_ms": null,
+      "load": {
+        "offered_rps": 10.0,
+        "achieved_rps": 10.0481,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0033,
+          "p95": 0.0149,
+          "max": 4.2686
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "NONE",
+        "arrival_rate": 10,
+        "group_size": 10
+      },
+      "samples": {
+        "requests": 600,
+        "places": 20,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 2.6532,
+        "p50": 3.6664,
+        "mean": 4.5184,
+        "p90": 7.2179,
+        "p95": 8.4017,
+        "p99": null,
+        "max": 20.9203,
+        "tail_ratio": null,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 484, 100, 13, 3, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 1.7565,
+          "p95": 2.4078,
+          "p99": null,
+          "max": 8.7121
+        },
+        "spread_exceeded": [],
+        "insufficient": [
+          "p99"
+        ]
+      },
+      "wait_ms": null,
+      "load": {
+        "offered_rps": 10.0,
+        "achieved_rps": 10.0483,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0028,
+          "p95": 0.006,
+          "max": 0.2131
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "NONE",
+        "arrival_rate": 10,
+        "group_size": 30
+      },
+      "samples": {
+        "requests": 600,
+        "places": 7,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 2.5165,
+        "p50": 3.4966,
+        "mean": 3.9704,
+        "p90": 5.3148,
+        "p95": 6.7014,
+        "p99": null,
+        "max": 14.37,
+        "tail_ratio": null,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 524, 68, 6, 2, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 2.2336,
+          "p95": 20.9046,
+          "p99": null,
+          "max": 75.2345
+        },
+        "spread_exceeded": [
+          "p95",
+          "max"
+        ],
+        "insufficient": [
+          "p99"
+        ]
+      },
+      "wait_ms": null,
+      "load": {
+        "offered_rps": 10.0,
+        "achieved_rps": 10.0486,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.003,
+          "p95": 0.0053,
+          "max": 0.1406
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "NONE",
+        "arrival_rate": 100,
+        "group_size": 1
+      },
+      "samples": {
+        "requests": 6000,
+        "places": 2000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 4.5363,
+        "p50": 5.2081,
+        "mean": 5.6058,
+        "p90": 6.6196,
+        "p95": 7.4352,
+        "p99": 10.5179,
+        "max": 21.0195,
+        "tail_ratio": 2.0195,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 2003, 3922, 73, 2, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 5.3782,
+          "p95": 6.2729,
+          "p99": 7.2286,
+          "max": 21.0
+        },
+        "spread_exceeded": [
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": null,
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 100.0237,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0017,
+          "p95": 0.0042,
+          "max": 1.5156
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "NONE",
+        "arrival_rate": 100,
+        "group_size": 2
+      },
+      "samples": {
+        "requests": 6000,
+        "places": 1000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 31,
+        "disqualified": true,
+        "detail": "user 596 has 2 WATCHING rows; duplicated keys=2"
+      },
+      "latency_ms": {
+        "min": 1.6851,
+        "p50": 4.5522,
+        "mean": 3.9088,
+        "p90": 6.0309,
+        "p95": 6.669,
+        "p99": 9.71,
+        "max": 20.3027,
+        "tail_ratio": 2.1448,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [1008, 3022, 1859, 78, 33, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 3.7828,
+          "p95": 33.8432,
+          "p99": 129.2956,
+          "max": 113.4268
+        },
+        "spread_exceeded": [
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": null,
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 100.0406,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0014,
+          "p95": 0.004,
+          "max": 6.7612
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 31
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "NONE",
+        "arrival_rate": 100,
+        "group_size": 10
+      },
+      "samples": {
+        "requests": 6000,
+        "places": 200,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 5,
+        "disqualified": true,
+        "detail": "user 64 has 2 WATCHING rows; duplicated keys=1"
+      },
+      "latency_ms": {
+        "min": 1.6771,
+        "p50": 2.1427,
+        "mean": 2.7559,
+        "p90": 5.1082,
+        "p95": 6.0028,
+        "p99": 8.031,
+        "max": 24.0441,
+        "tail_ratio": 3.8562,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [1808, 3550, 608, 32, 2, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 6.3471,
+          "p95": 3.48,
+          "p99": 6.582,
+          "max": 47.6167
+        },
+        "spread_exceeded": [
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": null,
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 100.0391,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0015,
+          "p95": 0.006,
+          "max": 6.1305
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 5
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "NONE",
+        "arrival_rate": 100,
+        "group_size": 30
+      },
+      "samples": {
+        "requests": 6000,
+        "places": 67,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 1,
+        "disqualified": true,
+        "detail": "user 64 has 2 WATCHING rows; duplicated keys=1"
+      },
+      "latency_ms": {
+        "min": 1.6331,
+        "p50": 1.991,
+        "mean": 2.2836,
+        "p90": 2.6419,
+        "p95": 3.702,
+        "p99": 6.4828,
+        "max": 21.7659,
+        "tail_ratio": 3.2561,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [3132, 2634, 210, 21, 3, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 0.2662,
+          "p95": 20.1648,
+          "p99": 5.5084,
+          "max": 31.8016
+        },
+        "spread_exceeded": [
+          "p95",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": null,
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 100.0412,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0012,
+          "p95": 0.004,
+          "max": 3.9084
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 1
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "NONE",
+        "arrival_rate": 1000,
+        "group_size": 1
+      },
+      "samples": {
+        "requests": 60000,
+        "places": 20000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 5.1629,
+        "p50": 8.4542,
+        "mean": 8.723,
+        "p90": 10.3869,
+        "p95": 11.438,
+        "p99": 14.7943,
+        "max": 43.9762,
+        "tail_ratio": 1.7694,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 51737, 8072, 191, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 1.9742,
+          "p95": 2.9489,
+          "p99": 4.3125,
+          "max": 25.0995
+        },
+        "spread_exceeded": [
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": null,
+      "load": {
+        "offered_rps": 1000.0,
+        "achieved_rps": 999.6761,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0002,
+          "p95": 0.0016,
+          "max": 4.1043
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "NONE",
+        "arrival_rate": 1000,
+        "group_size": 2
+      },
+      "samples": {
+        "requests": 60000,
+        "places": 10000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 29997,
+        "disqualified": true,
+        "detail": "user 1 has 2 WATCHING rows; duplicated keys=10000"
+      },
+      "latency_ms": {
+        "min": 11.2518,
+        "p50": 25.2888,
+        "mean": 33.8127,
+        "p90": 57.4226,
+        "p95": 79.567,
+        "p99": 226.08,
+        "max": 371.6522,
+        "tail_ratio": 8.9399,
+        "over_budget_rate": 0.0125,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 242, 11044, 41665, 5827, 708, 258, 0, 256]
+        },
+        "spread_pct": {
+          "p50": 13.6551,
+          "p95": 16.6913,
+          "p99": 660.75,
+          "max": 433.318
+        },
+        "spread_exceeded": [
+          "p50",
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": null,
+      "load": {
+        "offered_rps": 1000.0,
+        "achieved_rps": 999.1161,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0119,
+          "max": 1497.4898
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 29997
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "NONE",
+        "arrival_rate": 1000,
+        "group_size": 10
+      },
+      "samples": {
+        "requests": 60000,
+        "places": 2000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 5997,
+        "disqualified": true,
+        "detail": "user 1 has 10 WATCHING rows; duplicated keys=2000"
+      },
+      "latency_ms": {
+        "min": 2.6313,
+        "p50": 25.5131,
+        "mean": 25.8998,
+        "p90": 31.8922,
+        "p95": 34.2929,
+        "p99": 41.0533,
+        "max": 137.0742,
+        "tail_ratio": 1.6091,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 4, 7, 11984, 41165, 5620, 193, 259, 29, 739]
+        },
+        "spread_pct": {
+          "p50": 14.5851,
+          "p95": 719.7641,
+          "p99": 6521.8587,
+          "max": 2055.8369
+        },
+        "spread_exceeded": [
+          "p50",
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": null,
+      "load": {
+        "offered_rps": 1000.0,
+        "achieved_rps": 999.276,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 1298.5611,
+          "max": 2605.395
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 5997
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "NONE",
+        "arrival_rate": 1000,
+        "group_size": 30
+      },
+      "samples": {
+        "requests": 60000,
+        "places": 667,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 2001,
+        "disqualified": true,
+        "detail": "user 27 has 30 WATCHING rows; duplicated keys=667"
+      },
+      "latency_ms": {
+        "min": 1.5259,
+        "p50": 2.5726,
+        "mean": 15.2639,
+        "p90": 25.1209,
+        "p95": 60.6335,
+        "p99": 148.1823,
+        "max": 215.2398,
+        "tail_ratio": 34.687,
+        "over_budget_rate": 0.0005,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [17389, 12078, 500, 12728, 13423, 2329, 1484, 69, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 568.2345,
+          "p95": 119.0753,
+          "p99": 44.5658,
+          "max": 43.2874
+        },
+        "spread_exceeded": [
+          "p50",
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": null,
+      "load": {
+        "offered_rps": 1000.0,
+        "achieved_rps": 999.5864,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0006,
+          "max": 6.0342
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 2001
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "SYNCHRONIZED",
+        "arrival_rate": 10,
+        "group_size": 1
+      },
+      "samples": {
+        "requests": 600,
+        "places": 200,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 9.4714,
+        "p50": 11.3471,
+        "mean": 12.1302,
+        "p90": 13.9042,
+        "p95": 15.63,
+        "p99": null,
+        "max": 30.0115,
+        "tail_ratio": null,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 48, 539, 13, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 2.9461,
+          "p95": 21.4607,
+          "p99": null,
+          "max": 25.4929
+        },
+        "spread_exceeded": [
+          "p95",
+          "max"
+        ],
+        "insufficient": [
+          "p99"
+        ]
+      },
+      "wait_ms": {
+        "p50": 0.0,
+        "p95": 0.0002,
+        "max": 0.0005,
+        "share": 0.0
+      },
+      "load": {
+        "offered_rps": 10.0,
+        "achieved_rps": 10.044,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0026,
+          "p95": 0.0057,
+          "max": 0.1738
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "SYNCHRONIZED",
+        "arrival_rate": 10,
+        "group_size": 2
+      },
+      "samples": {
+        "requests": 600,
+        "places": 100,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 2.2691,
+        "p50": 9.3501,
+        "mean": 7.5253,
+        "p90": 12.3512,
+        "p95": 13.4648,
+        "p99": null,
+        "max": 24.1343,
+        "tail_ratio": null,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 279, 67, 249, 5, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 27.4756,
+          "p95": 17.7396,
+          "p99": null,
+          "max": 33.6815
+        },
+        "spread_exceeded": [
+          "p50",
+          "p95",
+          "max"
+        ],
+        "insufficient": [
+          "p99"
+        ]
+      },
+      "wait_ms": {
+        "p50": 0.0,
+        "p95": 0.0001,
+        "max": 0.0006,
+        "share": 0.0
+      },
+      "load": {
+        "offered_rps": 10.0,
+        "achieved_rps": 10.0483,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0026,
+          "p95": 0.0044,
+          "max": 0.7588
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "SYNCHRONIZED",
+        "arrival_rate": 10,
+        "group_size": 10
+      },
+      "samples": {
+        "requests": 600,
+        "places": 20,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 2.2183,
+        "p50": 3.1474,
+        "mean": 4.072,
+        "p90": 8.3927,
+        "p95": 9.9422,
+        "p99": null,
+        "max": 18.3489,
+        "tail_ratio": null,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 509, 60, 31, 0, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 0.7371,
+          "p95": 3.0758,
+          "p99": null,
+          "max": 4.9861
+        },
+        "spread_exceeded": [],
+        "insufficient": [
+          "p99"
+        ]
+      },
+      "wait_ms": {
+        "p50": 0.0,
+        "p95": 0.0001,
+        "max": 0.0102,
+        "share": 0.0
+      },
+      "load": {
+        "offered_rps": 10.0,
+        "achieved_rps": 10.0486,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0003,
+          "p95": 0.0044,
+          "max": 0.9858
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "SYNCHRONIZED",
+        "arrival_rate": 10,
+        "group_size": 30
+      },
+      "samples": {
+        "requests": 600,
+        "places": 7,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 2.3431,
+        "p50": 3.0964,
+        "mean": 3.7113,
+        "p90": 5.2971,
+        "p95": 7.583,
+        "p99": null,
+        "max": 14.36,
+        "tail_ratio": null,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 527, 64, 9, 0, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 1.97,
+          "p95": 3.7492,
+          "p99": null,
+          "max": 43.0752
+        },
+        "spread_exceeded": [
+          "max"
+        ],
+        "insufficient": [
+          "p99"
+        ]
+      },
+      "wait_ms": {
+        "p50": 0.0,
+        "p95": 0.0001,
+        "max": 0.0003,
+        "share": 0.0
+      },
+      "load": {
+        "offered_rps": 10.0,
+        "achieved_rps": 10.0487,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0003,
+          "p95": 0.0022,
+          "max": 0.1455
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "SYNCHRONIZED",
+        "arrival_rate": 100,
+        "group_size": 1
+      },
+      "samples": {
+        "requests": 6000,
+        "places": 2000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 4.3812,
+        "p50": 4.9962,
+        "mean": 5.5352,
+        "p90": 6.473,
+        "p95": 7.4922,
+        "p99": 16.2227,
+        "max": 36.8832,
+        "tail_ratio": 3.3064,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 3078, 2757, 128, 37, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 2.9562,
+          "p95": 23.6566,
+          "p99": 16.2421,
+          "max": 70.8653
+        },
+        "spread_exceeded": [
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 0.0,
+        "p95": 0.0001,
+        "max": 0.0003,
+        "share": 0.0
+      },
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 100.0256,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0008,
+          "max": 1.7544
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "SYNCHRONIZED",
+        "arrival_rate": 100,
+        "group_size": 2
+      },
+      "samples": {
+        "requests": 6000,
+        "places": 1000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 1.6934,
+        "p50": 4.5437,
+        "mean": 3.7895,
+        "p90": 5.6996,
+        "p95": 6.1414,
+        "p99": 9.301,
+        "max": 22.0068,
+        "tail_ratio": 2.047,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [1111, 3006, 1829, 50, 4, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 1.6859,
+          "p95": 8.796,
+          "p99": 46.567,
+          "max": 39.5873
+        },
+        "spread_exceeded": [
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 0.0,
+        "p95": 0.0001,
+        "max": 14.6611,
+        "share": 0.0063
+      },
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 100.0397,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0007,
+          "max": 4.2492
+        }
+      },
+      "conflict": {
+        "observed": 0.0045,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 27.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "SYNCHRONIZED",
+        "arrival_rate": 100,
+        "group_size": 10
+      },
+      "samples": {
+        "requests": 6000,
+        "places": 200,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 1.6853,
+        "p50": 2.0484,
+        "mean": 2.5373,
+        "p90": 4.8931,
+        "p95": 5.4261,
+        "p99": 7.6126,
+        "max": 20.0489,
+        "tail_ratio": 3.6838,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [2353, 3122, 501, 22, 2, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 2.2066,
+          "p95": 4.283,
+          "p99": 17.031,
+          "max": 27.5611
+        },
+        "spread_exceeded": [
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 0.0,
+        "p95": 0.0001,
+        "max": 12.0132,
+        "share": 0.0052
+      },
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 100.0392,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0005,
+          "max": 1.0871
+        }
+      },
+      "conflict": {
+        "observed": 0.0027,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 16.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "SYNCHRONIZED",
+        "arrival_rate": 100,
+        "group_size": 30
+      },
+      "samples": {
+        "requests": 6000,
+        "places": 67,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 1.6548,
+        "p50": 1.9904,
+        "mean": 2.2903,
+        "p90": 2.5964,
+        "p95": 3.9396,
+        "p99": 6.9915,
+        "max": 16.5681,
+        "tail_ratio": 3.501,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [3167, 2566, 237, 29, 1, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 0.9797,
+          "p95": 24.1573,
+          "p99": 23.8504,
+          "max": 34.4723
+        },
+        "spread_exceeded": [
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 0.0,
+        "p95": 0.0001,
+        "max": 10.8558,
+        "share": 0.0066
+      },
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 100.0392,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0004,
+          "max": 1.547
+        }
+      },
+      "conflict": {
+        "observed": 0.004,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 24.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "SYNCHRONIZED",
+        "arrival_rate": 1000,
+        "group_size": 1
+      },
+      "samples": {
+        "requests": 60000,
+        "places": 20000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 5.1586,
+        "p50": 8.3714,
+        "mean": 8.6045,
+        "p90": 10.1472,
+        "p95": 11.0433,
+        "p99": 14.7356,
+        "max": 28.0416,
+        "tail_ratio": 1.786,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 45153, 8977, 5745, 125, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 33.2429,
+          "p95": 164.0705,
+          "p99": 198.3645,
+          "max": 155.8652
+        },
+        "spread_exceeded": [
+          "p50",
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 0.0,
+        "p95": 0.0001,
+        "max": 0.0239,
+        "share": 0.0
+      },
+      "load": {
+        "offered_rps": 1000.0,
+        "achieved_rps": 999.6684,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0005,
+          "max": 2.8257
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "SYNCHRONIZED",
+        "arrival_rate": 1000,
+        "group_size": 2
+      },
+      "samples": {
+        "requests": 60000,
+        "places": 10000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 10.6809,
+        "p50": 23.6975,
+        "mean": 33.0032,
+        "p90": 52.2716,
+        "p95": 68.1418,
+        "p99": 313.3324,
+        "max": 516.1952,
+        "tail_ratio": 13.2222,
+        "over_budget_rate": 0.0128,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 1, 13922, 38866, 6160, 271, 365, 415, 0]
+        },
+        "spread_pct": {
+          "p50": 14.6269,
+          "p95": 54.1863,
+          "p99": 205.5054,
+          "max": 153.9852
+        },
+        "spread_exceeded": [
+          "p50",
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 0.0187,
+        "p95": 51.4252,
+        "max": 862.7036,
+        "share": 0.4674
+      },
+      "load": {
+        "offered_rps": 1000.0,
+        "achieved_rps": 999.077,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0111,
+          "max": 862.7166
+        }
+      },
+      "conflict": {
+        "observed": 0.5,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 1.0,
+          "total": 30000.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "SYNCHRONIZED",
+        "arrival_rate": 1000,
+        "group_size": 10
+      },
+      "samples": {
+        "requests": 60000,
+        "places": 2000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 1.7946,
+        "p50": 15.3773,
+        "mean": 16.0006,
+        "p90": 20.134,
+        "p95": 23.6169,
+        "p99": 36.1955,
+        "max": 63.1788,
+        "tail_ratio": 2.3538,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [14, 3, 1126, 51732, 6438, 687, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 3.7874,
+          "p95": 98.463,
+          "p99": 97.8094,
+          "max": 74.4512
+        },
+        "spread_exceeded": [
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 13.4518,
+        "p95": 23.8853,
+        "max": 91.8282,
+        "share": 0.8201
+      },
+      "load": {
+        "offered_rps": 1000.0,
+        "achieved_rps": 998.1873,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0003,
+          "max": 3.3759
+        }
+      },
+      "conflict": {
+        "observed": 0.8997,
+        "attempts": {
+          "per_request_p50": 1.0,
+          "per_request_p95": 1.0,
+          "total": 53983.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "SYNCHRONIZED",
+        "arrival_rate": 1000,
+        "group_size": 30
+      },
+      "samples": {
+        "requests": 60000,
+        "places": 667,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 1.6496,
+        "p50": 23.5007,
+        "mean": 23.8805,
+        "p90": 35.23,
+        "p95": 39.0104,
+        "p99": 48.5,
+        "max": 82.7833,
+        "tail_ratio": 2.0492,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [447, 125, 2318, 19779, 36764, 567, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 2.9884,
+          "p95": 3.1797,
+          "p99": 10.8905,
+          "max": 5.6947
+        },
+        "spread_exceeded": [
+          "p99"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 21.6192,
+        "p95": 36.7808,
+        "max": 84.1115,
+        "share": 0.9068
+      },
+      "load": {
+        "offered_rps": 1000.0,
+        "achieved_rps": 998.5478,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0002,
+          "max": 4.2184
+        }
+      },
+      "conflict": {
+        "observed": 0.9571,
+        "attempts": {
+          "per_request_p50": 1.0,
+          "per_request_p95": 1.0,
+          "total": 57427.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "REENTRANT_LOCK",
+        "arrival_rate": 10,
+        "group_size": 1
+      },
+      "samples": {
+        "requests": 600,
+        "places": 200,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 8.4598,
+        "p50": 11.0943,
+        "mean": 11.3389,
+        "p90": 13.3961,
+        "p95": 14.5453,
+        "p99": null,
+        "max": 22.7645,
+        "tail_ratio": null,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 163, 429, 8, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 11.9232,
+          "p95": 15.1265,
+          "p99": null,
+          "max": 18.969
+        },
+        "spread_exceeded": [
+          "p50",
+          "p95",
+          "max"
+        ],
+        "insufficient": [
+          "p99"
+        ]
+      },
+      "wait_ms": {
+        "p50": 0.0008,
+        "p95": 0.0016,
+        "max": 0.0248,
+        "share": 0.0001
+      },
+      "load": {
+        "offered_rps": 10.0,
+        "achieved_rps": 10.045,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0003,
+          "p95": 0.0029,
+          "max": 3.912
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "REENTRANT_LOCK",
+        "arrival_rate": 10,
+        "group_size": 2
+      },
+      "samples": {
+        "requests": 600,
+        "places": 100,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 2.1089,
+        "p50": 5.7232,
+        "mean": 5.8982,
+        "p90": 7.9487,
+        "p95": 9.1734,
+        "p99": null,
+        "max": 18.2501,
+        "tail_ratio": null,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 281, 266, 50, 3, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 10.4592,
+          "p95": 35.2421,
+          "p99": null,
+          "max": 175.9579
+        },
+        "spread_exceeded": [
+          "p50",
+          "p95",
+          "max"
+        ],
+        "insufficient": [
+          "p99"
+        ]
+      },
+      "wait_ms": {
+        "p50": 0.0006,
+        "p95": 0.0013,
+        "max": 0.1179,
+        "share": 0.0002
+      },
+      "load": {
+        "offered_rps": 10.0,
+        "achieved_rps": 10.049,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0003,
+          "p95": 0.0029,
+          "max": 0.8794
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "REENTRANT_LOCK",
+        "arrival_rate": 10,
+        "group_size": 10
+      },
+      "samples": {
+        "requests": 600,
+        "places": 20,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 2.128,
+        "p50": 3.0948,
+        "mean": 3.7492,
+        "p90": 6.4458,
+        "p95": 7.5543,
+        "p99": null,
+        "max": 18.5298,
+        "tail_ratio": null,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [1, 513, 74, 12, 0, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 0.7561,
+          "p95": 11.0242,
+          "p99": null,
+          "max": 39.6734
+        },
+        "spread_exceeded": [
+          "p95",
+          "max"
+        ],
+        "insufficient": [
+          "p99"
+        ]
+      },
+      "wait_ms": {
+        "p50": 0.0006,
+        "p95": 0.0013,
+        "max": 0.014,
+        "share": 0.0002
+      },
+      "load": {
+        "offered_rps": 10.0,
+        "achieved_rps": 10.0486,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0003,
+          "p95": 0.0008,
+          "max": 0.1932
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "REENTRANT_LOCK",
+        "arrival_rate": 10,
+        "group_size": 30
+      },
+      "samples": {
+        "requests": 600,
+        "places": 7,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 2.1505,
+        "p50": 3.0441,
+        "mean": 3.5699,
+        "p90": 4.3752,
+        "p95": 6.0515,
+        "p99": null,
+        "max": 20.6449,
+        "tail_ratio": null,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 551, 34, 7, 3, 2, 2, 1, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 1.1859,
+          "p95": 73.9998,
+          "p99": null,
+          "max": 1221.8461
+        },
+        "spread_exceeded": [
+          "p95",
+          "max"
+        ],
+        "insufficient": [
+          "p99"
+        ]
+      },
+      "wait_ms": {
+        "p50": 0.0006,
+        "p95": 0.0013,
+        "max": 169.8143,
+        "share": 0.1063
+      },
+      "load": {
+        "offered_rps": 10.0,
+        "achieved_rps": 10.0488,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0003,
+          "p95": 0.0008,
+          "max": 0.1243
+        }
+      },
+      "conflict": {
+        "observed": 0.005,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 3.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "REENTRANT_LOCK",
+        "arrival_rate": 100,
+        "group_size": 1
+      },
+      "samples": {
+        "requests": 6000,
+        "places": 2000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 4.3777,
+        "p50": 4.9061,
+        "mean": 5.1703,
+        "p90": 5.9157,
+        "p95": 6.5329,
+        "p99": 10.0538,
+        "max": 18.6476,
+        "tail_ratio": 2.0805,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 3596, 2341, 61, 2, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 2.1973,
+          "p95": 4.2845,
+          "p99": 13.6356,
+          "max": 38.5905
+        },
+        "spread_exceeded": [
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 0.0002,
+        "p95": 0.0004,
+        "max": 0.0168,
+        "share": 0.0
+      },
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 100.0251,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0004,
+          "max": 0.6812
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "REENTRANT_LOCK",
+        "arrival_rate": 100,
+        "group_size": 2
+      },
+      "samples": {
+        "requests": 6000,
+        "places": 1000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 1.7084,
+        "p50": 4.5766,
+        "mean": 3.7658,
+        "p90": 5.6782,
+        "p95": 6.0609,
+        "p99": 8.798,
+        "max": 18.994,
+        "tail_ratio": 1.9441,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [1039, 3160, 1759, 41, 1, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 1.5055,
+          "p95": 3.6958,
+          "p99": 8.6145,
+          "max": 10.1153
+        },
+        "spread_exceeded": [
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 0.0001,
+        "p95": 0.0002,
+        "max": 10.568,
+        "share": 0.0047
+      },
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 100.0397,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0005,
+          "max": 0.1422
+        }
+      },
+      "conflict": {
+        "observed": 0.0045,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 27.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "REENTRANT_LOCK",
+        "arrival_rate": 100,
+        "group_size": 10
+      },
+      "samples": {
+        "requests": 6000,
+        "places": 200,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 1.6909,
+        "p50": 2.063,
+        "mean": 2.5607,
+        "p90": 4.9151,
+        "p95": 5.3955,
+        "p99": 7.1134,
+        "max": 16.8529,
+        "tail_ratio": 3.4635,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [2219, 3223, 536, 22, 0, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 0.984,
+          "p95": 2.9988,
+          "p99": 13.7136,
+          "max": 8.4876
+        },
+        "spread_exceeded": [
+          "p99"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 0.0001,
+        "p95": 0.0002,
+        "max": 7.6997,
+        "share": 0.0039
+      },
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 100.0388,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0006,
+          "max": 0.7848
+        }
+      },
+      "conflict": {
+        "observed": 0.0035,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 21.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "REENTRANT_LOCK",
+        "arrival_rate": 100,
+        "group_size": 30
+      },
+      "samples": {
+        "requests": 6000,
+        "places": 67,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 1.6651,
+        "p50": 2.0153,
+        "mean": 2.2694,
+        "p90": 2.6898,
+        "p95": 3.6924,
+        "p99": 6.3715,
+        "max": 14.2539,
+        "tail_ratio": 3.1616,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [2845, 2904, 226, 21, 4, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 1.5879,
+          "p95": 30.5194,
+          "p99": 29.9725,
+          "max": 94.0858
+        },
+        "spread_exceeded": [
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 0.0001,
+        "p95": 0.0002,
+        "max": 16.394,
+        "share": 0.0065
+      },
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 100.0373,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0005,
+          "max": 1.517
+        }
+      },
+      "conflict": {
+        "observed": 0.0037,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 22.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "REENTRANT_LOCK",
+        "arrival_rate": 1000,
+        "group_size": 1
+      },
+      "samples": {
+        "requests": 60000,
+        "places": 20000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 5.2059,
+        "p50": 8.3519,
+        "mean": 8.7432,
+        "p90": 10.2004,
+        "p95": 11.2789,
+        "p99": 15.5775,
+        "max": 57.6906,
+        "tail_ratio": 1.8651,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 42188, 12621, 5140, 51, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 87.9692,
+          "p95": 127.1684,
+          "p99": 105.359,
+          "max": 86.1562
+        },
+        "spread_exceeded": [
+          "p50",
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 0.0001,
+        "p95": 0.0002,
+        "max": 0.0352,
+        "share": 0.0
+      },
+      "load": {
+        "offered_rps": 1000.0,
+        "achieved_rps": 999.7037,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0005,
+          "max": 3.3547
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "REENTRANT_LOCK",
+        "arrival_rate": 1000,
+        "group_size": 2
+      },
+      "samples": {
+        "requests": 60000,
+        "places": 10000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 9.9962,
+        "p50": 22.0707,
+        "mean": 23.0715,
+        "p90": 28.571,
+        "p95": 31.4201,
+        "p99": 53.3165,
+        "max": 98.544,
+        "tail_ratio": 2.4113,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 2, 19708, 38902, 846, 31, 16, 478, 17]
+        },
+        "spread_pct": {
+          "p50": 3.4856,
+          "p95": 84.614,
+          "p99": 1338.3392,
+          "max": 1284.9517
+        },
+        "spread_exceeded": [
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 0.0431,
+        "p95": 26.6182,
+        "max": 973.9341,
+        "share": 0.4618
+      },
+      "load": {
+        "offered_rps": 1000.0,
+        "achieved_rps": 999.0981,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0064,
+          "max": 1069.6317
+        }
+      },
+      "conflict": {
+        "observed": 0.5,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 1.0,
+          "total": 30000.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "REENTRANT_LOCK",
+        "arrival_rate": 1000,
+        "group_size": 10
+      },
+      "samples": {
+        "requests": 60000,
+        "places": 2000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 2.0069,
+        "p50": 15.1982,
+        "mean": 16.7889,
+        "p90": 21.8185,
+        "p95": 29.5671,
+        "p99": 52.8282,
+        "max": 97.748,
+        "tail_ratio": 3.4425,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [1, 2, 1273, 50909, 6812, 791, 101, 111, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 1.6732,
+          "p95": 20.1592,
+          "p99": 109.1675,
+          "max": 229.4227
+        },
+        "spread_exceeded": [
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 13.223,
+        "p95": 27.5646,
+        "max": 310.4966,
+        "share": 0.822
+      },
+      "load": {
+        "offered_rps": 1000.0,
+        "achieved_rps": 999.1655,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0002,
+          "max": 20.5306
+        }
+      },
+      "conflict": {
+        "observed": 0.9,
+        "attempts": {
+          "per_request_p50": 1.0,
+          "per_request_p95": 1.0,
+          "total": 53997.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "REENTRANT_LOCK",
+        "arrival_rate": 1000,
+        "group_size": 30
+      },
+      "samples": {
+        "requests": 60000,
+        "places": 667,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 1.6587,
+        "p50": 23.0127,
+        "mean": 23.4735,
+        "p90": 35.0042,
+        "p95": 38.7838,
+        "p99": 50.4161,
+        "max": 94.4397,
+        "tail_ratio": 2.228,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [76, 20, 2650, 21174, 35340, 734, 6, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 1.9667,
+          "p95": 4.8257,
+          "p99": 13.3303,
+          "max": 21.9265
+        },
+        "spread_exceeded": [
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 20.9657,
+        "p95": 36.5862,
+        "max": 102.2339,
+        "share": 0.9058
+      },
+      "load": {
+        "offered_rps": 1000.0,
+        "achieved_rps": 998.8485,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0002,
+          "max": 4.8159
+        }
+      },
+      "conflict": {
+        "observed": 0.9651,
+        "attempts": {
+          "per_request_p50": 1.0,
+          "per_request_p95": 1.0,
+          "total": 57903.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "REDIS",
+        "arrival_rate": 10,
+        "group_size": 1
+      },
+      "samples": {
+        "requests": 600,
+        "places": 200,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 10.0632,
+        "p50": 12.6817,
+        "mean": 13.5002,
+        "p90": 16.8106,
+        "p95": 19.2546,
+        "p99": null,
+        "max": 29.3008,
+        "tail_ratio": null,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 1, 577, 22, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 10.8077,
+          "p95": 10.1586,
+          "p99": null,
+          "max": 52.061
+        },
+        "spread_exceeded": [
+          "p50",
+          "p95",
+          "max"
+        ],
+        "insufficient": [
+          "p99"
+        ]
+      },
+      "wait_ms": {
+        "p50": 1.026,
+        "p95": 2.6828,
+        "max": 18.2792,
+        "share": 0.096
+      },
+      "load": {
+        "offered_rps": 10.0,
+        "achieved_rps": 10.0432,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0003,
+          "p95": 0.0039,
+          "max": 2.7053
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "REDIS",
+        "arrival_rate": 10,
+        "group_size": 2
+      },
+      "samples": {
+        "requests": 600,
+        "places": 100,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 3.4607,
+        "p50": 7.1569,
+        "mean": 7.0205,
+        "p90": 9.9522,
+        "p95": 11.0285,
+        "p99": null,
+        "max": 21.3356,
+        "tail_ratio": null,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 214, 321, 63, 2, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 4.671,
+          "p95": 14.7763,
+          "p99": null,
+          "max": 39.3118
+        },
+        "spread_exceeded": [
+          "p95",
+          "max"
+        ],
+        "insufficient": [
+          "p99"
+        ]
+      },
+      "wait_ms": {
+        "p50": 0.9154,
+        "p95": 1.3932,
+        "max": 11.6373,
+        "share": 0.1472
+      },
+      "load": {
+        "offered_rps": 10.0,
+        "achieved_rps": 10.048,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0002,
+          "p95": 0.0007,
+          "max": 0.0485
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "REDIS",
+        "arrival_rate": 10,
+        "group_size": 10
+      },
+      "samples": {
+        "requests": 600,
+        "places": 20,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 3.446,
+        "p50": 4.5162,
+        "mean": 5.2836,
+        "p90": 7.6213,
+        "p95": 9.6662,
+        "p99": null,
+        "max": 23.3175,
+        "tail_ratio": null,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 421, 157, 20, 2, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 3.9657,
+          "p95": 10.0526,
+          "p99": null,
+          "max": 22.9013
+        },
+        "spread_exceeded": [
+          "p95",
+          "max"
+        ],
+        "insufficient": [
+          "p99"
+        ]
+      },
+      "wait_ms": {
+        "p50": 0.8997,
+        "p95": 1.6417,
+        "max": 11.9334,
+        "share": 0.196
+      },
+      "load": {
+        "offered_rps": 10.0,
+        "achieved_rps": 10.048,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0003,
+          "p95": 0.0049,
+          "max": 6.7396
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "REDIS",
+        "arrival_rate": 10,
+        "group_size": 30
+      },
+      "samples": {
+        "requests": 600,
+        "places": 7,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 3.3135,
+        "p50": 4.5335,
+        "mean": 5.1159,
+        "p90": 7.0761,
+        "p95": 8.7296,
+        "p99": null,
+        "max": 19.8645,
+        "tail_ratio": null,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 424, 157, 18, 1, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 5.8498,
+          "p95": 2.6003,
+          "p99": null,
+          "max": 56.4268
+        },
+        "spread_exceeded": [
+          "max"
+        ],
+        "insufficient": [
+          "p99"
+        ]
+      },
+      "wait_ms": {
+        "p50": 0.9808,
+        "p95": 1.9067,
+        "max": 11.3748,
+        "share": 0.2176
+      },
+      "load": {
+        "offered_rps": 10.0,
+        "achieved_rps": 10.0478,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0003,
+          "p95": 0.0008,
+          "max": 1.5111
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "REDIS",
+        "arrival_rate": 100,
+        "group_size": 1
+      },
+      "samples": {
+        "requests": 6000,
+        "places": 2000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 5.1312,
+        "p50": 5.8466,
+        "mean": 6.4059,
+        "p90": 7.4747,
+        "p95": 9.4011,
+        "p99": 13.8718,
+        "max": 24.9009,
+        "tail_ratio": 2.3437,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 5799, 188, 13, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 4.2691,
+          "p95": 20.822,
+          "p99": 22.8211,
+          "max": 48.836
+        },
+        "spread_exceeded": [
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 0.4355,
+        "p95": 0.7892,
+        "max": 10.1672,
+        "share": 0.084
+      },
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 100.021,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0002,
+          "p95": 0.0006,
+          "max": 0.1154
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "REDIS",
+        "arrival_rate": 100,
+        "group_size": 2
+      },
+      "samples": {
+        "requests": 6000,
+        "places": 1000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 2.3953,
+        "p50": 5.3609,
+        "mean": 4.9036,
+        "p90": 7.1943,
+        "p95": 8.0405,
+        "p99": 12.9612,
+        "max": 26.9491,
+        "tail_ratio": 2.4177,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 2861, 3010, 118, 11, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 0.4962,
+          "p95": 10.9023,
+          "p99": 27.59,
+          "max": 27.3842
+        },
+        "spread_exceeded": [
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 0.4411,
+        "p95": 0.8532,
+        "max": 22.2033,
+        "share": 0.1241
+      },
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 100.0361,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0007,
+          "max": 0.3444
+        }
+      },
+      "conflict": {
+        "observed": 0.0115,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 93.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "REDIS",
+        "arrival_rate": 100,
+        "group_size": 10
+      },
+      "samples": {
+        "requests": 6000,
+        "places": 200,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 2.3873,
+        "p50": 2.9404,
+        "mean": 3.6266,
+        "p90": 6.2241,
+        "p95": 7.0832,
+        "p99": 10.89,
+        "max": 34.8645,
+        "tail_ratio": 3.7036,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 5065, 738, 94, 33, 40, 24, 6, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 8.7097,
+          "p95": 163.2666,
+          "p99": 1168.6244,
+          "max": 617.6343
+        },
+        "spread_exceeded": [
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 0.4692,
+        "p95": 1.0104,
+        "max": 210.0077,
+        "share": 0.3499
+      },
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 100.0322,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0007,
+          "max": 1.4768
+        }
+      },
+      "conflict": {
+        "observed": 0.0258,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 968.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "REDIS",
+        "arrival_rate": 100,
+        "group_size": 30
+      },
+      "samples": {
+        "requests": 6000,
+        "places": 67,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 2.45,
+        "p50": 3.1158,
+        "mean": 11.7805,
+        "p90": 9.6437,
+        "p95": 19.5907,
+        "p99": 300.7958,
+        "max": 530.7972,
+        "tail_ratio": 96.9652,
+        "over_budget_rate": 0.017,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 4851, 496, 199, 89, 45, 85, 166, 69, 0]
+        },
+        "spread_pct": {
+          "p50": 11.6824,
+          "p95": 1877.2387,
+          "p99": 137.7216,
+          "max": 76.8121
+        },
+        "spread_exceeded": [
+          "p50",
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 0.5315,
+        "p95": 105.7319,
+        "max": 778.6168,
+        "share": 0.8215
+      },
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 100.0352,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0002,
+          "p95": 0.0007,
+          "max": 0.1079
+        }
+      },
+      "conflict": {
+        "observed": 0.101,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 35.0,
+          "total": 35393.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "REDIS",
+        "arrival_rate": 1000,
+        "group_size": 1
+      },
+      "samples": {
+        "requests": 60000,
+        "places": 20000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 6.4653,
+        "p50": 9.8435,
+        "mean": 10.7664,
+        "p90": 13.5694,
+        "p95": 19.1262,
+        "p99": 25.4556,
+        "max": 42.4627,
+        "tail_ratio": 2.586,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 22833, 19721, 13467, 2035, 1944, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 157.0498,
+          "p95": 541.8923,
+          "p99": 508.6303,
+          "max": 399.4925
+        },
+        "spread_exceeded": [
+          "p50",
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 0.5033,
+        "p95": 0.7656,
+        "max": 13.9594,
+        "share": 0.0279
+      },
+      "load": {
+        "offered_rps": 1000.0,
+        "achieved_rps": 999.2211,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0007,
+          "max": 1.8867
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "REDIS",
+        "arrival_rate": 1000,
+        "group_size": 2
+      },
+      "samples": {
+        "requests": 60000,
+        "places": 10000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 12.0583,
+        "p50": 26.9089,
+        "mean": 50.4068,
+        "p90": 62.5042,
+        "p95": 81.5938,
+        "p99": 1255.5695,
+        "max": 1392.5535,
+        "tail_ratio": 46.1439,
+        "over_budget_rate": 0.0128,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 0, 6462, 47059, 4653, 1073, 104, 141, 508]
+        },
+        "spread_pct": {
+          "p50": 9.8142,
+          "p95": 73.9865,
+          "p99": 93.8941,
+          "max": 47.4421
+        },
+        "spread_exceeded": [
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 10.5084,
+        "p95": 49.6494,
+        "max": 1433.0583,
+        "share": 0.4867
+      },
+      "load": {
+        "offered_rps": 1000.0,
+        "achieved_rps": 998.9446,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 113.7182,
+          "max": 1175.0694
+        }
+      },
+      "conflict": {
+        "observed": 0.5,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 15.0,
+          "total": 413611.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "REDIS",
+        "arrival_rate": 1000,
+        "group_size": 10
+      },
+      "samples": {
+        "requests": 60000,
+        "places": 2000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 2.7705,
+        "p50": 21.8416,
+        "mean": 23.1718,
+        "p90": 37.8734,
+        "p95": 41.6098,
+        "p99": 50.57,
+        "max": 72.9596,
+        "tail_ratio": 2.3153,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 142, 5106, 21802, 31427, 1475, 48, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 1.6459,
+          "p95": 26.7189,
+          "p99": 64.5867,
+          "max": 79.4871
+        },
+        "spread_exceeded": [
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 19.0604,
+        "p95": 40.5376,
+        "max": 124.2104,
+        "share": 0.8404
+      },
+      "load": {
+        "offered_rps": 1000.0,
+        "achieved_rps": 998.6914,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0012,
+          "max": 2.7666
+        }
+      },
+      "conflict": {
+        "observed": 0.8976,
+        "attempts": {
+          "per_request_p50": 7.0,
+          "per_request_p95": 14.0,
+          "total": 424050.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "REDIS",
+        "arrival_rate": 1000,
+        "group_size": 30
+      },
+      "samples": {
+        "requests": 60000,
+        "places": 667,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 2.4775,
+        "p50": 38.5885,
+        "mean": 40.7825,
+        "p90": 79.3058,
+        "p95": 88.4174,
+        "p99": 103.6592,
+        "max": 159.5284,
+        "tail_ratio": 2.6863,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 3728, 5967, 9300, 17767, 22097, 1141, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 4.4306,
+          "p95": 4.3774,
+          "p99": 12.0514,
+          "max": 12.4308
+        },
+        "spread_exceeded": [
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 36.3545,
+        "p95": 86.3977,
+        "max": 170.0997,
+        "share": 0.9271
+      },
+      "load": {
+        "offered_rps": 1000.0,
+        "achieved_rps": 997.8485,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0038,
+          "max": 3.5359
+        }
+      },
+      "conflict": {
+        "observed": 0.9036,
+        "attempts": {
+          "per_request_p50": 13.0,
+          "per_request_p95": 31.0,
+          "total": 824574.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "PESSIMISTIC",
+        "arrival_rate": 10,
+        "group_size": 1
+      },
+      "samples": {
+        "requests": 600,
+        "places": 200,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 9.4451,
+        "p50": 12.1382,
+        "mean": 14.055,
+        "p90": 22.5467,
+        "p95": 25.8983,
+        "p99": null,
+        "max": 41.5076,
+        "tail_ratio": null,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 96, 455, 43, 6, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 18.801,
+          "p95": 70.6448,
+          "p99": null,
+          "max": 73.4391
+        },
+        "spread_exceeded": [
+          "p50",
+          "p95",
+          "max"
+        ],
+        "insufficient": [
+          "p99"
+        ]
+      },
+      "wait_ms": null,
+      "load": {
+        "offered_rps": 10.0,
+        "achieved_rps": 10.0447,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0003,
+          "p95": 0.001,
+          "max": 0.1444
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": null,
+          "per_request_p95": null,
+          "total": null
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "PESSIMISTIC",
+        "arrival_rate": 10,
+        "group_size": 2
+      },
+      "samples": {
+        "requests": 600,
+        "places": 100,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 2.6397,
+        "p50": 6.1531,
+        "mean": 6.4475,
+        "p90": 9.8964,
+        "p95": 12.1112,
+        "p99": null,
+        "max": 17.8814,
+        "tail_ratio": null,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 265, 267, 66, 2, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 14.3342,
+          "p95": 27.3937,
+          "p99": null,
+          "max": 65.1934
+        },
+        "spread_exceeded": [
+          "p50",
+          "p95",
+          "max"
+        ],
+        "insufficient": [
+          "p99"
+        ]
+      },
+      "wait_ms": null,
+      "load": {
+        "offered_rps": 10.0,
+        "achieved_rps": 10.0483,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0003,
+          "p95": 0.0027,
+          "max": 0.2214
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": null,
+          "per_request_p95": null,
+          "total": null
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "PESSIMISTIC",
+        "arrival_rate": 10,
+        "group_size": 10
+      },
+      "samples": {
+        "requests": 600,
+        "places": 20,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 2.7485,
+        "p50": 3.8619,
+        "mean": 4.7641,
+        "p90": 7.3283,
+        "p95": 8.2977,
+        "p99": null,
+        "max": 18.785,
+        "tail_ratio": null,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 464, 117, 19, 0, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 5.8417,
+          "p95": 9.7292,
+          "p99": null,
+          "max": 8.8374
+        },
+        "spread_exceeded": [],
+        "insufficient": [
+          "p99"
+        ]
+      },
+      "wait_ms": null,
+      "load": {
+        "offered_rps": 10.0,
+        "achieved_rps": 10.0483,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0002,
+          "p95": 0.0007,
+          "max": 0.3631
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": null,
+          "per_request_p95": null,
+          "total": null
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "PESSIMISTIC",
+        "arrival_rate": 10,
+        "group_size": 30
+      },
+      "samples": {
+        "requests": 600,
+        "places": 7,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 2.5124,
+        "p50": 3.7462,
+        "mean": 4.1158,
+        "p90": 5.3906,
+        "p95": 6.8033,
+        "p99": null,
+        "max": 17.2147,
+        "tail_ratio": null,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 519, 71, 9, 1, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 3.2246,
+          "p95": 7.7712,
+          "p99": null,
+          "max": 59.3016
+        },
+        "spread_exceeded": [
+          "max"
+        ],
+        "insufficient": [
+          "p99"
+        ]
+      },
+      "wait_ms": null,
+      "load": {
+        "offered_rps": 10.0,
+        "achieved_rps": 10.0483,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0002,
+          "p95": 0.0007,
+          "max": 0.0805
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": null,
+          "per_request_p95": null,
+          "total": null
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "PESSIMISTIC",
+        "arrival_rate": 100,
+        "group_size": 1
+      },
+      "samples": {
+        "requests": 6000,
+        "places": 2000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 4.3598,
+        "p50": 5.0677,
+        "mean": 5.4178,
+        "p90": 6.2674,
+        "p95": 7.0607,
+        "p99": 10.2125,
+        "max": 25.7924,
+        "tail_ratio": 2.055,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 2432, 3490, 73, 5, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 7.1176,
+          "p95": 16.3822,
+          "p99": 12.9263,
+          "max": 47.7804
+        },
+        "spread_exceeded": [
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": null,
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 100.0204,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0006,
+          "max": 1.3824
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": null,
+          "per_request_p95": null,
+          "total": null
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "PESSIMISTIC",
+        "arrival_rate": 100,
+        "group_size": 2
+      },
+      "samples": {
+        "requests": 6000,
+        "places": 1000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 1.8999,
+        "p50": 4.591,
+        "mean": 3.9671,
+        "p90": 5.6839,
+        "p95": 6.0983,
+        "p99": 9.3782,
+        "max": 19.621,
+        "tail_ratio": 2.0364,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [54, 4187, 1710, 47, 2, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 0.9453,
+          "p95": 3.3239,
+          "p99": 10.9499,
+          "max": 29.5515
+        },
+        "spread_exceeded": [
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": null,
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 100.0383,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0003,
+          "max": 3.8094
+        }
+      },
+      "conflict": {
+        "observed": 0.0018,
+        "attempts": {
+          "per_request_p50": null,
+          "per_request_p95": null,
+          "total": null
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "PESSIMISTIC",
+        "arrival_rate": 100,
+        "group_size": 10
+      },
+      "samples": {
+        "requests": 6000,
+        "places": 200,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 1.9059,
+        "p50": 2.3845,
+        "mean": 2.8766,
+        "p90": 5.0291,
+        "p95": 5.5,
+        "p99": 7.7668,
+        "max": 18.218,
+        "tail_ratio": 3.2572,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [65, 5313, 591, 31, 0, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 2.923,
+          "p95": 3.8455,
+          "p99": 10.5372,
+          "max": 9.2453
+        },
+        "spread_exceeded": [
+          "p99"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": null,
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 100.0369,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0004,
+          "max": 1.8911
+        }
+      },
+      "conflict": {
+        "observed": 0.0007,
+        "attempts": {
+          "per_request_p50": null,
+          "per_request_p95": null,
+          "total": null
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "PESSIMISTIC",
+        "arrival_rate": 100,
+        "group_size": 30
+      },
+      "samples": {
+        "requests": 6000,
+        "places": 67,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 1.8722,
+        "p50": 2.3584,
+        "mean": 2.6243,
+        "p90": 3.0723,
+        "p95": 4.3412,
+        "p99": 7.1476,
+        "max": 21.8422,
+        "tail_ratio": 3.0551,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [157, 5558, 247, 35, 3, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 1.9759,
+          "p95": 21.7728,
+          "p99": 26.9629,
+          "max": 43.6568
+        },
+        "spread_exceeded": [
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": null,
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 100.0368,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0004,
+          "max": 0.9972
+        }
+      },
+      "conflict": {
+        "observed": 0.0022,
+        "attempts": {
+          "per_request_p50": null,
+          "per_request_p95": null,
+          "total": null
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "PESSIMISTIC",
+        "arrival_rate": 1000,
+        "group_size": 1
+      },
+      "samples": {
+        "requests": 60000,
+        "places": 20000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 5.3751,
+        "p50": 8.3987,
+        "mean": 8.8082,
+        "p90": 10.3786,
+        "p95": 11.631,
+        "p99": 15.7252,
+        "max": 69.3451,
+        "tail_ratio": 1.8774,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 40273, 14374, 5244, 109, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 94.8111,
+          "p95": 122.0892,
+          "p99": 112.8335,
+          "max": 88.452
+        },
+        "spread_exceeded": [
+          "p50",
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": null,
+      "load": {
+        "offered_rps": 1000.0,
+        "achieved_rps": 999.6529,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0004,
+          "max": 2.8243
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": null,
+          "per_request_p95": null,
+          "total": null
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "PESSIMISTIC",
+        "arrival_rate": 1000,
+        "group_size": 2
+      },
+      "samples": {
+        "requests": 60000,
+        "places": 10000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 9.8982,
+        "p50": 21.8416,
+        "mean": 23.5053,
+        "p90": 29.8554,
+        "p95": 38.2059,
+        "p99": 60.0285,
+        "max": 88.9112,
+        "tail_ratio": 2.7484,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 6, 18789, 37891, 2473, 503, 4, 78, 256]
+        },
+        "spread_pct": {
+          "p50": 4.5679,
+          "p95": 125.6712,
+          "p99": 1786.1338,
+          "max": 1751.6633
+        },
+        "spread_exceeded": [
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": null,
+      "load": {
+        "offered_rps": 1000.0,
+        "achieved_rps": 998.9275,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0116,
+          "max": 1364.8605
+        }
+      },
+      "conflict": {
+        "observed": 0.5,
+        "attempts": {
+          "per_request_p50": null,
+          "per_request_p95": null,
+          "total": null
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "PESSIMISTIC",
+        "arrival_rate": 1000,
+        "group_size": 10
+      },
+      "samples": {
+        "requests": 60000,
+        "places": 2000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 8.4819,
+        "p50": 10.9874,
+        "mean": 11.7949,
+        "p90": 13.9994,
+        "p95": 16.826,
+        "p99": 25.1059,
+        "max": 45.2156,
+        "tail_ratio": 2.285,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 8004, 49252, 1916, 556, 6, 10, 256, 0]
+        },
+        "spread_pct": {
+          "p50": 2.2134,
+          "p95": 172.9526,
+          "p99": 3045.9956,
+          "max": 2095.9019
+        },
+        "spread_exceeded": [
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": null,
+      "load": {
+        "offered_rps": 1000.0,
+        "achieved_rps": 999.5541,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0003,
+          "max": 691.4519
+        }
+      },
+      "conflict": {
+        "observed": 0.9,
+        "attempts": {
+          "per_request_p50": null,
+          "per_request_p95": null,
+          "total": null
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "PESSIMISTIC",
+        "arrival_rate": 1000,
+        "group_size": 30
+      },
+      "samples": {
+        "requests": 60000,
+        "places": 667,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 7.1479,
+        "p50": 9.6907,
+        "mean": 11.0137,
+        "p90": 14.0021,
+        "p95": 18.553,
+        "p99": 28.6258,
+        "max": 55.32,
+        "tail_ratio": 2.9539,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 34405, 23403, 2127, 65, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 8.3173,
+          "p95": 8.8789,
+          "p99": 24.2757,
+          "max": 39.2634
+        },
+        "spread_exceeded": [
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": null,
+      "load": {
+        "offered_rps": 1000.0,
+        "achieved_rps": 999.5399,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0002,
+          "max": 3.5145
+        }
+      },
+      "conflict": {
+        "observed": 0.9667,
+        "attempts": {
+          "per_request_p50": null,
+          "per_request_p95": null,
+          "total": null
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "OPTIMISTIC",
+        "arrival_rate": 10,
+        "group_size": 1
+      },
+      "samples": {
+        "requests": 600,
+        "places": 200,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 9.645,
+        "p50": 13.2666,
+        "mean": 13.7657,
+        "p90": 15.9917,
+        "p95": 18.1696,
+        "p99": null,
+        "max": 30.9925,
+        "tail_ratio": null,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 3, 575, 22, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 5.6149,
+          "p95": 13.3156,
+          "p99": null,
+          "max": 54.8297
+        },
+        "spread_exceeded": [
+          "p95",
+          "max"
+        ],
+        "insufficient": [
+          "p99"
+        ]
+      },
+      "wait_ms": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "share": 0.0
+      },
+      "load": {
+        "offered_rps": 10.0,
+        "achieved_rps": 10.0447,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0003,
+          "p95": 0.0008,
+          "max": 3.1496
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "OPTIMISTIC",
+        "arrival_rate": 10,
+        "group_size": 2
+      },
+      "samples": {
+        "requests": 600,
+        "places": 100,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 5.8856,
+        "p50": 9.6916,
+        "mean": 10.1995,
+        "p90": 12.9858,
+        "p95": 14.7735,
+        "p99": null,
+        "max": 28.8274,
+        "tail_ratio": null,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 314, 273, 13, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 37.8565,
+          "p95": 30.355,
+          "p99": null,
+          "max": 32.5982
+        },
+        "spread_exceeded": [
+          "p50",
+          "p95",
+          "max"
+        ],
+        "insufficient": [
+          "p99"
+        ]
+      },
+      "wait_ms": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "share": 0.0
+      },
+      "load": {
+        "offered_rps": 10.0,
+        "achieved_rps": 10.0463,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0003,
+          "p95": 0.0053,
+          "max": 3.7243
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "OPTIMISTIC",
+        "arrival_rate": 10,
+        "group_size": 10
+      },
+      "samples": {
+        "requests": 600,
+        "places": 20,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 5.6004,
+        "p50": 7.8403,
+        "mean": 8.2499,
+        "p90": 10.084,
+        "p95": 11.5036,
+        "p99": null,
+        "max": 21.6987,
+        "tail_ratio": null,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 528, 69, 3, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 1.9464,
+          "p95": 3.8675,
+          "p99": null,
+          "max": 10.0167
+        },
+        "spread_exceeded": [
+          "max"
+        ],
+        "insufficient": [
+          "p99"
+        ]
+      },
+      "wait_ms": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "share": 0.0
+      },
+      "load": {
+        "offered_rps": 10.0,
+        "achieved_rps": 10.0463,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0003,
+          "p95": 0.0023,
+          "max": 0.1969
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "OPTIMISTIC",
+        "arrival_rate": 10,
+        "group_size": 30
+      },
+      "samples": {
+        "requests": 600,
+        "places": 7,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 5.6773,
+        "p50": 7.7752,
+        "mean": 8.2719,
+        "p90": 10.0798,
+        "p95": 11.7535,
+        "p99": null,
+        "max": 23.0088,
+        "tail_ratio": null,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 533, 63, 4, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 1.2463,
+          "p95": 9.8141,
+          "p99": null,
+          "max": 24.4263
+        },
+        "spread_exceeded": [
+          "max"
+        ],
+        "insufficient": [
+          "p99"
+        ]
+      },
+      "wait_ms": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "share": 0.0
+      },
+      "load": {
+        "offered_rps": 10.0,
+        "achieved_rps": 10.0458,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0003,
+          "p95": 0.0088,
+          "max": 0.2179
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "OPTIMISTIC",
+        "arrival_rate": 100,
+        "group_size": 1
+      },
+      "samples": {
+        "requests": 6000,
+        "places": 2000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 4.888,
+        "p50": 5.8118,
+        "mean": 6.2633,
+        "p90": 7.2914,
+        "p95": 8.6557,
+        "p99": 13.2707,
+        "max": 30.0605,
+        "tail_ratio": 2.2834,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 24, 5815, 146, 13, 2, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 3.1849,
+          "p95": 17.4902,
+          "p99": 26.6565,
+          "max": 116.1291
+        },
+        "spread_exceeded": [
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "share": 0.0
+      },
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 100.0209,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0006,
+          "max": 14.8774
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "OPTIMISTIC",
+        "arrival_rate": 100,
+        "group_size": 2
+      },
+      "samples": {
+        "requests": 6000,
+        "places": 1000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 4.4432,
+        "p50": 5.4071,
+        "mean": 5.6659,
+        "p90": 6.4825,
+        "p95": 7.1146,
+        "p99": 11.3022,
+        "max": 19.6534,
+        "tail_ratio": 2.1012,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 1378, 4534, 88, 0, 0, 0, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 0.8045,
+          "p95": 5.6363,
+          "p99": 13.5522,
+          "max": 9.0778
+        },
+        "spread_exceeded": [
+          "p99"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 10.4295,
+        "share": 0.0037
+      },
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 100.0239,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0005,
+          "max": 2.9642
+        }
+      },
+      "conflict": {
+        "observed": 0.0037,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 22.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "OPTIMISTIC",
+        "arrival_rate": 100,
+        "group_size": 10
+      },
+      "samples": {
+        "requests": 6000,
+        "places": 200,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 4.5021,
+        "p50": 7.2317,
+        "mean": 13.1848,
+        "p90": 17.8974,
+        "p95": 40.7633,
+        "p99": 146.3744,
+        "max": 229.5285,
+        "tail_ratio": 20.2407,
+        "over_budget_rate": 0.002,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 924, 2688, 1734, 379, 144, 81, 50, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 99.9115,
+          "p95": 192.246,
+          "p99": 169.7824,
+          "max": 104.7654
+        },
+        "spread_exceeded": [
+          "p50",
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 0.0,
+        "p95": 27.8412,
+        "max": 349.3604,
+        "share": 0.4222
+      },
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 99.9428,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0004,
+          "max": 1.4964
+        }
+      },
+      "conflict": {
+        "observed": 0.2128,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 2.0,
+          "total": 1905.0
+        }
+      },
+      "failure": {
+        "rate": 0.0157,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 94,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "OPTIMISTIC",
+        "arrival_rate": 100,
+        "group_size": 30
+      },
+      "samples": {
+        "requests": 6000,
+        "places": 67,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 8.3529,
+        "p50": 14.4046,
+        "mean": 19.0142,
+        "p90": 36.8537,
+        "p95": 50.9077,
+        "p99": 60.0222,
+        "max": 94.2352,
+        "tail_ratio": 4.7205,
+        "over_budget_rate": 0.0,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 414, 4080, 1086, 369, 51, 0, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 17.2799,
+          "p95": 9.8413,
+          "p99": 140.5517,
+          "max": 125.8354
+        },
+        "spread_exceeded": [
+          "p50",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 2.9297,
+        "p95": 50.4051,
+        "max": 198.9137,
+        "share": 0.4671
+      },
+      "load": {
+        "offered_rps": 100.0,
+        "achieved_rps": 99.9913,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0013,
+          "max": 3.9152
+        }
+      },
+      "conflict": {
+        "observed": 0.5362,
+        "attempts": {
+          "per_request_p50": 1.0,
+          "per_request_p95": 3.0,
+          "total": 4631.0
+        }
+      },
+      "failure": {
+        "rate": 0.0492,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 295,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "OPTIMISTIC",
+        "arrival_rate": 1000,
+        "group_size": 1
+      },
+      "samples": {
+        "requests": 60000,
+        "places": 20000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 12.8319,
+        "p50": 26.0271,
+        "mean": 34.4245,
+        "p90": 53.6121,
+        "p95": 86.4062,
+        "p99": 177.7819,
+        "max": 263.9007,
+        "tail_ratio": 6.5987,
+        "over_budget_rate": 0.0072,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 0, 4541, 49353, 3832, 1922, 352, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 4.6901,
+          "p95": 41.5727,
+          "p99": 25.178,
+          "max": 39.7635
+        },
+        "spread_exceeded": [
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "share": 0.0
+      },
+      "load": {
+        "offered_rps": 1000.0,
+        "achieved_rps": 999.2032,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0007,
+          "max": 67.7322
+        }
+      },
+      "conflict": {
+        "observed": 0.0,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 0.0,
+          "total": 0.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "OPTIMISTIC",
+        "arrival_rate": 1000,
+        "group_size": 2
+      },
+      "samples": {
+        "requests": 60000,
+        "places": 10000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 12.2033,
+        "p50": 45.3369,
+        "mean": 55.3336,
+        "p90": 101.3592,
+        "p95": 136.6995,
+        "p99": 261.8252,
+        "max": 411.6724,
+        "tail_ratio": 5.8264,
+        "over_budget_rate": 0.0229,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 0, 2318, 34634, 17026, 4770, 1250, 2, 0]
+        },
+        "spread_pct": {
+          "p50": 1.4683,
+          "p95": 10.8042,
+          "p99": 35.6158,
+          "max": 24.5291
+        },
+        "spread_exceeded": [
+          "p95",
+          "p99",
+          "max"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 0.0,
+        "p95": 65.1164,
+        "max": 383.7244,
+        "share": 0.3403
+      },
+      "load": {
+        "offered_rps": 1000.0,
+        "achieved_rps": 996.0448,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0001,
+          "p95": 0.0056,
+          "max": 153.8957
+        }
+      },
+      "conflict": {
+        "observed": 0.5,
+        "attempts": {
+          "per_request_p50": 0.0,
+          "per_request_p95": 1.0,
+          "total": 29999.0
+        }
+      },
+      "failure": {
+        "rate": 0.0,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 0,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "OPTIMISTIC",
+        "arrival_rate": 1000,
+        "group_size": 10
+      },
+      "samples": {
+        "requests": 60000,
+        "places": 2000,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 13.0324,
+        "p50": 140.9595,
+        "mean": 138.254,
+        "p90": 214.6091,
+        "p95": 272.4685,
+        "p99": 363.8576,
+        "max": 423.8521,
+        "tail_ratio": 2.5579,
+        "over_budget_rate": 0.1216,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 0, 407, 5988, 8700, 36590, 8315, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 3.3368,
+          "p95": 19.1854,
+          "p99": 6.4947,
+          "max": 8.2581
+        },
+        "spread_exceeded": [
+          "p95"
+        ],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 134.2444,
+        "p95": 262.2818,
+        "max": 451.6384,
+        "share": 0.8757
+      },
+      "load": {
+        "offered_rps": 1000.0,
+        "achieved_rps": 993.6465,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0002,
+          "p95": 0.8376,
+          "max": 112.0368
+        }
+      },
+      "conflict": {
+        "observed": 0.8998,
+        "attempts": {
+          "per_request_p50": 1.0,
+          "per_request_p95": 4.0,
+          "total": 89984.0
+        }
+      },
+      "failure": {
+        "rate": 0.4999,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 29995,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    },
+    {
+      "cell": {
+        "strategy": "OPTIMISTIC",
+        "arrival_rate": 1000,
+        "group_size": 30
+      },
+      "samples": {
+        "requests": 60000,
+        "places": 667,
+        "runs": 3
+      },
+      "invariant": {
+        "violations": 0,
+        "disqualified": false
+      },
+      "latency_ms": {
+        "min": 12.5614,
+        "p50": 224.7853,
+        "mean": 220.7905,
+        "p90": 293.9456,
+        "p95": 321.6476,
+        "p99": 379.525,
+        "max": 454.187,
+        "tail_ratio": 1.6884,
+        "over_budget_rate": 0.726,
+        "histogram": {
+          "edges_ms": [0.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0],
+          "counts": [0, 0, 0, 361, 2927, 1757, 11018, 43937, 0, 0]
+        },
+        "spread_pct": {
+          "p50": 3.5195,
+          "p95": 2.1,
+          "p99": 3.4622,
+          "max": 5.6316
+        },
+        "spread_exceeded": [],
+        "insufficient": []
+      },
+      "wait_ms": {
+        "p50": 220.912,
+        "p95": 319.842,
+        "max": 454.8772,
+        "share": 0.9597
+      },
+      "load": {
+        "offered_rps": 1000.0,
+        "achieved_rps": 992.8796,
+        "kept_up": true,
+        "truncated": false,
+        "unfinished": 0,
+        "send_lag_ms": {
+          "p50": 0.0003,
+          "p95": 97.9533,
+          "max": 218.9665
+        }
+      },
+      "conflict": {
+        "observed": 0.9382,
+        "attempts": {
+          "per_request_p50": 1.0,
+          "per_request_p95": 3.0,
+          "total": 68679.0
+        }
+      },
+      "failure": {
+        "rate": 0.8078,
+        "by_kind": {
+          "not_acquired": 0,
+          "exhausted": 48470,
+          "exception": 0,
+          "violation": 0
+        }
+      }
+    }
+  ],
+  "empty": []
+}

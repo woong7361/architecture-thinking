@@ -13,12 +13,25 @@ import json
 from pathlib import Path
 
 
+TERMS_FILE = "_terms.md"
+
+
 def read_prompt(path: Path) -> str:
+    """단계 프롬프트 앞에 공용 용어를 붙여 돌려준다.
+
+    단계를 맡는 세션은 앞뒤 단계를 보지 못하므로, 프롬프트에 쓰인 말의 뜻을 그 프롬프트 안에서 알 수 있어야 한다.
+    용어를 단계마다 따로 적으면 같은 말이 단계별로 갈라지므로 한 파일에 두고 모든 단계에 붙인다.
+    """
     if not path.exists():
         raise FileNotFoundError(
             f"stage prompt not found: {path}\n프롬프트는 pipeline/prompts/ 에 있다. 붙기 전에는 이 단계를 돌릴 수 없다."
         )
-    return path.read_text(encoding="utf-8")
+    terms = path.parent / TERMS_FILE
+    if not terms.exists():
+        raise FileNotFoundError(
+            f"shared terms not found: {terms}\n모든 단계 프롬프트 앞에 붙는 용어 파일이다. 없으면 단계를 돌리지 않는다."
+        )
+    return terms.read_text(encoding="utf-8").rstrip() + "\n\n---\n\n" + path.read_text(encoding="utf-8")
 
 
 def block(label: str, value: object) -> str:
@@ -36,6 +49,10 @@ def compose(*blocks: str) -> str:
 #   COUNTER_CELLS_JSON 으로만 넘긴다. 정제는 점수 원문 대신 미달 축의 이름과 칸 조건(WEAK_AXES_JSON)만 받는다.
 ALLOWED = {
     "discover": ("WORKSPACE_JSON", "SITES_JSON"),
+    # 압축은 불변식을 확정하려면 코드를 읽어야 하므로 워크스페이스를 받는다. 뒤 단계의 산출은 받지 않는다.
+    "compress": ("CANDIDATES_JSON", "WORKSPACE_JSON"),
+    # 채점은 압축이 적은 폐기 이유까지 받는다. 폐기는 게이트가 가리고, 축은 살아남은 묶음만 본다.
+    "compress_eval": ("COMPRESSION_JSON", "WORKSPACE_JSON", "RUBRIC_JSON"),
     # EXPECTED_STRATEGIES_JSON 은 추출기가 대상에 있다고 본 전략이다. 게이트가 그 전략의 변형을 요구하므로
     # 생성기도 무엇을 제공해야 하는지 알아야 한다. 알려주지 않으면 게이트에서만 떨어지고 왜 떨어졌는지 모른다.
     "fixture_gen": ("CANDIDATE_JSON", "WORKSPACE_JSON", "GRID_JSON", "FIXTURE_CONTRACT_JSON",
@@ -49,7 +66,9 @@ ALLOWED = {
     "fixture_eval": ("SPEC_JSON", "FILES_JSON", "WORKSPACE_JSON", "ACCESS_SITES_JSON", "RUBRIC_JSON"),
     "analyze": ("SCORECARD_JSON", "SPEC_JSON", "PROFILE_JSON"),
     "critique": ("SCORECARD_JSON", "CLAIMS_JSON"),
-    "eval": ("SCORECARD_JSON", "CLAIMS_JSON", "COUNTER_CELLS_JSON", "RUBRIC_JSON"),
+    # AVAILABLE_CELLS_JSON 은 그 전략의 조건이 전부 어디인가다. 좌표만 있고 판단이 없다. 넘기지 않으면
+    # 채점자가 "범위 안을 다 보았는가"를 짐작으로 판정하게 된다.
+    "eval": ("SCORECARD_JSON", "CLAIMS_JSON", "COUNTER_CELLS_JSON", "AVAILABLE_CELLS_JSON", "RUBRIC_JSON"),
     "refine": ("SCORECARD_JSON", "SPEC_JSON", "PROFILE_JSON", "CLAIMS_JSON", "VIOLATIONS_JSON",
                "WEAK_AXES_JSON"),
 }

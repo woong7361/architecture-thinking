@@ -1,0 +1,23 @@
+사본 기준선 5331b90d60db, 파일 93개
+추출기가 본 대상에 있는 전략: ['OPTIMISTIC', 'PESSIMISTIC']
+JDK 점검: mvn 이 쓰는 JDK 25, 대상이 요구하는 릴리스 25, bench-core 가 요구하는 릴리스 25
+발견 세션 1: 후보 5개 중 5개가 좌표 게이트를 지났다
+발견 세션 2: 후보 6개 중 6개가 좌표 게이트를 지났다
+발견 세션 3: 후보 6개 중 6개가 좌표 게이트를 지났다
+  cand-01 일치 3/3 read_modify_write src/main/java/com/thinking/tennis/kata/AlertService.java#subscribe
+  cand-02 일치 3/3 existing_lock src/main/java/com/thinking/tennis/kata/DistributedAlertService.java#subscribe
+  cand-03 일치 3/3 existing_lock src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java#subscribe
+  cand-04 일치 2/3 existing_lock src/main/java/com/thinking/tennis/kata/AlertDispatchService.java#dispatch
+  cand-05 일치 2/3 existing_lock src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java#refresh
+  cand-06 일치 2/3 existing_lock src/main/java/com/thinking/tennis/kata/OptimisticAlertService.java#subscribe
+  cand-07 일치 2/3 existing_lock src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java#subscribe
+압축: 후보 7개 가운데 묶음 1개, 폐기 3개, 채점 탈락 0개
+  폐기 cand-04: 이 자리의 위험은 두 키를 잡는 순서가 다른 경로와 맞물려 서로를 기다리며 진행이 멈추는 것이다. 락을 쥔 구간이 수행하는 작
+  폐기 cand-05: 먼저 쥔 키를 놓지 않은 채 작업 도중 다른 키를 추가로 요구해 진행이 막히거나 획득에 실패하는 위험이다. 쥔 구간에서 데이터
+  폐기 cand-06: 충돌로 떨어진 시도를 상한과 예산 안에서 다시 올리는 재시도 기구다. 예산이 바닥나면 요청이 실패하지만 실패한 요청은 데이터를
+  측정 cand-01 일치 3/3 read_modify_write src/main/java/com/thinking/tennis/kata/AlertService.java#subscribe
+cand-01: 게이트 통과, 모든 축이 통과 등급 이상 (iteration 1)
+cand-01: 격자 72칸 측정, 0칸 비움, 커버리지 통과
+cand-01: 해석 iteration 1 하한 미달 축 ['inference', 'scope'] → 정제
+cand-01: 해석 READY (iteration 2)
+리포트 C:\Users\PC-220627-03\Desktop\project\task\architecture-thinking\.codex\skills\lock-benchmark-agent\runs\full-01\report.md

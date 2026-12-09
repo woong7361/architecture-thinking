@@ -3,16 +3,21 @@ package com.thinking.bench;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Duration;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * 게이트의 양방향 리허설. 맞는 픽스처는 통과하고, 결함을 하나씩 넣은 픽스처는 그 결함을 보는 게이트에서만 탈락해야 한다.
+ * 점검의 양방향 리허설. 맞는 픽스처는 통과하고, 결함을 하나씩 넣은 픽스처는 그 결함을 보는 점검에서만 탈락해야 한다.
+ *
+ * 점검은 요청을 한꺼번에 놓으므로 초당 요청 수와 무관하다. 자리에 몰리는 요청 수만 쓴다.
  */
 class RedGatesTest {
+    // 초당 100건을 80밀리초 보내면 8건이고, CounterFixture 가 준비하는 자리 수와 같다.
     private static final GridConfig CONFIG = GridConfig.defaults()
-            .withContentions(List.of(2, 8))
-            .withMinRequests(200)
+            .withArrivalRates(List.of(100))
+            .withGroupSizes(List.of(1, 8))
+            .withSendFor(Duration.ofMillis(80))
             .withRuns(1);
 
     @Test
@@ -41,9 +46,9 @@ class RedGatesTest {
         RedGates.GateResult variant = results.get(results.size() - 1);
         assertEquals("variant", variant.gate());
         assertEquals(RedGates.Status.FAIL, variant.status());
-        assertTrue(variant.detail().contains("제공하지 않는다"), variant.detail());
-        for (RedGates.GateResult other : results.subList(0, 3)) {
-            assertEquals(RedGates.Status.PASS, other.status(), other.gate() + ": " + other.detail());
+        assertTrue(variant.detail().contains("변형을 제공하지 않는다"), variant.detail());
+        for (RedGates.GateResult result : results.subList(0, results.size() - 1)) {
+            assertEquals(RedGates.Status.PASS, result.status(), result.gate() + ": " + result.detail());
         }
     }
 
@@ -63,19 +68,19 @@ class RedGatesTest {
     }
 
     @Test
-    void invariantThatIsAlwaysTrueFailsOnlyTheFullConflictGate() {
+    void invariantThatIsAlwaysTrueFailsOnlyTheCrowdingGate() {
         CounterFixture fixture = CounterFixture.alwaysTrue();
-        assertEquals(RedGates.Status.FAIL, RedGates.breaksAtFullConflict(fixture, 8, CONFIG).status());
-        assertEquals(RedGates.Status.PASS, RedGates.holdsAtZeroConflict(fixture, 8, CONFIG).status());
+        assertEquals(RedGates.Status.FAIL, RedGates.breaksUnderCrowding(fixture, CONFIG).status());
+        assertEquals(RedGates.Status.PASS, RedGates.holdsWhenSpread(fixture, CONFIG).status());
         assertEquals(RedGates.Status.PASS, RedGates.sequential(fixture, 8).status());
     }
 
     @Test
-    void fixtureThatIgnoresItsOwnKeyFailsOnlyTheZeroConflictGate() {
+    void fixtureThatIgnoresItsOwnKeyFailsOnlyTheSpreadGate() {
         CounterFixture fixture = CounterFixture.ignoringKey();
-        assertEquals(RedGates.Status.PASS, RedGates.breaksAtFullConflict(fixture, 8, CONFIG).status());
-        RedGates.GateResult zero = RedGates.holdsAtZeroConflict(fixture, 8, CONFIG);
-        assertEquals(RedGates.Status.FAIL, zero.status(), zero.detail());
+        assertEquals(RedGates.Status.PASS, RedGates.breaksUnderCrowding(fixture, CONFIG).status());
+        RedGates.GateResult spread = RedGates.holdsWhenSpread(fixture, CONFIG);
+        assertEquals(RedGates.Status.FAIL, spread.status(), spread.detail());
         assertEquals(RedGates.Status.PASS, RedGates.sequential(fixture, 8).status());
     }
 
@@ -84,7 +89,7 @@ class RedGatesTest {
         CounterFixture fixture = CounterFixture.preparing(3);
         RedGates.GateResult sequential = RedGates.sequential(fixture, 8);
         assertEquals(RedGates.Status.FAIL, sequential.status());
-        assertTrue(sequential.detail().contains("keyIndex 3"), sequential.detail());
-        assertEquals(RedGates.Status.PASS, RedGates.breaksAtFullConflict(fixture, 2, CONFIG).status());
+        assertTrue(sequential.detail().contains("place 3"), sequential.detail());
+        assertEquals(RedGates.Status.PASS, RedGates.breaksUnderCrowding(fixture, CONFIG).status());
     }
 }

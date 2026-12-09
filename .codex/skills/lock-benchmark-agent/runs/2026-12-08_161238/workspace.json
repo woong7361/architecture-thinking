@@ -1,0 +1,17 @@
+{
+  "workspace": "C:\\Users\\PC-220627-03\\Desktop\\project\\task\\architecture-thinking\\.codex\\skills\\lock-benchmark-agent\\runs\\2026-12-08_161238\\workspace",
+  "excluded": [],
+  "bench_dependency_added": false,
+  "ignored": [
+    "/target/",
+    "/build/",
+    "*.class",
+    "/bench-out/",
+    "*.log",
+    "/.gradle/",
+    "/node_modules/"
+  ],
+  "reused": false,
+  "baseline": "5d38f999aa3b82c49f375fe4eba3be1b0cdf484e",
+  "files": 93
+}

@@ -1,0 +1,28 @@
+```json
+{
+  "items": [
+    {
+      "id": "cand-02",
+      "axes": {
+        "boundary": {
+          "box": 3,
+          "basis": "접근 지점 7개 중 6개는 측정 경로 안에 있다. AlertService.java:14 와 AlertRepository.java:57 은 invoke 가 부르는 `service.subscribe(request)` 경로이고, PessimisticAlertService.java:14 와 AlertRepository.java:34 는 `VariantSpec.once(pessimistic::subscribe)` 경로, OptimisticSubscriptionAttempt.java:15 와 AlertRepository.java:38 은 `VariantSpec.retrying(optimisticAttempt::subscribe, ...)` 경로다. 남는 하나는 OptimisticAlertService.java:37-63 의 `public long subscribe(SubscribeCommand command)` 재시도 루프다. 픽스처는 이 빈을 주입받지 않고 `optimisticAttempt::subscribe` 를 직접 감싸므로 이 줄들은 호출되지 않는데, out_of_scope 네 항목은 DistributedAlertService, AlertDispatchService, AvailabilityRefreshService, AlertSubscriptionTest 뿐이고 이 경로를 이유와 함께 적은 항목이 없다. 픽스처 주석의 \"대상 OptimisticAlertService 의 DEFAULT_MAX_ATTEMPTS 와 같은 값이다\" 는 상한값 출처만 밝힌 것이고 그 경로가 측정 밖인 이유를 적은 자리가 아니다."
+        },
+        "key_scope": {
+          "box": 4,
+          "basis": "불변식 확인이 묶는 식별 열은 `GROUP BY user_id, court_id, play_date, time_slot` 네 개이고, 명세의 lock_key 도 \"user_id, court_id, play_date, time_slot\" 으로 같다. 픽스처의 key 는 `request.userId() + \"|\" + request.courtId() + \"|\" + request.playDate() + \"|\" + request.timeSlot()` 로 그 네 열을 그대로 쓰므로 키가 다른 요청이 같은 불변식 묶음에 들어갈 수 없고, 키가 불변식보다 넓지도 않다. 두 변형은 kata_users 한 행으로 잠가 user_id 하나로만 직렬화되는데, 그 넓음과 함께 서는 무관 요청의 종류가 lock_section.beyond_invariant 에 \"같은 사용자의 다른 코트나 날짜나 시간대 요청까지 함께 기다리게 한다\" 로 적혀 있다. key_index_changes 는 \"user_id. court_id와 play_date와 time_slot은 고정이다\" 이고, request 가 `new SubscribeCommand(FIRST_USER_ID + keyIndex, COURT_ID, PLAY_DATE, TIME_SLOT)` 로 user_id 만 keyIndex 로 움직이고 나머지 세 열을 상수로 두어 코드에서 그대로 확인된다."
+        },
+        "section_shape": {
+          "box": 4,
+          "basis": "측정 경로에서 얻는 잠금을 세면 어댑터 전략은 삽입 행 잠금 하나, 비관적 변형은 `entityManager.find(KataUser.class, userId, LockModeType.PESSIMISTIC_WRITE)` 와 삽입 둘, 낙관적 변형은 `UPDATE kata_users SET version = version + 1 WHERE id = ? AND version = ?` 와 삽입 둘인데, acquisitions 가 AlertRepository.java:33-35, 44-53, 56-59 세 자리를 각 경로의 첫 번째·두 번째라는 순서와 함께 모두 올려 두었다. findActive 는 잠금 모드 없는 select 이므로 더 얻는 잠금이 없다. held_work 는 어댑터 전략에서 트랜잭션 시작·조회·삽입·커밋이 잠금 안에 든다고 적고 두 변형의 시작점을 따로 적었으며, 그 가운데 불변식에 필요하지 않은 부분인 user_id 단위 직렬화를 beyond_invariant 로 갈라 두었다. 잠금이 둘인 두 변형 모두 kata_users 다음 alert_subscriptions 순이고, DistributedAlertService 는 Redis 락 뒤 삽입만 하고 AlertDispatchService 와 AvailabilityRefreshService 는 LockRequest 기반 알림·빈자리 락이라 이 두 행 잠금을 역순으로 얻는 경로가 없어 reversed_order_paths 의 빈 배열이 코드와 맞는다."
+        },
+        "equivalence": {
+          "box": 4,
+          "basis": "어댑터가 감싸는 네 전략은 모두 같은 `service.subscribe(request)` 를 부르므로 업무 차이가 없고, 변형 둘만 다른 메서드를 부른다. PessimisticAlertService.subscribe 는 `repository.lockUserForUpdate(command.userId())` 한 줄이 invoke 보다 앞에 붙고 그 뒤 findActive/save 는 같은데, extra_work 가 \"kata_users 행을 PESSIMISTIC_WRITE로 잡는 왕복이 invoke보다 하나 많다\" 로 횟수까지 적었다. OptimisticSubscriptionAttempt.subscribe 는 currentUserVersion 의 select 와 advanceUserVersion 의 update 둘이 더 붙고 `@Transactional(propagation = Propagation.REQUIRES_NEW)` 로 트랜잭션을 따로 여는데, extra_work 가 \"왕복이 invoke보다 둘 많고, 새 트랜잭션을 따로 연다\" 와 버린 시도의 재수행까지 적었다. '없음'으로 적은 전략은 어댑터 전략뿐이고 그 경로에 추가 조회가 실제로 없다. 두 항목 모두 extra_work_metric 으로 지연 분포 전체와 처리량을 지목하고, 재시도 요청에서 버린 시도의 왕복이 그 요청 지연에 들어간다고 섞이는 자리를 밝혔다."
+        }
+      },
+      "unreadable": []
+    }
+  ]
+}
+```

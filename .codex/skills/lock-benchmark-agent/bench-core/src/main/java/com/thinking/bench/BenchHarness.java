@@ -81,19 +81,23 @@ public final class BenchHarness {
 
     public static GridConfig configFromSystemProperties() {
         GridConfig config = GridConfig.defaults();
-        String contentions = System.getProperty("bench.contentions");
-        if (contentions != null) {
-            config = config.withContentions(Arrays.stream(contentions.split(",")).map(String::trim)
-                    .map(Integer::valueOf).toList());
-        }
         String rates = System.getProperty("bench.rates");
         if (rates != null) {
-            config = config.withConflictRates(Arrays.stream(rates.split(",")).map(String::trim)
-                    .map(Double::valueOf).toList());
+            config = config.withArrivalRates(Arrays.stream(rates.split(",")).map(String::trim)
+                    .map(Integer::valueOf).toList());
         }
-        String minRequests = System.getProperty("bench.minRequests");
-        if (minRequests != null) {
-            config = config.withMinRequests(Integer.parseInt(minRequests));
+        String groups = System.getProperty("bench.groups");
+        if (groups != null) {
+            config = config.withGroupSizes(Arrays.stream(groups.split(",")).map(String::trim)
+                    .map(Integer::valueOf).toList());
+        }
+        String sendForMs = System.getProperty("bench.sendForMs");
+        if (sendForMs != null) {
+            config = config.withSendFor(java.time.Duration.ofMillis(Long.parseLong(sendForMs)));
+        }
+        String maxInFlight = System.getProperty("bench.maxInFlight");
+        if (maxInFlight != null) {
+            config = config.withMaxInFlight(Integer.parseInt(maxInFlight));
         }
         String runs = System.getProperty("bench.runs");
         if (runs != null) {
@@ -133,9 +137,11 @@ public final class BenchHarness {
     private static Map<String, Object> configJson(GridConfig config) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("strategies", config.strategies());
-        m.put("contentions", config.contentions());
-        m.put("conflict_rates", config.conflictRates());
-        m.put("min_requests", config.minRequests());
+        m.put("arrival_rates", config.arrivalRates());
+        m.put("group_sizes", config.groupSizes());
+        m.put("send_for_ms", config.sendFor().toMillis());
+        m.put("max_in_flight", config.maxInFlight());
+        m.put("keys_needed", config.keysNeeded());
         m.put("runs", config.runs());
         m.put("latency_budget_ms", config.latencyBudget().toMillis());
         m.put("immediate_threshold_ms", config.immediateThreshold().toNanos() / 1_000_000.0);

@@ -4,30 +4,83 @@
   "description": "픽스처 클래스에 딸린 명세. 사람이 리포트에서 대조할 자료이고 게이트가 좌표를 검사하는 대상이다. 자기 평가·확신도 필드는 선언에 없다.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["candidate_id", "target", "resource", "lock_key", "invariant", "invariant_check",
-               "key_index_changes", "evidence", "out_of_scope", "instances_assumed"],
+  "required": [
+    "candidate_id",
+    "target",
+    "resource",
+    "lock_key",
+    "invariant",
+    "invariant_check",
+    "key_index_changes",
+    "evidence",
+    "out_of_scope",
+    "instances_assumed",
+    "lock_section"
+  ],
   "properties": {
-    "candidate_id": { "type": "string", "pattern": "^cand-[0-9]{2}$" },
+    "candidate_id": {
+      "type": "string",
+      "pattern": "^cand-[0-9]{2}$"
+    },
     "target": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["path", "method", "lines"],
+      "required": [
+        "path",
+        "method",
+        "lines"
+      ],
       "properties": {
-        "path": { "type": "string", "minLength": 1 },
-        "method": { "type": "string", "minLength": 1 },
-        "lines": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 } }
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
       }
     },
-    "resource": { "type": "string", "minLength": 5 },
-    "lock_key": { "type": "string", "minLength": 3, "description": "키를 이루는 열. 불변식의 식별 열 전부여야 한다" },
-    "invariant": { "type": "string", "minLength": 10, "description": "회차 종료 시 항상 참이어야 하는 조건. 업무 규칙의 말로" },
-    "invariant_check": { "type": "string", "minLength": 10, "description": "check() 가 그 조건을 어떻게 확인하는가. 쿼리나 단언" },
-    "key_index_changes": { "type": "string", "minLength": 2, "description": "request 의 keyIndex 가 바꾸는 열" },
+    "resource": {
+      "type": "string",
+      "minLength": 5
+    },
+    "lock_key": {
+      "type": "string",
+      "minLength": 3,
+      "description": "키를 이루는 열. 불변식의 식별 열 전부여야 한다"
+    },
+    "invariant": {
+      "type": "string",
+      "minLength": 10,
+      "description": "회차 종료 시 항상 참이어야 하는 조건. 업무 규칙의 말로"
+    },
+    "invariant_check": {
+      "type": "string",
+      "minLength": 10,
+      "description": "check() 가 그 조건을 어떻게 확인하는가. 쿼리나 단언"
+    },
+    "key_index_changes": {
+      "type": "string",
+      "minLength": 2,
+      "description": "request 의 keyIndex 가 바꾸는 열"
+    },
     "evidence": {
       "type": "array",
       "minItems": 1,
       "maxItems": 5,
-      "items": { "$ref": "discover_output.schema.json#/$defs/evidence" }
+      "items": {
+        "$ref": "discover_output.schema.json#/$defs/evidence"
+      }
     },
     "out_of_scope": {
       "type": "array",
@@ -35,29 +88,169 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["path", "lines", "reason"],
+        "required": [
+          "path",
+          "lines",
+          "reason"
+        ],
         "properties": {
-          "path": { "type": "string", "minLength": 1 },
-          "lines": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 } },
-          "reason": { "type": "string", "minLength": 10 }
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10
+          }
         }
       }
     },
-    "instances_assumed": { "type": "integer", "minimum": 1, "description": "무대의 인스턴스 수. 이 툴은 1 이다" },
+    "instances_assumed": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "무대의 인스턴스 수. 이 툴은 1 이다"
+    },
     "variant_sources": {
       "type": "object",
       "description": "변형마다 그 코드가 어디서 왔는가. target 은 대상에 이미 있던 코드이고, harness 는 이 임계 구역을 덮는 코드가 대상에 없어 하네스가 형제 구현을 더한 것이다. harness 인 전략은 variant_impl 역할의 파일이 있어야 한다.",
       "additionalProperties": false,
-      "propertyNames": { "enum": ["PESSIMISTIC", "OPTIMISTIC"] },
+      "propertyNames": {
+        "enum": [
+          "PESSIMISTIC",
+          "OPTIMISTIC"
+        ]
+      },
       "patternProperties": {
         "^(PESSIMISTIC|OPTIMISTIC)$": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["origin", "calls"],
+          "required": [
+            "origin",
+            "calls",
+            "extra_work"
+          ],
           "properties": {
-            "origin": { "enum": ["target", "harness"] },
-            "calls": { "type": "string", "minLength": 3, "description": "변형이 부르는 메서드. 예: TypeName.methodName" },
-            "same_work": { "type": "string", "description": "origin 이 harness 일 때, 그 구현이 invoke 와 같은 업무를 한다고 보는 근거 한 문장" }
+            "origin": {
+              "enum": [
+                "target",
+                "harness"
+              ]
+            },
+            "calls": {
+              "type": "string",
+              "minLength": 3,
+              "description": "변형이 부르는 메서드. 예: TypeName.methodName"
+            },
+            "same_work": {
+              "type": "string",
+              "description": "origin 이 harness 일 때, 그 구현이 invoke 와 같은 업무를 한다고 보는 근거 한 문장"
+            },
+            "extra_work": {
+              "type": "string",
+              "minLength": 2,
+              "description": "이 변형이 invoke 와 비교해 더 하거나 덜 하는 일. 추가 왕복이나 추가 조회가 흔하다. 없으면 '없음'이라고 적는다. 전략마다 하는 일이 다르면 같은 조건의 숫자를 나란히 놓을 수 없다"
+            },
+            "extra_work_metric": {
+              "type": "string",
+              "description": "extra_work 가 '없음'이 아니면, 그것이 어느 지표에 섞이는지"
+            }
+          }
+        }
+      }
+    },
+    "lock_section": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "잠금이 덮는 구간의 모양. 줄이라는 뜻이 아니라, 무엇을 덮고 그 밖에 무엇을 더 잡는지를 신고하는 자리다. 대상 코드는 고칠 수 없으므로 신고가 할 일이고, 신고된 내용은 리포트에서 그 숫자의 한계가 된다.",
+      "required": [
+        "held_work",
+        "beyond_invariant",
+        "acquisitions"
+      ],
+      "properties": {
+        "held_work": {
+          "type": "string",
+          "minLength": 10,
+          "description": "잠금을 쥔 동안 수행되는 작업. 어댑터가 감싸는 전략은 invoke 전체이고, 변형으로 붙는 전략은 변형이 잠그는 구간이다. 둘이 다르면 둘 다 적는다"
+        },
+        "beyond_invariant": {
+          "type": "string",
+          "minLength": 2,
+          "description": "held_work 가운데 불변식을 지키는 데 필요하지 않은 작업. 없으면 '없음'이라고 적는다"
+        },
+        "acquisitions": {
+          "type": "array",
+          "description": "invoke 경로와 변형 경로에서 얻는 잠금 전부의 파일 위치. 하나뿐이어도 적는다",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "lines",
+              "note"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "lines": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "note": {
+                "type": "string",
+                "minLength": 5,
+                "description": "무엇을 잠그는 자리인지, 그리고 여러 개면 얻는 순서"
+              }
+            }
+          }
+        },
+        "reversed_order_paths": {
+          "type": "array",
+          "description": "acquisitions 가 둘 이상일 때, 같은 잠금들을 다른 순서로 얻는 경로. 측정은 한 순서만 밟으므로 여기 적힌 경로의 위험은 이 숫자에 나타나지 않는다. 없으면 빈 배열",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "lines",
+              "reason"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "lines": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 10
+              }
+            }
           }
         }
       }

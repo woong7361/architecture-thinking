@@ -1,0 +1,272 @@
+--- /dev/null
++++ b/src/test/java/com/thinking/tennis/kata/AlertSubscribeRateBenchTest.java
++package com.thinking.tennis.kata;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++
++import com.thinking.bench.BenchHarness;
++import com.thinking.bench.LockAdapter;
++import com.thinking.bench.Strategy;
++import com.thinking.bench.adapter.NoLockAdapter;
++import com.thinking.bench.adapter.RedisLockAdapter;
++import com.thinking.bench.adapter.ReentrantLockAdapter;
++import com.thinking.bench.adapter.SynchronizedAdapter;
++import io.lettuce.core.RedisClient;
++import io.lettuce.core.RedisURI;
++import io.lettuce.core.api.StatefulRedisConnection;
++import java.time.Duration;
++import java.time.LocalDateTime;
++import java.util.LinkedHashMap;
++import java.util.Map;
++import org.junit.jupiter.api.AfterAll;
++import org.junit.jupiter.api.BeforeAll;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
++import org.junit.jupiter.api.parallel.Execution;
++import org.junit.jupiter.api.parallel.ExecutionMode;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.context.SpringBootTest;
++import org.springframework.jdbc.core.JdbcTemplate;
++import org.springframework.test.context.DynamicPropertyRegistry;
++import org.springframework.test.context.DynamicPropertySource;
++import org.testcontainers.containers.GenericContainer;
++import org.testcontainers.junit.jupiter.Container;
++import org.testcontainers.junit.jupiter.Testcontainers;
++import org.testcontainers.mysql.MySQLContainer;
++
++/**
++ * cand-02 격자를 돌린다. 측정과 판정은 라이브러리가 하고 이 클래스는 픽스처와 어댑터와 환경만 넘긴다.
++ *
++ *   mvn -B -ntp -Dbench=true -Dtest=AlertSubscribeRateBenchTest test
++ */
++@SpringBootTest
++@Testcontainers
++@Execution(ExecutionMode.SAME_THREAD)
++@EnabledIfSystemProperty(named = "bench", matches = "true")
++class AlertSubscribeRateBenchTest {
++    private static final String MYSQL_IMAGE = "mysql:8.4.8";
++    private static final String REDIS_IMAGE = "redis:7.4-alpine";
++    private static final int KEYS_NEEDED = 20_000;
++    /** 격자의 max_in_flight 다. 풀과 서버 커넥션 한도를 이 수보다 크게 잡는 기준이 된다. */
++    private static final int MAX_IN_FLIGHT = 256;
++    private static final int HIKARI_POOL = MAX_IN_FLIGHT + 64;
++    private static final int MYSQL_MAX_CONNECTIONS = HIKARI_POOL + 280;
++
++    @Container
++    static final MySQLContainer MYSQL = new MySQLContainer(MYSQL_IMAGE)
++            .withDatabaseName("alert_rate_bench")
++            .withUsername("kata")
++            .withPassword(requiredPassword());
++
++    @Container
++    static final GenericContainer<?> REDIS = new GenericContainer<>(REDIS_IMAGE).withExposedPorts(6379);
++
++    static {
++        // 풀을 키워도 서버가 그만큼 받지 않으면 락 대기가 아니라 커넥션 거절을 재게 된다.
++        MYSQL.withCommand("--max-connections=" + MYSQL_MAX_CONNECTIONS);
++    }
++
++    private static RedisClient redisClient;
++    private static StatefulRedisConnection<String, String> redisConnection;
++
++    @DynamicPropertySource
++    static void databaseProperties(DynamicPropertyRegistry registry) {
++        registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
++        registry.add("spring.datasource.username", MYSQL::getUsername);
++        registry.add("spring.datasource.password", MYSQL::getPassword);
++        // 같은 행을 기다리는 요청은 대기 중에도 커넥션을 쥔다. 풀이 동시 요청 수보다 작으면 커넥션 대기를 재게 된다.
++        registry.add("spring.datasource.hikari.maximum-pool-size", () -> String.valueOf(HIKARI_POOL));
++    }
++
++    private static String requiredPassword() {
++        String password = System.getenv("KATA_DB_PASSWORD");
++        if (password == null || password.isBlank()) {
++            throw new IllegalStateException("Set KATA_DB_PASSWORD to your chosen disposable test password");
++        }
++        return password;
++    }
++
++    @BeforeAll
++    static void connectRedis() {
++        redisClient = RedisClient.create(RedisURI.Builder.redis(REDIS.getHost(), REDIS.getMappedPort(6379)).build());
++        redisConnection = redisClient.connect();
++        assertEquals("PONG", redisConnection.sync().ping());
++    }
++
++    @AfterAll
++    static void closeRedis() {
++        if (redisConnection != null) {
++            redisConnection.close();
++        }
++        if (redisClient != null) {
++            redisClient.shutdown(Duration.ofSeconds(5), Duration.ofSeconds(5));
++        }
++    }
++
++    @Autowired
++    JdbcTemplate jdbc;
++    @Autowired
++    AlertService service;
++    @Autowired
++    PessimisticAlertService pessimistic;
++    @Autowired
++    OptimisticSubscriptionAttempt optimisticAttempt;
++
++    @Test
++    void runsTheGridForTheSubscribeCriticalSection() throws Exception {
++        AlertSubscribeRateFixture fixture =
++                new AlertSubscribeRateFixture(jdbc, service, pessimistic, optimisticAttempt, KEYS_NEEDED);
++
++        Map<Strategy, LockAdapter> adapters = new LinkedHashMap<>();
++        adapters.put(Strategy.NONE, new NoLockAdapter());
++        adapters.put(Strategy.SYNCHRONIZED, new SynchronizedAdapter(Duration.ofMillis(1)));
++        adapters.put(Strategy.REENTRANT_LOCK, new ReentrantLockAdapter(false));
++        adapters.put(Strategy.REDIS, new RedisLockAdapter(redisConnection.sync(), Duration.ofSeconds(3),
++                Duration.ofMillis(5), Duration.ofSeconds(5), "bench:cand02:"));
++
++        BenchHarness.run(fixture, adapters, environment());
++    }
++
++    private Map<String, Object> environment() {
++        Map<String, Object> env = new LinkedHashMap<>();
++        env.put("db", "mysql");
++        env.put("db_image", MYSQL_IMAGE);
++        env.put("db_version", jdbc.queryForObject("SELECT VERSION()", String.class));
++        env.put("isolation", jdbc.queryForObject("SELECT @@session.transaction_isolation", String.class));
++        env.put("pool_size", HIKARI_POOL);
++        env.put("db_max_connections", jdbc.queryForObject("SELECT @@max_connections", Long.class));
++        env.put("redis_image", REDIS_IMAGE);
++        env.put("java", System.getProperty("java.version"));
++        env.put("cpus", Runtime.getRuntime().availableProcessors());
++        env.put("recorded_at", LocalDateTime.now().toString());
++        return env;
++    }
++}
+
+--- /dev/null
++++ b/src/test/java/com/thinking/tennis/kata/AlertSubscribeRateFixture.java
++package com.thinking.tennis.kata;
++
++import com.thinking.bench.BenchmarkFixture;
++import com.thinking.bench.InvariantResult;
++import com.thinking.bench.Strategy;
++import com.thinking.bench.VariantSpec;
++import java.time.LocalDate;
++import java.util.List;
++import java.util.Map;
++import java.util.Optional;
++import java.util.OptionalLong;
++import org.springframework.jdbc.core.JdbcTemplate;
++
++/**
++ * cand-02 의 픽스처. AlertService.subscribe 의 조회 후 저장 구간을 벤치마크가 부를 수 있게 감싼다.
++ *
++ * 명세:
++ *   대상     AlertService.subscribe. 기존 활성 신청을 조회하고 없으면 저장한다
++ *   자원     alert_subscriptions 에서 (user_id, court_id, play_date, time_slot) 가 같고 status='WATCHING' 인 행
++ *   락 키    user_id + court_id + play_date + time_slot
++ *   불변식   같은 네 열 조합의 WATCHING 행은 회차 종료 시 하나를 넘지 않는다
++ *   keyIndex user_id 를 바꾼다. 코트와 날짜와 시간대는 고정이므로 keyIndex 가 다르면 자원도 다르다
++ *
++ * 비관적 락과 낙관적 락은 대상 코드가 잠그는 경로이므로 variant 로 가리킨다. 두 경로 모두 kata_users 행을
++ * 먼저 잡는데, 이 측정에서는 코트와 날짜와 시간대가 고정이라 그 행 하나가 락 키와 같은 범위를 덮는다.
++ */
++final class AlertSubscribeRateFixture implements BenchmarkFixture<SubscribeCommand> {
++    static final LocalDate PLAY_DATE = LocalDate.of(2026, 10, 10);
++    static final long COURT = 10;
++    static final String SLOT = "09:00-10:00";
++
++    /** OptimisticAlertService 의 기본 정책과 같은 상한이다. */
++    private static final int OPTIMISTIC_MAX_ATTEMPTS = 5;
++    /** 격자가 요구한 수보다 큰 keyIndex 가 와도 외래 키가 가리킬 행이 있게 더 준비한다. */
++    private static final int SPARE_KEYS = 1024;
++    private static final int INSERT_CHUNK = 1000;
++
++    private final JdbcTemplate jdbc;
++    private final AlertService service;
++    private final PessimisticAlertService pessimistic;
++    private final OptimisticSubscriptionAttempt optimisticAttempt;
++    private final int keysNeeded;
++
++    AlertSubscribeRateFixture(JdbcTemplate jdbc, AlertService service, PessimisticAlertService pessimistic,
++                              OptimisticSubscriptionAttempt optimisticAttempt, int keysNeeded) {
++        this.jdbc = jdbc;
++        this.service = service;
++        this.pessimistic = pessimistic;
++        this.optimisticAttempt = optimisticAttempt;
++        this.keysNeeded = keysNeeded;
++    }
++
++    @Override
++    public SubscribeCommand request(int keyIndex, int seq) {
++        return new SubscribeCommand(keyIndex + 1, COURT, PLAY_DATE, SLOT);
++    }
++
++    @Override
++    public Object key(SubscribeCommand request) {
++        return request.userId() + ":" + request.courtId() + ":" + request.playDate() + ":" + request.timeSlot();
++    }
++
++    @Override
++    public void invoke(SubscribeCommand request) {
++        service.subscribe(request);
++    }
++
++    @Override
++    public InvariantResult check() {
++        List<Map<String, Object>> duplicates = jdbc.queryForList("""
++                SELECT user_id, court_id, play_date, time_slot, COUNT(*) AS c
++                FROM alert_subscriptions
++                WHERE status = 'WATCHING'
++                GROUP BY user_id, court_id, play_date, time_slot
++                HAVING COUNT(*) > 1
++                """);
++        int violations = 0;
++        String detail = "";
++        for (Map<String, Object> row : duplicates) {
++            int count = ((Number) row.get("c")).intValue();
++            violations += count - 1;
++            if (detail.isEmpty()) {
++                detail = "user " + row.get("user_id") + " has " + count + " WATCHING rows";
++            }
++        }
++        return new InvariantResult(violations, detail);
++    }
++
++    @Override
++    public void reset() {
++        jdbc.update("DELETE FROM alert_subscriptions");
++        jdbc.update("DELETE FROM kata_users");
++        int prepared = keysNeeded + SPARE_KEYS;
++        // 외래 키가 가리키는 사용자 행이 request 가 만들 수 있는 모든 키에 있어야 한다.
++        for (int first = 1; first <= prepared; first += INSERT_CHUNK) {
++            int last = Math.min(first + INSERT_CHUNK - 1, prepared);
++            StringBuilder values = new StringBuilder();
++            for (int user = first; user <= last; user++) {
++                if (user > first) {
++                    values.append(", ");
++                }
++                values.append('(').append(user).append(", 0)");
++            }
++            jdbc.update("INSERT INTO kata_users (id, version) VALUES " + values);
++        }
++    }
++
++    @Override
++    public Optional<VariantSpec<SubscribeCommand>> variant(Strategy strategy) {
++        return switch (strategy) {
++            // 대기가 DB 안에 있어 호출자에게 보이지 않는다. 충돌은 rowLockWaits 의 차이로 센다.
++            case PESSIMISTIC -> Optional.of(VariantSpec.once(pessimistic::subscribe));
++            // 재시도 루프와 충돌 셈은 라이브러리가 하므로 재시도를 품은 서비스가 아니라 시도 하나를 가리킨다.
++            case OPTIMISTIC -> Optional.of(VariantSpec.retrying(
++                    optimisticAttempt::subscribe, OptimisticConflictException.class, OPTIMISTIC_MAX_ATTEMPTS));
++            default -> Optional.empty();
++        };
++    }
++
++    @Override
++    public OptionalLong rowLockWaits() {
++        Map<String, Object> row = jdbc.queryForMap("SHOW GLOBAL STATUS LIKE 'Innodb_row_lock_waits'");
++        return OptionalLong.of(Long.parseLong(String.valueOf(row.get("Value"))));
++    }
++}

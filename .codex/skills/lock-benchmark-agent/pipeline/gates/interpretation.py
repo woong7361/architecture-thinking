@@ -26,9 +26,12 @@ METRICS = {
     "wait_p95": ("wait_ms", "p95"),
     "wait_max": ("wait_ms", "max"),
     "wait_share": ("wait_ms", "share"),
-    "throughput_median": ("throughput_rps", "median_round"),
-    "throughput_min": ("throughput_rps", "min_round"),
+    "achieved_rps": ("load", "achieved_rps"),
+    "offered_rps": ("load", "offered_rps"),
+    "send_lag_p95": ("load", "send_lag_ms", "p95"),
     "observed_conflict": ("conflict", "observed"),
+    "attempts_p50": ("conflict", "attempts", "per_request_p50"),
+    "attempts_p95": ("conflict", "attempts", "per_request_p95"),
     "failure_rate": ("failure", "rate"),
     "violations": ("invariant", "violations"),
 }
@@ -38,8 +41,8 @@ def violation(rule: str, point: str, where: str, detail: str, verdict: str = "vi
     return {"rule": rule, "point": point, "where": where, "detail": detail, "verdict": verdict}
 
 
-def cell_key(ref: dict) -> tuple[str, int, float]:
-    return (str(ref["strategy"]), int(ref["contention"]), float(ref["conflict_rate"]))
+def cell_key(ref: dict) -> tuple[str, int, int]:
+    return (str(ref["strategy"]), int(ref["arrival_rate"]), int(ref["group_size"]))
 
 
 def index_cells(scorecard: dict) -> dict[tuple[str, int, float], dict]:
@@ -47,11 +50,13 @@ def index_cells(scorecard: dict) -> dict[tuple[str, int, float], dict]:
 
 
 def metric_value(cell: dict, metric: str):
-    group, key = METRICS[metric]
-    block = cell.get(group)
-    if block is None:
-        return None
-    return block.get(key)
+    """지표 경로를 따라 값을 읽는다. 경로가 두 단계인 지표와 세 단계인 지표가 섞여 있다."""
+    node = cell
+    for step in METRICS[metric]:
+        if not isinstance(node, dict):
+            return None
+        node = node.get(step)
+    return node
 
 
 def _close(expected, actual) -> bool:
@@ -80,7 +85,7 @@ def check_empty_cells(scorecard: dict, expected: list[str]) -> list[dict]:
     out: list[dict] = []
     for item in scorecard.get("empty", []):
         strategy = str(item.get("strategy"))
-        where = f"{strategy}/c{item.get('contention')}/r{item.get('conflict_rate')}"
+        where = f"{strategy}/{item.get('arrival_rate')}ps/g{item.get('group_size')}"
         code = item.get("code")
         if code not in EMPTY_REASONS:
             out.append(violation("empty_reason_unknown", "grid", where,
@@ -116,7 +121,8 @@ def check_claims(analysis: dict, scorecard: dict) -> list[dict]:
             try:
                 key = cell_key(ref)
             except (KeyError, TypeError, ValueError):
-                violations.append(violation("cell_absent", cid, where, "칸 좌표가 strategy·contention·conflict_rate 셋이 아니다"))
+                violations.append(violation("cell_absent", cid, where,
+                                            "조건 좌표가 strategy·arrival_rate·group_size 셋이 아니다"))
                 continue
             cell = cells.get(key)
             if cell is None:
@@ -189,15 +195,43 @@ def check_divergence(analysis: dict, scorecard: dict) -> list[dict]:
     return out
 
 
+def check_behind(analysis: dict, scorecard: dict) -> list[dict]:
+    """들어오는 속도를 따라가지 못한 전략을 권장했는지 본다.
+
+    밀린 요청이 집계에 들어오지 않아 그 전략의 지연 분포가 실제보다 좋게 보인다. 표의 참거짓 하나를
+    읽으면 갈리므로 판단이 아니라 게이트다.
+    """
+    behind = {(c["cell"]["strategy"]) for c in scorecard.get("cells", [])
+              if not (c.get("load") or {}).get("kept_up", True)}
+    if not behind:
+        return []
+    picked: list[str] = []
+    recommendation = analysis.get("recommendation") or {}
+    for region in recommendation.get("regions") or []:
+        if region.get("strategy"):
+            picked.append(region["strategy"])
+    if recommendation.get("strategy"):
+        picked.append(recommendation["strategy"])
+    bad = sorted({s for s in picked if s in behind})
+    return [violation("behind_recommended", "recommendation", "recommendation",
+                      f"들어오는 속도를 따라가지 못한 전략을 권장했다: {', '.join(bad)}")] if bad else []
+
+
 def check_all(analysis: dict, scorecard: dict, profile: dict | None) -> dict:
     violations = check_claims(analysis, scorecard)
     violations += check_recommendation(analysis, scorecard, profile)
     violations += check_divergence(analysis, scorecard)
+    violations += check_behind(analysis, scorecard)
     return {"violations": violations}
 
 
 def compact_scorecard(scorecard: dict) -> dict:
-    """모델에 넘기는 스코어카드. 히스토그램은 리포트가 그리므로 빼고, 칸의 통계만 남긴다."""
+    """모델에 넘기는 스코어카드. 히스토그램은 리포트가 그리므로 빼고, 조건의 통계만 남긴다.
+
+    블록 이름을 여기에 적어 두므로, 스코어카드에 블록이 생기거나 이름이 바뀌면 이 목록도 함께 고쳐야 한다.
+    고치지 않으면 그 블록이 해석에 전달되지 않고, 해석은 그 값이 비었다고 적는다. 실제로 처리한 속도가
+    그렇게 빠져서 "어느 전략이 들어오는 속도를 따라갔는지 확인할 수 없다"는 한계로 기록됐다.
+    """
     cells = []
     for cell in scorecard.get("cells", []):
         latency = dict(cell.get("latency_ms", {}))
@@ -208,7 +242,7 @@ def compact_scorecard(scorecard: dict) -> dict:
             "invariant": cell.get("invariant"),
             "latency_ms": latency,
             "wait_ms": cell.get("wait_ms"),
-            "throughput_rps": cell.get("throughput_rps"),
+            "load": cell.get("load"),
             "conflict": cell.get("conflict"),
             "failure": cell.get("failure"),
         })

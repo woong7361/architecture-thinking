@@ -1,0 +1,191 @@
+{
+  "candidate_id": "cand-02",
+  "status": "READY",
+  "iteration": 1,
+  "spec": {
+    "candidate_id": "cand-02",
+    "target": {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+      "method": "subscribe",
+      "lines": [
+        14,
+        19
+      ]
+    },
+    "resource": "alert_subscriptions 테이블에서 userId·courtId·playDate·timeSlot이 모두 같고 status='WATCHING'인 행",
+    "lock_key": "user_id, court_id, play_date, time_slot",
+    "invariant": "한 사용자는 같은 코트의 같은 날짜 같은 시간대에 대해 활성 상태인 빈자리 알림 신청을 한 건만 가진다. 같은 조건의 활성 신청이 두 건 이상 남아 있으면 위반이다.",
+    "invariant_check": "status='WATCHING' 인 행을 user_id, court_id, play_date, time_slot 으로 묶고 COUNT(*) > 1 인 묶음의 수를 센다. 그 수가 위반 건수이며 0이면 지켜진 것이다. detail 에는 가장 많이 중복된 묶음의 user_id 와 그 묶음의 행 수를 적는다.",
+    "key_index_changes": "user_id. court_id 와 play_date 와 time_slot 은 상수로 고정하므로 keyIndex 가 다르면 네 열로 이루어진 락 키도 다르고, 다른 kata_users 행과 다른 신청 행을 건드린다. user_id 는 불변식의 식별 열 가운데 하나다.",
+    "evidence": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [
+          16,
+          16
+        ],
+        "quote": "return repository.findActive(command)"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [
+          17,
+          17
+        ],
+        "quote": ".orElseGet(() -> repository.save(new AlertSubscription(command)))"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [
+          57,
+          57
+        ],
+        "quote": "entityManager.persist(subscription);"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+        "lines": [
+          16,
+          16
+        ],
+        "quote": "repository.lockUserForUpdate(command.userId());"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+        "lines": [
+          18,
+          18
+        ],
+        "quote": "if (!repository.advanceUserVersion(command.userId(), version)) {"
+      }
+    ],
+    "out_of_scope": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+        "lines": [
+          22,
+          54
+        ],
+        "reason": "같은 신청 행을 만드는 AlertService.subscribe 를 Redis 락으로 감싸 부르는 별도 경로다. 픽스처의 invoke 는 AlertService 를 직접 부르고 Redis 전략은 하네스 어댑터가 픽스처의 키로 잠그므로, 이 경로와 이 경로가 쓰는 AlertLockKey 는 측정에 들어가지 않는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticAlertService.java",
+        "lines": [
+          37,
+          63
+        ],
+        "reason": "대상이 낙관적 충돌을 다시 시도하는 루프다. 변형은 한 번의 시도인 OptimisticSubscriptionAttempt.subscribe 를 가리키고 재시도 루프와 충돌 셈은 라이브러리가 돌리므로, 이 루프의 코드와 이 클래스가 들고 있는 지표는 측정 경로 밖이다."
+      }
+    ],
+    "instances_assumed": 1,
+    "variant_sources": {
+      "PESSIMISTIC": {
+        "origin": "target",
+        "calls": "PessimisticAlertService.subscribe",
+        "extra_work": "kata_users 행을 PESSIMISTIC_WRITE 로 먼저 잠그는 왕복 하나가 invoke 보다 더 있다. 조회와 저장은 invoke 와 같다.",
+        "extra_work_metric": "지연 분포 전체. 왕복 하나가 모든 요청의 임계 구역 길이에 더해진다. 그 왕복에서 생기는 대기가 관측 충돌의 출처인 Innodb_row_lock_waits 에도 들어간다."
+      },
+      "OPTIMISTIC": {
+        "origin": "target",
+        "calls": "OptimisticSubscriptionAttempt.subscribe",
+        "extra_work": "시도마다 kata_users 의 version 을 읽는 SELECT 하나와 그 값을 조건으로 올리는 UPDATE 하나가 invoke 보다 더 있다. 충돌해 다시 부르면 findActive 와 save 까지 처음부터 다시 돈다.",
+        "extra_work_metric": "지연 분포와 요청당 재시도 횟수. 왕복 두 개가 모든 요청의 지연에 더해지고, 버린 시도에 쓴 시간도 같은 지연에 들어간다."
+      }
+    },
+    "lock_section": {
+      "held_work": "어댑터가 감싸는 전략은 invoke 전체다. AlertService.subscribe 의 트랜잭션 하나이고, 커넥션 획득과 findActive 조회와 없을 때의 persist 와 커밋이 모두 잠금 안에 있다. PESSIMISTIC 변형은 kata_users 행에 PESSIMISTIC_WRITE 를 건 시점부터 같은 트랜잭션의 커밋까지이고 findActive 와 persist 와 커밋을 덮는다. OPTIMISTIC 변형은 version 을 조건부로 올린 UPDATE 가 그 행의 쓰기 잠금을 얻은 시점부터 커밋까지로 같은 구간을 덮는다.",
+      "beyond_invariant": "어댑터 경로에서는 커넥션 풀에서 커넥션을 받는 구간이 잠금 안에 들어 있고 이 일은 불변식을 지키는 데 필요하지 않다. 변형 경로에서는 kata_users 행을 잠그는 왕복과 version 열을 올리는 UPDATE 가 불변식에 필요하지 않다. 불변식은 alert_subscriptions 의 행에만 걸리고 사용자 행의 상태를 요구하지 않는다.",
+      "acquisitions": [
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+          "lines": [
+            33,
+            35
+          ],
+          "note": "PESSIMISTIC 변형이 kata_users 행에 PESSIMISTIC_WRITE 를 거는 자리이고 그 경로에서 첫 번째로 얻는 잠금이다. 키의 네 열 가운데 user_id 만으로 잠그지만 나머지 세 열을 상수로 고정했으므로 이 측정에서는 키 하나와 사용자 행 하나가 일대일이다."
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+          "lines": [
+            44,
+            54
+          ],
+          "note": "OPTIMISTIC 변형이 조건부 UPDATE 로 같은 kata_users 행의 쓰기 잠금을 얻는 자리이고 그 경로에서 첫 번째로 얻는 잠금이다. 다른 트랜잭션이 그 행을 쥐고 있으면 이 UPDATE 가 기다린다."
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+          "lines": [
+            56,
+            59
+          ],
+          "note": "invoke 와 두 변형이 공통으로 밟는 삽입 자리다. 삽입한 행의 잠금과 외래 키가 가리키는 부모 행의 공유 잠금을 커밋까지 쥔다. 두 변형에서는 사용자 행 잠금 다음인 두 번째이고, 어댑터로 감싸는 전략에서는 대상 코드가 얻는 유일한 잠금이다."
+        }
+      ],
+      "reversed_order_paths": []
+    }
+  },
+  "files": [
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/AlertKataFixture.java",
+      "role": "fixture"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java",
+      "role": "test"
+    }
+  ],
+  "test_class": "LockBenchmarkTest",
+  "gates": [
+    {
+      "gate": "sequential",
+      "status": "PASS",
+      "detail": "64 of 20000 places invoked in sequence, first and last included"
+    },
+    {
+      "gate": "breaks_under_crowding",
+      "status": "PASS",
+      "detail": "1 violations with 30 requests on one place"
+    },
+    {
+      "gate": "holds_when_spread",
+      "status": "PASS",
+      "detail": "no violation with one request per place"
+    },
+    {
+      "gate": "variant",
+      "status": "PASS",
+      "detail": "OPTIMISTIC: 5/30건 성공, 위반 0"
+    },
+    {
+      "gate": "variant",
+      "status": "PASS",
+      "detail": "PESSIMISTIC: 30/30건 성공, 위반 0"
+    }
+  ],
+  "eval": {
+    "items": [
+      {
+        "id": "cand-02",
+        "axes": {
+          "boundary": {
+            "box": 4,
+            "basis": "ACCESS_SITES_JSON 의 여섯 위치가 모두 설명된다. AlertService.java:14 의 @Transactional 과 AlertRepository.java:57 의 persist 는 invoke 가 부르는 alertService.subscribe 경로 안이고(AlertService.java:16-17 이 findActive 와 save 를 부른다), PessimisticAlertService.java:14 와 AlertRepository.java:34 는 variant_sources.PESSIMISTIC 이 가리키는 PessimisticAlertService.subscribe 경로이며 그 잠금 자리가 acquisitions 의 AlertRepository.java 33-35 로 올라와 있다. OptimisticSubscriptionAttempt.java:15 의 REQUIRES_NEW 와 AlertRepository.java:38 의 createNativeQuery 는 variant_sources.OPTIMISTIC 이 가리키는 OptimisticSubscriptionAttempt.subscribe 경로이고 그 안의 currentUserVersion 호출이 OptimisticSubscriptionAttempt.java:17 에 있다. 어느 쪽도 아닌 위치가 없다."
+          },
+          "key_scope": {
+            "box": 4,
+            "basis": "lock_key 가 \"user_id, court_id, play_date, time_slot\" 이고 불변식이 쓰는 식별 열도 같은 네 열이다. 픽스처의 key 는 new SubscriptionKey(request.userId(), request.courtId(), request.playDate(), request.timeSlot()) 로 그 네 열을 그대로 쓰므로 키가 식별 열을 빠뜨리지도 넓지도 않다. request 는 new SubscribeCommand(FIRST_USER_ID + keyIndex, COURT_ID, PLAY_DATE, TIME_SLOT) 이어서 keyIndex 가 바꾸는 열은 user_id 하나이고 나머지 세 열은 상수다. key_index_changes 가 \"user_id. court_id 와 play_date 와 time_slot 은 상수로 고정하므로\"라고 적은 것과 코드가 일치한다."
+          },
+          "section_shape": {
+            "box": 4,
+            "basis": "held_work 의 신고가 코드와 맞는다. 어댑터 경로는 AlertService.java:14 의 트랜잭션 하나 안에서 findActive 와 persist 와 커밋이 돌고, PESSIMISTIC 은 PessimisticAlertService.java:16 의 lockUserForUpdate 부터 같은 트랜잭션 커밋까지, OPTIMISTIC 은 AlertRepository.java:45-52 의 조건부 UPDATE 부터 커밋까지다. 변형이 얻는 잠금이 둘인데 acquisitions 에 사용자 행 잠금(33-35), 조건부 UPDATE 의 쓰기 잠금(44-54), 공통 삽입 자리(56-59)가 순서와 함께 모두 올라와 있다. beyond_invariant 가 커넥션 획득과 kata_users 행 잠금과 version UPDATE 를 불변식에 필요하지 않은 작업으로 갈라 두었고, 불변식 질의가 alert_subscriptions 만 묶는 것과 맞는다. 같은 두 잠금을 거꾸로 얻는 경로는 코드에 없다. 삽입 자리가 부모 행의 공유 잠금을 함께 쥔다는 사실은 acquisitions 의 세 번째 항목에 적혀 있고, AlertDispatchService.java:20 과 AvailabilityRefreshService.java:21-23 의 서로 다른 순서는 OrderedLockFacade 의 메모리 락이라 이 자리의 행 잠금과 다른 대상이다."
+          },
+          "equivalence": {
+            "box": 4,
+            "basis": "PESSIMISTIC 의 extra_work 가 \"kata_users 행을 PESSIMISTIC_WRITE 로 먼저 잠그는 왕복 하나\"라고 적었고, PessimisticAlertService.java:16 의 lockUserForUpdate 가 AlertRepository.java:34 에서 entityManager.find(..., LockModeType.PESSIMISTIC_WRITE) 를 부른다. 그 뒤 17-19 줄은 AlertService.java:16-18 과 같아 \"조회와 저장은 invoke 와 같다\"도 맞는다. OPTIMISTIC 의 \"SELECT 하나와 UPDATE 하나\"는 OptimisticSubscriptionAttempt.java:17-18 의 currentUserVersion 과 advanceUserVersion 두 왕복에 대응하고, 충돌 시 처음부터 다시 돈다는 서술은 픽스처가 VariantSpec.retrying 으로 attempt 를 다시 부르는 것과 맞는다. 늘어나는 왕복 수가 숫자로 드러나며, extra_work_metric 이 PESSIMISTIC 은 \"지연 분포 전체\"와 Innodb_row_lock_waits, OPTIMISTIC 은 \"지연 분포와 요청당 재시도 횟수\"로 섞이는 지표를 지목했다."
+          }
+        },
+        "unreadable": []
+      }
+    ]
+  }
+}

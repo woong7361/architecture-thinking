@@ -148,6 +148,21 @@ def check_axis_sync(rubric: dict, schema_name: str) -> dict:
     return _drift(schema_name, declared, sorted(axes_schema.get("required", [])))
 
 
+def check_axis_sync_layered(rubric: dict, schema_name: str) -> dict:
+    """축이 두 층위로 나뉜 채점 스키마와 루브릭의 축 집합이 같은지 본다.
+
+    주장 층위는 `claims[].axes` 의 required 와, 문서 층위는 최상위 required 와 맞춘다.
+    """
+    schema = load_schema(schema_name)
+    claim_axes = schema["properties"]["claims"]["items"]["properties"]["axes"]
+    violations = _drift(schema_name, sorted(a["id"] for a in rubric["axes"] if a.get("layer") == "claim"),
+                        sorted(claim_axes.get("required", [])))["violations"]
+    top = sorted(k for k in schema.get("required", []) if k not in ("unreadable", "claims"))
+    violations += _drift(schema_name, sorted(a["id"] for a in rubric["axes"] if a.get("layer") == "document"),
+                         top)["violations"]
+    return {"violations": violations}
+
+
 def check_axis_sync_flat(rubric: dict, schema_name: str) -> dict:
     """축이 최상위 필드인 채점 스키마와 루브릭의 축 집합이 같은지 본다. `unreadable` 은 축이 아니다."""
     schema = load_schema(schema_name)

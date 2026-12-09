@@ -1,10 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "병합된 후보 목록",
-  "description": "세션 셋을 좌표 단위로 합친 것. agreement 는 같은 좌표를 낸 세션 수다.",
+  "description": "세션 셋을 자리 단위로 합친 것. agreement 는 같은 자리를 낸 세션 수다. 상한은 압축 단계 뒤에 걸리므로 cut 은 여기서 비어 있을 수 있다.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["sessions", "candidates", "cut"],
+  "required": ["sessions", "candidates"],
   "properties": {
     "sessions": { "type": "integer", "minimum": 1 },
     "candidates": { "type": "array", "items": { "$ref": "#/$defs/candidate" } },

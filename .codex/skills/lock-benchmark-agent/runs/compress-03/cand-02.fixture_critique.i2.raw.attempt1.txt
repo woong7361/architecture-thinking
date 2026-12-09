@@ -1,0 +1,22 @@
+```json
+{
+  "missed_sites": [
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java",
+      "lines": [17, 18],
+      "why_same_resource": "command과 같은 userId, courtId, playDate, timeSlot에 status가 'WATCHING'인 행을 조회하고 없으면 같은 조건의 행을 alert_subscriptions에 삽입한다."
+    },
+    {
+      "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+      "lines": [21, 22],
+      "why_same_resource": "command과 같은 userId, courtId, playDate, timeSlot에 status가 'WATCHING'인 행을 조회하고 없으면 같은 조건의 행을 alert_subscriptions에 삽입한다."
+    }
+  ]
+}
+```
+
+**조사 결과 요약**
+
+`src/main` 전체에서 `alert_subscriptions`의 활성 행 집합에 닿는 자리는 `AlertService.subscribe`, `PessimisticAlertService.subscribe`, `OptimisticSubscriptionAttempt.subscribe` 세 곳의 `findActive`/`save` 짝과 그것들이 공유하는 `AlertRepository.findActive`·`save`뿐이다. 이 가운데 `AlertService` 경로와 리포지터리 메서드는 `invoke`가 부르므로 픽스처가 덮고, 두 변형 경로는 `out_of_scope`가 트랜잭션 경계와 `kata_users` 왕복만 적어 두어 행 집합에 직접 닿는 두 줄 짝이 남는다.
+
+`AlertDispatchService`와 `AvailabilityRefreshService`는 락만 잡고 행을 읽거나 쓰지 않으며, `DistributedAlertService`는 `AlertService.subscribe`를 감싸는 경로로 이미 `out_of_scope`에 있다. `alert_subscriptions` 테이블명과 `WATCHING` 상태 문자열을 `src/main`에서 참조하는 다른 자리는 엔티티 선언 외에 없다.

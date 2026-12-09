@@ -1,0 +1,23 @@
+사본 기준선 5268c9fbd65e (이어 돌림)
+  얹힌 것 ?? src/test/java/com/thinking/tennis/kata/AlertKataFixture.java
+  얹힌 것 ?? src/test/java/com/thinking/tennis/kata/LockBenchmarkTest.java
+추출기가 본 대상에 있는 전략: ['OPTIMISTIC', 'PESSIMISTIC']
+JDK 점검: mvn 이 쓰는 JDK 25, 대상이 요구하는 릴리스 25, bench-core 가 요구하는 릴리스 25
+발견 세션 1: 후보 6개 중 6개가 좌표 게이트를 지났다
+발견 세션 2: 후보 6개 중 6개가 좌표 게이트를 지났다
+발견 세션 3: 후보 6개 중 6개가 좌표 게이트를 지났다
+  cand-01 일치 3/3 existing_lock src/main/java/com/thinking/tennis/kata/AlertDispatchService.java#dispatch
+  cand-02 일치 3/3 read_modify_write src/main/java/com/thinking/tennis/kata/AlertService.java#subscribe
+  cand-03 일치 3/3 existing_lock src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java#refresh
+  cand-04 일치 3/3 existing_lock src/main/java/com/thinking/tennis/kata/DistributedAlertService.java#subscribe
+  cand-05 일치 3/3 existing_lock src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java#subscribe
+  cand-06 일치 3/3 existing_lock src/main/java/com/thinking/tennis/kata/PessimisticAlertService.java#subscribe
+압축: 후보 6개 가운데 묶음 1개, 폐기 2개, 채점 탈락 0개
+  폐기 cand-01: 두 락을 정해진 순서로 요구하다 반대 순서 경로와 맞물려 서로를 기다리는 자리다. 깨지는 것은 데이터 조건이 아니라 진행이며,
+  폐기 cand-03: 이미 쥔 락 위에 다른 락을 작업 도중 추가해 상대 경로와 서로의 보유 락을 기다리는 자리다. 위험이 진행 중단과 획득 예산 
+  측정 cand-02 일치 3/3 read_modify_write src/main/java/com/thinking/tennis/kata/AlertService.java#subscribe
+cand-02: 게이트 통과, 모든 축이 통과 등급 이상 (iteration 1)
+  주장 claim-04 을 버린다. ['range_covered'] 가 통과 등급 미달이고 권장이 기대지 않는다
+  주장 claim-06 을 버린다. ['range_covered'] 가 통과 등급 미달이고 권장이 기대지 않는다
+cand-02: 해석 READY (iteration 1), 버린 주장 2개
+리포트 C:\Users\PC-220627-03\Desktop\project\task\architecture-thinking\.codex\skills\lock-benchmark-agent\runs\rate-02\report.md

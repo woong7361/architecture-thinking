@@ -1,36 +1,49 @@
 package com.thinking.bench;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
 class KeyPlanTest {
     @Test
-    void halfOfTheRequestsShareKeyZeroAndTheRestAreDistinct() {
-        assertArrayEquals(new int[] {0, 0, 0, 0, 0, 1, 2, 3, 4, 5}, KeyPlan.assign(10, 0.5));
-        assertEquals(0.5, KeyPlan.designedConflict(KeyPlan.assign(10, 0.5)));
-        assertEquals(6, KeyPlan.keyCount(KeyPlan.assign(10, 0.5)));
+    void requestsAdvanceToTheNextPlaceAfterTheGroupIsFull() {
+        int[] places = new int[8];
+        for (int i = 0; i < places.length; i++) {
+            places[i] = KeyPlan.keyFor(i, 3);
+        }
+        assertEquals(0, places[0]);
+        assertEquals(0, places[2]);
+        assertEquals(1, places[3]);
+        assertEquals(1, places[5]);
+        assertEquals(2, places[6]);
     }
 
     @Test
-    void zeroConflictGivesEveryRequestItsOwnKey() {
-        assertArrayEquals(new int[] {0, 1, 2, 3}, KeyPlan.assign(4, 0.0));
-        assertEquals(0.0, KeyPlan.designedConflict(KeyPlan.assign(4, 0.0)));
+    void oneRequestPerPlaceGivesEveryRequestItsOwnPlace() {
+        for (int i = 0; i < 5; i++) {
+            assertEquals(i, KeyPlan.keyFor(i, 1));
+        }
+        assertEquals(5, KeyPlan.keyCount(5, 1));
     }
 
     @Test
-    void fullConflictPutsEveryRequestOnKeyZero() {
-        assertArrayEquals(new int[] {0, 0, 0}, KeyPlan.assign(3, 1.0));
-        assertEquals(1.0, KeyPlan.designedConflict(KeyPlan.assign(3, 1.0)));
+    void everyRequestOnOnePlaceWhenTheGroupHoldsThemAll() {
+        for (int i = 0; i < 30; i++) {
+            assertEquals(0, KeyPlan.keyFor(i, 30));
+        }
+        assertEquals(1, KeyPlan.keyCount(30, 30));
     }
 
     @Test
-    void aSingleSharerIsNotAConflict() {
-        // 10건의 10%는 1건이고, 혼자 쓰는 키는 충돌할 상대가 없다.
-        assertArrayEquals(new int[] {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}, KeyPlan.assign(10, 0.1));
-        assertEquals(0.0, KeyPlan.designedConflict(KeyPlan.assign(10, 0.1)));
-        // 30건의 10%는 3건이라 충돌이 된다.
-        assertEquals(0.1, KeyPlan.designedConflict(KeyPlan.assign(30, 0.1)), 1e-9);
+    void theLastPlaceCountsEvenWhenItIsNotFull() {
+        // 요청 10건을 3건씩 나누면 자리 넷이고 마지막 자리에는 1건만 든다.
+        assertEquals(4, KeyPlan.keyCount(10, 3));
+        assertEquals(3, KeyPlan.keyFor(9, 3));
+    }
+
+    @Test
+    void aGroupSizeBelowOneIsTreatedAsOne() {
+        assertEquals(7, KeyPlan.keyFor(7, 0));
+        assertEquals(10, KeyPlan.keyCount(10, 0));
     }
 }

@@ -1,0 +1,16 @@
+```json
+{
+  "items": [
+    {
+      "id": "cand-01",
+      "axes": {
+        "invariant_meaning": {
+          "box": 4,
+          "basis": "대상 코드가 이 규칙을 그대로 약속한다. src/main/java/com/thinking/tennis/kata/AlertService.java:16-18 의 `return repository.findActive(command)` / `.orElseGet(() -> repository.save(new AlertSubscription(command)))` / `.id()` 가 같은 조건의 재요청에 기존 활성 신청의 id를 돌려주고, AlertRepository.java:19-21 의 `where a.userId = :userId and a.courtId = :courtId` 와 `and a.playDate = :playDate and a.timeSlot = :timeSlot` 가 불변식의 식별 열 넷과 같다. 불변식이 말하는 데이터도 대상 코드에 있다. AlertSubscription.java:12 `@Table(name = \"alert_subscriptions\")` 와 :14 `public static final String WATCHING = \"WATCHING\";` 가 활성 상태를 정의하므로 하네스가 지어낸 개념이 아니다. 같은 사용자가 같은 코트·날짜·시간대에 중복 활성 신청을 가지면 알림이 겹쳐 가므로 운영자 관점에서 장애로 보고할 조건이고, 행 수 1은 임의의 N이 아니라 이 규칙의 결과다. 규칙을 적은 파일 위치가 evidence 에 있다. AlertSubscriptionTest.java:102-106 의 `long second = service.subscribe(SAME_REQUEST);` 와 `assertEquals(first, second);` 가 \"요청자는 그 하나를 돌려받는다\"를, :286-289 의 `WHERE user_id = ? AND court_id = ? AND play_date = ? AND time_slot = ? AND status = 'WATCHING'` 가 세는 범위를, LockComparisonTest.java:78 의 `bothLockStrategiesPreserveTheOneSubscriptionContract` 가 전략과 무관하게 지켜야 할 계약임을 말한다. 인용한 줄은 모두 파일에서 그대로 대조했다. 예외도 적혀 있고 파일 위치가 있다. exception 의 \"종료된 신청은 세는 대상이 아니다\"는 AlertSubscriptionTest.java:126-129 의 `endedSubscriptionDoesNotPreventANewSubscription` 과 `UPDATE alert_subscriptions SET status = 'ENDED' WHERE id = ?` 뒤 `long newId = service.subscribe(SAME_REQUEST);` 가 보이고, AlertRepository.java:28 `.setParameter(\"status\", AlertSubscription.WATCHING)` 가 조회가 활성만 본다는 근거다. 전체 행 둘·활성 하나라는 예외 서술도 같은 테스트 :131-132 와 어긋나지 않는다."
+        }
+      },
+      "unreadable": []
+    }
+  ]
+}
+```

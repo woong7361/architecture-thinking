@@ -1,0 +1,111 @@
+Both files are written. Here is the output:
+
+```json
+{
+  "spec": {
+    "candidate_id": "cand-02",
+    "target": {
+      "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+      "method": "subscribe",
+      "lines": [14, 19]
+    },
+    "resource": "alert_subscriptions 테이블에서 userId, courtId, playDate, timeSlot이 command와 같고 status가 'WATCHING'인 행",
+    "lock_key": "user_id, court_id, play_date, time_slot",
+    "invariant": "한 사용자가 같은 코트의 같은 날짜 같은 시간대를 지켜보는 활성 알림 신청은 요청이 모두 끝난 뒤 한 건만 남는다. 같은 조건으로 활성 신청이 두 건 이상 남으면 빈자리가 생길 때 같은 사람에게 같은 알림이 여러 번 발송된다.",
+    "invariant_check": "status 가 'WATCHING' 인 행만 골라 user_id, court_id, play_date, time_slot 으로 묶어 세고, 건수가 1을 넘는 묶음마다 넘은 만큼을 위반 수로 더한다. 종료된 신청은 WHERE 절이 빼므로 세지 않는다.",
+    "key_index_changes": "user_id",
+    "evidence": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+        "lines": [14, 19],
+        "quote": "    @Transactional\n    public long subscribe(SubscribeCommand command) {\n        return repository.findActive(command)\n                .orElseGet(() -> repository.save(new AlertSubscription(command)))\n                .id();\n    }"
+      },
+      {
+        "path": "src/test/resources/schema.sql",
+        "lines": [14, 15],
+        "quote": "    CONSTRAINT fk_alert_user FOREIGN KEY (user_id) REFERENCES kata_users(id),\n    INDEX idx_active_lookup (user_id, court_id, play_date, time_slot, status)"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+        "lines": [33, 35],
+        "quote": "    public void lockUserForUpdate(long userId) {\n        entityManager.find(KataUser.class, userId, LockModeType.PESSIMISTIC_WRITE);\n    }"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticSubscriptionAttempt.java",
+        "lines": [17, 19],
+        "quote": "        long version = repository.currentUserVersion(command.userId());\n        if (!repository.advanceUserVersion(command.userId(), version)) {\n            throw new OptimisticConflictException(command.userId());"
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/OptimisticAlertService.java",
+        "lines": [10, 10],
+        "quote": "    private static final int DEFAULT_MAX_ATTEMPTS = 5;"
+      }
+    ],
+    "out_of_scope": [
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/DistributedAlertService.java",
+        "lines": [22, 54],
+        "reason": "같은 AlertService.subscribe 를 Redis 스핀락으로 감싸 부르는 경로다. 측정의 REDIS 어댑터는 픽스처의 key 와 자기 키 접두사로 잠그므로 이 경로의 리스 검사와 해제 처리는 숫자에 들어가지 않는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AlertDispatchService.java",
+        "lines": [15, 21],
+        "reason": "같은 신청의 신청락 키를 잡지만 alert_subscriptions 를 읽거나 쓰지 않는다. invoke 경로 밖이므로 이 경로가 잡는 락은 측정에 들어가지 않는다."
+      },
+      {
+        "path": "src/main/java/com/thinking/tennis/kata/AvailabilityRefreshService.java",
+        "lines": [16, 27],
+        "reason": "빈자리락을 먼저 잡고 작업 도중에 신청락으로 올라가므로 AlertDispatchService 와 반대 순서로 같은 두 락을 얻는다. invoke 경로와 변형 경로는 그 두 락을 쓰지 않아 이 순서 위험은 이 숫자에 나타나지 않는다."
+      }
+    ],
+    "instances_assumed": 1,
+    "variant_sources": {
+      "PESSIMISTIC": {
+        "origin": "target",
+        "calls": "PessimisticAlertService.subscribe",
+        "extra_work": "invoke 보다 왕복이 하나 많다. findActive 앞에 kata_users 행을 PESSIMISTIC_WRITE 로 찾는 조회가 붙는다. 잠그는 범위도 사용자 단위라 불변식의 네 열보다 넓다.",
+        "extra_work_metric": "지연 분포와 처리량. 그 왕복은 충돌이 없는 요청에도 들어가므로 충돌율 0 조건의 p50 에도 섞인다. 충돌은 rowLockWaits 의 회차 전후 차이로 센다."
+      },
+      "OPTIMISTIC": {
+        "origin": "target",
+        "calls": "OptimisticSubscriptionAttempt.subscribe",
+        "extra_work": "invoke 보다 왕복이 둘 많다. kata_users 의 version 을 읽는 조회와 그 값을 조건으로 올리는 UPDATE 가 붙고, 버린 시도마다 그 둘과 findActive 가 다시 실행된다.",
+        "extra_work_metric": "지연 분포와 처리량, 그리고 실패율. 버린 시도에 쓴 시간이 지연에 들어가고 재시도 상한을 넘기면 실패로 집계된다."
+      }
+    },
+    "lock_section": {
+      "held_work": "어댑터가 감싸는 NONE, SYNCHRONIZED, REENTRANT_LOCK, REDIS 는 invoke 전체를 쥔 동안 수행한다. AlertService.subscribe 의 트랜잭션 안에서 findActive 조회와 없을 때의 persist 와 커밋이다. 비관적 변형은 kata_users 행 잠금을 얻은 뒤의 findActive 와 persist 와 커밋을 그 잠금 아래에서 수행한다. 낙관적 변형은 먼저 잠그지 않고 version 조회와 조건부 UPDATE 를 한 뒤, 그 UPDATE 가 쥔 행 잠금 아래에서 findActive 와 persist 와 커밋을 수행한다.",
+      "beyond_invariant": "어댑터가 감싸는 전략은 없음. 비관적 변형과 낙관적 변형은 kata_users 행을 잠그므로 불변식이 묶는 네 열보다 넓은 사용자 단위로 직렬화한다. 이 측정은 keyIndex 가 user_id 만 바꾸고 코트와 날짜와 시간대를 고정하므로 그 넓이 차이가 숫자에 드러나지 않는다.",
+      "acquisitions": [
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertService.java",
+          "lines": [14, 19],
+          "note": "invoke 경로. 대상이 스스로 얻는 잠금은 없고 어댑터가 key(request) 로 이 호출 전체를 감싼다. 그 안에서는 persist 가 만드는 삽입 행 잠금이 커밋까지 남는다."
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+          "lines": [33, 35],
+          "note": "비관적 변형이 첫 번째로 얻는 잠금. kata_users 행을 PESSIMISTIC_WRITE 로 잡고 커밋까지 쥔다. 두 번째는 저장이 만드는 alert_subscriptions 삽입 행 잠금이다."
+        },
+        {
+          "path": "src/main/java/com/thinking/tennis/kata/AlertRepository.java",
+          "lines": [44, 53],
+          "note": "낙관적 변형이 첫 번째로 얻는 잠금. 조건부 UPDATE 가 kata_users 행을 배타적으로 잡고 커밋까지 쥔다. 두 번째는 저장이 만드는 alert_subscriptions 삽입 행 잠금이다."
+        }
+      ],
+      "reversed_order_paths": []
+    }
+  },
+  "files": [
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeFixture.java",
+      "role": "fixture"
+    },
+    {
+      "path": "src/test/java/com/thinking/tennis/kata/Cand02AlertSubscribeBenchTest.java",
+      "role": "test"
+    }
+  ],
+  "test_class": "Cand02AlertSubscribeBenchTest"
+}
+```
