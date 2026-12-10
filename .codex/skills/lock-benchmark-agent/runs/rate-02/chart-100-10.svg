@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 400" width="940" height="400" font-family="Pretendard, 'Malgun Gothic', sans-serif">
 <rect width="940" height="400" fill="#ffffff"/>
-<text x="56" y="24" font-size="15" font-weight="700" fill="#1e293b">초당 100건이 들어오고 한 자리에 10건씩 몰릴 때의 지연 분포</text>
+<text x="56" y="24" font-size="15" font-weight="700" fill="#1e293b">초당 100건, 쏠림 10일 때의 지연 분포</text>
 <line x1="56" y1="326.0" x2="760" y2="326.0" stroke="#e8ecf2"/>
 <text x="48" y="330.0" font-size="11" fill="#64748b" text-anchor="end">0%</text>
 <line x1="56" y1="269.6" x2="760" y2="269.6" stroke="#e8ecf2"/>

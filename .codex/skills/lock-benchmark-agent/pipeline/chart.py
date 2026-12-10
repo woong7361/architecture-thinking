@@ -164,4 +164,4 @@ def svg(cells: list[dict], title: str, width: int = 940, height: int = 400) -> s
 
 
 def condition_title(rate: int, group: int) -> str:
-    return f"초당 {rate}건이 들어오고 한 자리에 {group}건씩 몰릴 때의 지연 분포"
+    return f"초당 {rate}건, 같은 키 동시 요청 {group}건일 때의 지연 분포"

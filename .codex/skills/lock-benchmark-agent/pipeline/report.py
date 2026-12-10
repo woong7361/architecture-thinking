@@ -330,6 +330,8 @@ def section_scorecard(scorecard: dict | None, grid_violations: list[dict] | None
                 flags.append(f"{'/'.join(marks)} 는 표본이 모자라 되읽은 값" if marks == lat["insufficient"]
                              else "표본 부족 " + "/".join(lat["insufficient"])
                              + (f", {'/'.join(marks)} 는 되읽은 값" if marks else ""))
+            if lat.get("pooled"):
+                flags.append("/".join(lat["pooled"]) + " 는 실행을 합친 표본에서 계산")
             if lat.get("spread_exceeded"):
                 flags.append("산포 큼 " + "/".join(lat["spread_exceeded"]))
             load = c.get("load") or {}

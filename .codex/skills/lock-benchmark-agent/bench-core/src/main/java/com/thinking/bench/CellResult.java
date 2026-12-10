@@ -16,9 +16,12 @@ import java.util.Map;
  * @param achievedRate 실제로 처리한 초당 요청 수. 요청 수를 걸린 시간으로 나눈 값이다
  * @param keptUp       제시한 속도를 따라갔는가. 못 따라가면 지연 분포만 보고는 느린 전략과 구별되지 않는다
  * @param attempts     요청 하나가 들어가기까지 즉시 진입에 실패한 횟수의 통계. 전략마다 다르다
+ * @param insufficient 실행을 합쳐도 표본이 모자라 비운 백분위
+ * @param pooled       실행마다 따로는 표본이 모자라, 실행을 합친 표본에서 구한 백분위. 합치면 중앙값이 아니라 한 값이다
  */
 public record CellResult(Cell cell, int requests, int places, int runs, int violations, String violationDetail,
                          Map<String, Double> latency, long[] histogram, List<String> insufficient,
+                         List<String> pooled,
                          Map<String, Double> spreadPct, List<String> spreadExceeded, Map<String, Double> waitMs,
                          double offeredRate, double achievedRate, boolean keptUp, boolean truncated,
                          int unfinished, Map<String, Double> sendLag,
@@ -57,19 +60,38 @@ public record CellResult(Cell cell, int requests, int places, int runs, int viol
             rowLockWaits += sample.rowLockWaits();
         }
 
+        // 실행마다 따로 구한 백분위가 표본 부족이면 실행을 합친 표본에서 다시 구한다. 합친 값은 실행 사이
+        // 중앙값이 아니므로 어느 이름이 그렇게 나왔는지 pooled 에 남긴다. 합쳐도 모자라면 비운 채 둔다.
+        List<Double> allLatencies = all.stream().map(Outcome::latencyMillis).toList();
+        LatencyStats pooledStats = LatencyStats.of(allLatencies, config.latencyBudget());
         Map<String, Double> latency = new LinkedHashMap<>();
         Map<String, Double> spread = new LinkedHashMap<>();
         List<String> exceeded = new ArrayList<>();
+        List<String> insufficient = new ArrayList<>();
+        List<String> pooled = new ArrayList<>();
         for (String name : LatencyStats.NAMES) {
             double[] values = perRun.stream().mapToDouble(s -> s.value(name)).toArray();
-            latency.put(name, median(values));
+            double value = median(values);
+            if (Double.isNaN(value) && perRun.get(0).insufficient().contains(name)) {
+                if (pooledStats.insufficient().contains(name)) {
+                    insufficient.add(name);
+                } else {
+                    value = pooledStats.value(name);
+                    pooled.add(name);
+                }
+            }
+            latency.put(name, value);
+            // 최대값은 표본 하나라 실행마다 다른 것이 정상이다. 산포는 적되 표시는 붙이지 않는다.
             if (List.of("p50", "p95", "p99", "max").contains(name)) {
                 double pct = spreadPct(values);
                 spread.put(name, pct);
-                if (!Double.isNaN(pct) && pct > config.spreadThresholdPct()) {
+                if (!name.equals("max") && !Double.isNaN(pct) && pct > config.spreadThresholdPct()) {
                     exceeded.add(name);
                 }
             }
+        }
+        if (pooled.contains("p99") && Double.isNaN(latency.get("tail_ratio"))) {
+            latency.put("tail_ratio", pooledStats.tailRatio());  // p99 를 합쳐서 구했으면 그 비율도 같은 출처다
         }
         long[] histogram = new long[LatencyStats.EDGES_MS.length];
         for (LatencyStats stats : perRun) {
@@ -141,7 +163,7 @@ public record CellResult(Cell cell, int requests, int places, int runs, int viol
 
         return new CellResult(cell, all.size(), KeyPlan.keyCount(samples.get(0).planned(), cell.groupSize()),
                 samples.size(), violations, detail,
-                latency, histogram, perRun.get(0).insufficient(), spread, exceeded, wait,
+                latency, histogram, List.copyOf(insufficient), List.copyOf(pooled), spread, exceeded, wait,
                 offered, achieved, keptUp, truncated, unfinished, sendLag, observed, attempts,
                 failureRate, byKind);
     }
@@ -197,6 +219,7 @@ public record CellResult(Cell cell, int requests, int places, int runs, int viol
         latencyMap.put("spread_pct", spreadPct);
         latencyMap.put("spread_exceeded", spreadExceeded);
         latencyMap.put("insufficient", insufficient);
+        latencyMap.put("pooled", pooled);
         json.put("latency_ms", latencyMap);
         json.put("wait_ms", waitMs.isEmpty() ? null : waitMs);
         Map<String, Object> load = new LinkedHashMap<>();

@@ -825,6 +825,12 @@ def main() -> int:
         check("report: scorecard table lists every strategy", all(s in text for s in cells))
         check("report: histogram sparkline present", "n=200" in text and "█" in text)
         check("report: links a distribution chart per condition", "](chart-" in text and ".svg)" in text)
+        pooled_card = copy.deepcopy(scorecard)
+        pooled_card["cells"][0]["latency_ms"]["pooled"] = ["p99"]
+        (run_dir / "cand-01.scorecard.json").write_text(json.dumps(pooled_card), encoding="utf-8")
+        check("report: a percentile computed from pooled runs is marked in the table",
+              "p99 는 실행을 합친 표본에서 계산" in REPORT.render(run_dir))
+        (run_dir / "cand-01.scorecard.json").write_text(json.dumps(scorecard), encoding="utf-8")
         drawn = REPORT.write_charts(run_dir)
         check("report: writes one chart file per condition",
               drawn > 0 and all((run_dir / name).exists()
