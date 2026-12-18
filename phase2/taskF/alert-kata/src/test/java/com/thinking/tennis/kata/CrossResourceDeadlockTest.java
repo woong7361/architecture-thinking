@@ -156,7 +156,7 @@ class CrossResourceDeadlockTest {
 
     private static LockPathSteps readStep() {
         return new LockPathSteps() {
-            // 외부 예약처 조회와 저장된 현황 읽기에 걸리는 시간만 흉내낸다.
+            // 외부 예약처 조회와 현황 기록에 걸리는 시간만 흉내낸다.
             @Override
             public void afterFirstLocked() throws InterruptedException {
                 TimeUnit.MILLISECONDS.sleep(READ_STEP.toMillis());
